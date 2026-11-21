@@ -47,7 +47,32 @@ def _resources():
 
 
 def _matches(c, filters):
-    return all(c.get(k) == v for k, v in filters.items() if v)
+    for k, v in filters.items():
+        if not v:
+            continue
+        if isinstance(v, (list, tuple, set)):
+            if c.get(k) not in v:
+                return False
+        elif c.get(k) != v:
+            return False
+    return True
+
+
+def call_scope(ticker, fiscal_year, fiscal_period, n_previous=1):
+    """Source files for an earnings call: the filing for that period plus the
+    n_previous filings before it (by period end), so sequential (QoQ)
+    comparisons can be checked. Owner decision, 21 Nov 2026."""
+    from datetime import datetime
+    chunks = _resources()[0]
+    files = {}
+    for c in chunks.values():
+        if c["ticker"] == ticker:
+            end = datetime.strptime(c["period_end"].replace(",", ", ").replace("  ", " "), "%B %d, %Y")
+            files[c["source_file"]] = (end, c["fiscal_year"], c["fiscal_period"])
+    ordered = sorted(files.items(), key=lambda x: x[1][0])
+    idx = next(i for i, (_, (_, fy, fp)) in enumerate(ordered)
+               if fy == str(fiscal_year) and fp == fiscal_period)
+    return [f for f, _ in ordered[max(0, idx - n_previous): idx + 1]]
 
 
 def dense_search(query, filters, n=CANDIDATES):
@@ -58,7 +83,10 @@ def dense_search(query, filters, n=CANDIDATES):
     _, _, _, _, model, col = _resources()
     qvec = model.encode(QUERY_PREFIX + query, normalize_embeddings=True).tolist()
     store = ChromaVectorStore(chroma_collection=col)
-    mf = [MetadataFilter(key=k, value=v) for k, v in filters.items() if v]
+    from llama_index.core.vector_stores.types import FilterOperator
+    mf = [MetadataFilter(key=k, value=list(v), operator=FilterOperator.IN)
+          if isinstance(v, (list, tuple, set)) else MetadataFilter(key=k, value=v)
+          for k, v in filters.items() if v]
     res = store.query(VectorStoreQuery(query_embedding=qvec, similarity_top_k=n,
                                        filters=MetadataFilters(filters=mf) if mf else None))
     return list(res.ids)
@@ -74,11 +102,12 @@ def sparse_search(query, filters, n=CANDIDATES):
 
 
 def retrieve(query, ticker=None, fiscal_year=None, fiscal_period=None, form=None,
-             k=5, mode="hybrid"):
-    """Return the top-k chunks (dicts) with rank info. mode: hybrid|dense|sparse."""
+             source_files=None, k=5, mode="hybrid"):
+    """Return the top-k chunks (dicts) with rank info. mode: hybrid|dense|sparse.
+    source_files: restrict to these filings (e.g. from call_scope())."""
     chunks = _resources()[0]
     filters = {"ticker": ticker, "fiscal_year": fiscal_year,
-               "fiscal_period": fiscal_period, "form": form}
+               "fiscal_period": fiscal_period, "form": form, "source_file": source_files}
     dense = dense_search(query, filters) if mode in ("hybrid", "dense") else []
     sparse = sparse_search(query, filters) if mode in ("hybrid", "sparse") else []
     fused = {}

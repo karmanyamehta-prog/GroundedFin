@@ -106,10 +106,10 @@ def _cell_texts(tr):
     cells = [c for c in cells if c]
     merged = []
     for c in cells:
-        if merged and (c in (")", "%", ")%", "%)") ):
+        if merged and (c in (")", "%", ")%", "%)")) and (re.search(r"\d", merged[-1]) or merged[-1] in DASH_VALUES):
             merged[-1] += c
-        elif merged and merged[-1] in ("$", "(", "($", "$("):
-            merged[-1] = merged[-1] + c
+        elif merged and merged[-1] in ("$", "(", "($", "$(") and re.match(r"[\d(.\-—–]", c):
+            merged[-1] = merged[-1] + c  # "$" + "16,866" -> "$16,866" (not "$" + "%")
         else:
             merged.append(c)
     return [m.replace("$ ", "$") for m in merged]
@@ -155,12 +155,19 @@ def parse_table(table):
     if sum(1 for d in data if d["values"]) < 2:
         return None  # not a financial data table
 
-    ncols = Counter(len(d["values"]) for d in data if d["values"]).most_common(1)[0][0]
+    # Full width = the WIDEST data row. Tables like Tesla's "Cost of Revenues
+    # and Gross Margin" mix 8-value rows (2026, 2025, $ change, % change, x2)
+    # with 4-value rows (2026, 2025, x2); using the most common width
+    # mislabelled the narrow rows' columns.
+    ncols = max(len(d["values"]) for d in data if d["values"])
 
     # Rebuild column labels from header rows (spanning headers repeat).
     columns = [""] * ncols
     leftovers = []
     for h in header:
+        if UNITS_RE.search(h[0]) and len(h) > 1:  # "(Dollars in millions) | 2026 | 2025 ..."
+            unit_notes.append(h[0])
+            h = h[1:]
         if len(h) == ncols:
             parts = h
         elif len(h) == ncols + 1 and not is_number(h[0]):
@@ -173,6 +180,24 @@ def parse_table(table):
             leftovers.append(" ".join(h))
             continue
         columns = [clean(f"{a} {b}") for a, b in zip(columns, parts)]
+
+    # Per-row column labels. Full-width rows use all columns; narrower rows
+    # use the columns left after dropping change/variance columns, but ONLY
+    # if the count then matches exactly. Otherwise no labels: a wrong period
+    # label is worse than none (the judge would apply Rule B to it).
+    change_re = re.compile(r"change|variance|\$\s*$|%\s*$|increase|decrease", re.I)
+    base_cols = [c for c in columns if not change_re.search(c)]
+    labelled = all(c.strip() for c in columns)
+    for d in data:
+        n = len(d["values"])
+        if not n or not labelled:
+            d["cols"] = None
+        elif n == ncols:
+            d["cols"] = columns
+        elif n == len(base_cols) and all(c.strip() for c in base_cols):
+            d["cols"] = base_cols
+        else:
+            d["cols"] = None
 
     return {"columns": columns, "rows": data, "header_notes": unit_notes + leftovers}
 

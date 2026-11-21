@@ -113,7 +113,16 @@ def table_markdown(t):
     lines.append("| Line item | " + " | ".join(cols) + " |")
     lines.append("|---" * (len(cols) + 1) + "|")
     for r in t["rows"]:
-        vals = r["values"] + [""] * (len(cols) - len(r["values"]))
+        rc = r.get("cols")
+        if rc and len(rc) < len(cols):
+            # narrow row: put each value under its own column, blanks elsewhere
+            pos, nxt = {}, 0
+            for c, v in zip(rc, r["values"]):
+                i = cols.index(c, nxt)  # next column with this label, left to right
+                pos[i], nxt = v, i + 1
+            vals = [pos.get(i, "") for i in range(len(cols))]
+        else:
+            vals = r["values"] + [""] * (len(cols) - len(r["values"]))
         lines.append(f"| {r['label']} | " + " | ".join(vals[:len(cols)]) + " |")
     md = "\n".join(lines)
     return md if len(md) <= MAX_TABLE_CHARS else md[:MAX_TABLE_CHARS] + "\n...(table truncated)"
@@ -134,8 +143,8 @@ def table_chunks(doc):
             if not r["values"]:
                 section_label = r["label"].rstrip(":")
                 continue
-            cols = t["columns"]
-            if len(cols) == len(r["values"]) and all(c.strip() for c in cols):
+            cols = r.get("cols")
+            if cols:
                 pairs = "; ".join(f"{c}: {v}" for c, v in zip(cols, r["values"]))
             else:
                 hdr = " / ".join(t.get("header_notes", [])[:2])

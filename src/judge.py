@@ -134,7 +134,7 @@ def _cache_path(model, messages):
     return os.path.join(CACHE_DIR, f"{key}.json")
 
 
-def _call_api(model, messages, max_retries=5):
+def _call_api(model, messages, max_retries=5, schema=None, schema_name="verdict", max_tokens=1200):
     provider, model_id = _provider(model)
     cfg = PROVIDERS[provider]
     api_key = os.environ.get(cfg["key_env"])
@@ -150,10 +150,10 @@ def _call_api(model, messages, max_retries=5):
         "model": model_id,
         "messages": messages,
         "temperature": 0,
-        "max_tokens": 1200,
+        "max_tokens": max_tokens,
         "response_format": {
             "type": "json_schema",
-            "json_schema": {"name": "verdict", "strict": True, "schema": VERDICT_SCHEMA},
+            "json_schema": {"name": schema_name, "strict": True, "schema": schema or VERDICT_SCHEMA},
         },
     }
     headers = {"Authorization": f"Bearer {api_key}"}
