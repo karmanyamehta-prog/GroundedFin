@@ -1,0 +1,415 @@
+{
+ "transcript": "tesla_q3_2026_call.medium.en.json",
+ "ticker": "TSLA",
+ "fiscal_year": "2026",
+ "fiscal_period": "Q3",
+ "model": "gemini/gemini-3.5-flash-lite",
+ "n_sentences": 406,
+ "claims": [
+  {
+   "claim_id": "2.0",
+   "sentence_idx": 2,
+   "start": 11.16,
+   "end": 17.92,
+   "sentence": "Our Q3 results were announced at about 3 p.m.",
+   "claim": "Tesla announced its Q3 results at about 3 p.m. Central Time",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "19.0",
+   "sentence_idx": 19,
+   "start": 120.4,
+   "end": 135.9,
+   "sentence": "We also began production of the Tesla semi-truck in Q3 and did the new Roadster demo, which was I think one of the most exciting events, I mean arguably the coolest demo of any product ever.",
+   "claim": "Tesla began production of the Tesla semi-truck in Q3 2026",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "31.0",
+   "sentence_idx": 31,
+   "start": 241.68,
+   "end": 252.68,
+   "sentence": "The Cybocab fleet in Austin, for example, has grown by a factor of 10 since launch about a month ago.",
+   "claim": "Tesla states that the Cybocab fleet in Austin has grown by a factor of 10 since launch about a month ago.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "36.0",
+   "sentence_idx": 36,
+   "start": 291.38,
+   "end": 302.38,
+   "sentence": "Regarding Optimus, we've started what I'd call early production on our high volume line in Fremont.",
+   "claim": "Tesla has started early production on its high volume line for Optimus in Fremont.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "39.0",
+   "sentence_idx": 39,
+   "start": 330.98,
+   "end": 343.7,
+   "sentence": "But we do have the vast majority of a million unit production line landed in Fremont right now.",
+   "claim": "Tesla has the vast majority of a million unit production line for Optimus landed in Fremont right now.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "40.0",
+   "sentence_idx": 40,
+   "start": 343.7,
+   "end": 356.66,
+   "sentence": "But I would expect that it takes us probably at least a year, maybe a little longer, to get to that annualized rate, to get to 20,000 units a week.",
+   "claim": "Tesla expects it to take at least a year or a little longer to reach an annualized rate of 20,000 Optimus units a week.",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "47.0",
+   "sentence_idx": 47,
+   "start": 454.66,
+   "end": 465.96,
+   "sentence": "So that's the time to expect when we're delivering optimists to companies outside of Tesla.",
+   "claim": "Tesla expects to begin delivering Optimus to companies outside of Tesla around the end of next year.",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "52.0",
+   "sentence_idx": 52,
+   "start": 516.84,
+   "end": 545.72,
+   "sentence": "So That's pretty exciting, and then our aspiration is to be making some kind of useful chip at volume around Q3 of 2028.",
+   "claim": "Tesla has an aspiration to be making some kind of useful chip at volume around Q3 of 2028.",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "66.0",
+   "sentence_idx": 66,
+   "start": 626.38,
+   "end": 632.78,
+   "sentence": "Additionally, which I'd like to add is we also started deliveries of Megapacks with our in-house LFP batteries.",
+   "claim": "Tesla started deliveries of Megapacks with in-house LFP batteries in Q3 2026.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "67.0",
+   "sentence_idx": 67,
+   "start": 632.78,
+   "end": 638.64,
+   "sentence": "And for the first time, two consecutive quarters of vehicle deliveries of over 480K.",
+   "claim": "Tesla achieved two consecutive quarters of vehicle deliveries of over 480K in Q3 2026 for the first time.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "68.0",
+   "sentence_idx": 68,
+   "start": 639.62,
+   "end": 650.74,
+   "sentence": "On the automotive business, we exited the quarter with our highest backlog in four years with deliveries constrained primarily by production.",
+   "claim": "Tesla exited Q3 2026 with its highest backlog in four years.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "71.0",
+   "sentence_idx": 71,
+   "start": 667.16,
+   "end": 673.52,
+   "sentence": "The Model Y continued to outperform in the quarter and set delivery records in several key markets.",
+   "claim": "Model Y set delivery records in several key markets in Q3 2026.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "73.0",
+   "sentence_idx": 73,
+   "start": 684.88,
+   "end": 691.32,
+   "sentence": "We've also set new record in key markets including Australia, Japan, and Taiwan.",
+   "claim": "Tesla set new delivery records in key markets including Australia, Japan, and Taiwan in Q3 2026.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "75.0",
+   "sentence_idx": 75,
+   "start": 696.46,
+   "end": 709.46,
+   "sentence": "In Q3, over 75% of deliveries in North America included a sign-up for paid FSD subscription at the time of delivery, which is approximately 20% higher than Q2.",
+   "claim": "In Q3 2026, over 75% of Tesla's deliveries in North America included a sign-up for paid FSD subscription at the time of delivery, approximately 20% higher than Q2 2026.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "76.0",
+   "sentence_idx": 76,
+   "start": 709.46,
+   "end": 723.1,
+   "sentence": "Overall, the FSD attached rate continued to improve, reaching over 1.7 million paid customers globally, of which for the first time 50% is based on subscriptions.",
+   "claim": "Tesla reached over 1.7 million paid FSD customers globally in Q3 2026, of which 50% is based on subscriptions.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "78.0",
+   "sentence_idx": 78,
+   "start": 741.14,
+   "end": 750.32,
+   "sentence": "On automotive margins, excluding credits, increased sequentially from 16.3% to 18.1%.",
+   "claim": "Tesla's automotive margins, excluding credits, increased sequentially from 16.3% to 18.1% in Q3 2026.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "81.0",
+   "sentence_idx": 81,
+   "start": 769.7,
+   "end": 778.48,
+   "sentence": "On the energy business, we had a second best quarter of deployments of 13.7 gigawatt-hour of energy storage.",
+   "claim": "Tesla had a second best quarter of deployments of 13.7 gigawatt-hour of energy storage in Q3 2026.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "82.0",
+   "sentence_idx": 82,
+   "start": 778.48,
+   "end": 783.58,
+   "sentence": "Energy gross margins improved from 20.4% to 33.1%.",
+   "claim": "Tesla's energy gross margins improved from 20.4% to 33.1% in Q3 2026.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "85.0",
+   "sentence_idx": 85,
+   "start": 815.56,
+   "end": 823.44,
+   "sentence": "Services and other margins improve sequentially from 14.1% to 15.9%, an all-time high.",
+   "claim": "Tesla's services and other margins improved sequentially from 14.1% to 15.9% in Q3 2026, an all-time high.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "92.0",
+   "sentence_idx": 92,
+   "start": 902.06,
+   "end": 907.18,
+   "sentence": "Therefore, as previously guided, operating expenses continue to increase sequentially.",
+   "claim": "Tesla's operating expenses increased sequentially in Q3 2026.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "95.0",
+   "sentence_idx": 95,
+   "start": 931.54,
+   "end": 942.52,
+   "sentence": "Net income was impacted from a mark-to-market reduction of our SpaceX holding of 142 million, which was offset by a Bitcoin mark-to-market gain of approximately 290 million.",
+   "claim": "Tesla's net income was impacted by a mark-to-market reduction of its SpaceX holding of 142 million in Q3 2026.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "95.1",
+   "sentence_idx": 95,
+   "start": 931.54,
+   "end": 942.52,
+   "sentence": "Net income was impacted from a mark-to-market reduction of our SpaceX holding of 142 million, which was offset by a Bitcoin mark-to-market gain of approximately 290 million.",
+   "claim": "Tesla's net income was offset by a Bitcoin mark-to-market gain of approximately 290 million in Q3 2026.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "97.0",
+   "sentence_idx": 97,
+   "start": 948.72,
+   "end": 957.36,
+   "sentence": "We ended the quarter with positive free cash flow of over 1.5 billion and an overall cash and investment balance of over 45 billion.",
+   "claim": "Tesla ended Q3 2026 with positive free cash flow of over 1.5 billion",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "97.1",
+   "sentence_idx": 97,
+   "start": 948.72,
+   "end": 957.36,
+   "sentence": "We ended the quarter with positive free cash flow of over 1.5 billion and an overall cash and investment balance of over 45 billion.",
+   "claim": "Tesla ended Q3 2026 with an overall cash and investment balance of over 45 billion",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "98.0",
+   "sentence_idx": 98,
+   "start": 957.36,
+   "end": 969.08,
+   "sentence": "We're revising our CapEx guidance be approximately 20 billion for the current year as a result of managing our capital deployment efficiently and plan to fund it primarily from our cash flows from operations.",
+   "claim": "Tesla revised its CapEx guidance to be approximately 20 billion for the current year 2026",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "99.0",
+   "sentence_idx": 99,
+   "start": 970.52,
+   "end": 982.6,
+   "sentence": "Additionally, during the quarter we secured capacity to borrow up to 30 billion to support the expected growth in CapEx.",
+   "claim": "During Q3 2026, Tesla secured capacity to borrow up to 30 billion",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "104.0",
+   "sentence_idx": 104,
+   "start": 1012.02,
+   "end": 1030.08,
+   "sentence": "And so, you know, our capex for the next few years will continue to expand as we add more robo taxi fleet, we expand our production capacity for optimus, install manufacturing capacity for solar, purchase additional SI computer infrastructure, and build a semiconductor fair.",
+   "claim": "Tesla's capex for the next few years will continue to expand",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "115.0",
+   "sentence_idx": 115,
+   "start": 1080.77,
+   "end": 1084.15,
+   "sentence": "First of all, we launched CyberCab this quarter, which is very exciting.",
+   "claim": "Tesla launched CyberCab in Q3 2026",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "130.0",
+   "sentence_idx": 130,
+   "start": 1169.84,
+   "end": 1182.12,
+   "sentence": "So we need to make, I think, on the order of 10 or 20,000 bots and then have them do self-play.",
+   "claim": "Tesla needs to make on the order of 10 or 20,000 bots for Optimus",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "217.0",
+   "sentence_idx": 217,
+   "start": 1899.32,
+   "end": 1905.4,
+   "sentence": "And I'll say our factories are operating at record rates this quarter.",
+   "claim": "Tesla's factories are operating at record rates this quarter.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "220.0",
+   "sentence_idx": 220,
+   "start": 1914.84,
+   "end": 1922.84,
+   "sentence": "As we've spoken in our past calls, we've made strategic investments globally to increase rates of our current factories over the last year plus.",
+   "claim": "Tesla has made strategic investments globally to increase rates of current factories over the last year plus.",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "221.0",
+   "sentence_idx": 221,
+   "start": 1918.12,
+   "end": 1933.08,
+   "sentence": "And this quarter, we are starting to see that and we expect that to continue in coming quarters as those investments come to fruition.",
+   "claim": "Tesla is starting to see the results of strategic factory investments this quarter and expects that to continue in coming quarters.",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "266.0",
+   "sentence_idx": 266,
+   "start": 2405.56,
+   "end": 2412.42,
+   "sentence": "Just to beat your point, we have 50% less parts than any other vehicle we've ever built, so that's 50% less things to go wrong.",
+   "claim": "Tesla has 50% less parts in the cybercab than any other vehicle Tesla has ever built",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "292.0",
+   "sentence_idx": 292,
+   "start": 2575.44,
+   "end": 2586.28,
+   "sentence": "Yeah, for example, we had like initially at the robot access service from 6 a.m. to 9 p.m., and then we expanded 10 p.m., 11 p.m., now it's going to be pretty soon 2 a.m.",
+   "claim": "Tesla plans to expand the robotaxi service availability to 2 a.m.",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "299.0",
+   "sentence_idx": 299,
+   "start": 2613.8,
+   "end": 2620.12,
+   "sentence": "And we will see that over the rest of this year, we'll unlock 24 cross 7 operation, go to higher speed roads.",
+   "claim": "Tesla expects to unlock 24/7 operation and go to higher speed roads over the rest of this year",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "315.0",
+   "sentence_idx": 315,
+   "start": 2711.08,
+   "end": 2746.32,
+   "sentence": "It's certainly in the tens of billions for Terafab, although we got to figure out what the relative split is between SpaceX and Tesla in terms of who pays for what at Terafab, but it's not going to be less than tens of billions in capital equipment up through early 2028, and then it will probably be north of 100 billion long term.",
+   "claim": "Tesla's capital equipment investment for Terafab will not be less than tens of billions up through early 2028",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "315.1",
+   "sentence_idx": 315,
+   "start": 2711.08,
+   "end": 2746.32,
+   "sentence": "It's certainly in the tens of billions for Terafab, although we got to figure out what the relative split is between SpaceX and Tesla in terms of who pays for what at Terafab, but it's not going to be less than tens of billions in capital equipment up through early 2028, and then it will probably be north of 100 billion long term.",
+   "claim": "Tesla's capital equipment investment for Terafab will probably be north of 100 billion long term",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "319.0",
+   "sentence_idx": 319,
+   "start": 2774.56,
+   "end": 2780.76,
+   "sentence": "Real production would be late 28, which is lightning fast by fab standards.",
+   "claim": "Tesla targets real production for Terafab to be late 28",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "350.0",
+   "sentence_idx": 350,
+   "start": 3032.51,
+   "end": 3083.77,
+   "sentence": "I mean, remember in when you're comparing, you're comparing us with rideshare which has a driver in there and we don't plus we are manufacturing the car ourselves so our cost basis overall is different and I think I said it in my opening remarks and I'll say it again just don't want to be too repetitive but basically our goal is to take over any kind of transportation Unless we are stopped by governments, which is certainly a possibility, like if they're trying to protect a domestic industry, I think Tesla will end up doing a majority of all passenger miles on Earth in any country where it is allowed to operate freely.",
+   "claim": "Tesla's goal is that Tesla will end up doing a majority of all passenger miles on Earth in any country where it is allowed to operate freely",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "361.0",
+   "sentence_idx": 361,
+   "start": 3145.04,
+   "end": 3154.88,
+   "sentence": "Obviously there's work required, but we do see a clear path towards scaling to millions of vehicles for the next several months.",
+   "claim": "Tesla sees a clear path towards scaling to millions of vehicles for the next several months",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "365.0",
+   "sentence_idx": 365,
+   "start": 3191.8,
+   "end": 3200.2,
+   "sentence": "Yeah, and the same technology should scale to millions of vehicles across all over, like wherever we are allowed to operate.",
+   "claim": "Tesla expects the technology to scale to millions of vehicles wherever Tesla is allowed to operate",
+   "forward_looking": true
+  },
+  {
+   "claim_id": "382.0",
+   "sentence_idx": 382,
+   "start": 3334.56,
+   "end": 3362.8,
+   "sentence": "And one thing which I'd also like to make sure it's clear, when I say in North America that more than, that 75% attached to it at the time of delivery, this is like every car which we're delivering comes with a month of free FSD subscription, and still people are signing up, even though they have that free available.",
+   "claim": "Tesla, Inc. states that in North America 75% attached FSD to it at the time of delivery",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "389.0",
+   "sentence_idx": 389,
+   "start": 3391.61,
+   "end": 3416.25,
+   "sentence": "Well that's what we're doing is we're building robots that do not have perfected hands and we are making progress with optimus training and ironing out all aspects of the supply chain and the production system.",
+   "claim": "Tesla, Inc. is building robots that do not have perfected hands and is making progress with optimus training",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "390.0",
+   "sentence_idx": 390,
+   "start": 3406.41,
+   "end": 3438.85,
+   "sentence": "So we're doing all these things in parallel, like this giant production line at our Fremont factory, massive supply chain, and then fine-tuning the design and engineering simultaneously with the AI software.",
+   "claim": "Tesla, Inc. is building a giant production line at its Fremont factory",
+   "forward_looking": false
+  },
+  {
+   "claim_id": "401.0",
+   "sentence_idx": 401,
+   "start": 3518.9,
+   "end": 3541.52,
+   "sentence": "I think CapEx is actually ending up being a little lower than we anticipated, but it will sort of become more meaningful next year and then noticeable like in the tens of billions in twenty-eight.",
+   "claim": "Tesla, Inc. stated that its CapEx is ending up being a little lower than anticipated.",
+   "forward_looking": true
+  }
+ ]
+}

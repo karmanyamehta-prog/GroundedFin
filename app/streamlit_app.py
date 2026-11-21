@@ -65,12 +65,17 @@ def show_evidence(result):
 
 # ------------------------------------------------------------------ tab 1
 def playback_tab():
-    files = sorted(glob.glob(os.path.join(ROOT, "data", "claims", "*.verdicts.json")))
+    files = sorted(glob.glob(os.path.join(ROOT, "data", "claims", "*.verdicts*.json")))
     if not files:
         st.info("No processed calls yet. Run src/transcribe.py, src/claims.py and src/pipeline.py first.")
         return
-    names = {os.path.basename(f).replace(".verdicts.json", ""): f for f in files}
-    choice = st.selectbox("Processed call", list(names), index=len(names) - 1)
+    names = {}
+    for f in files:
+        d = json.load(open(f, encoding="utf-8"))
+        call = os.path.basename(f).split(".verdicts")[0]
+        names[f"{call}  ·  judge: {d['model']}"] = f
+    keys = sorted(names)
+    choice = st.selectbox("Processed call and judge", keys, index=0)
     doc = json.load(open(names[choice], encoding="utf-8"))
     results = sorted(doc["results"], key=lambda r: r["start"])
 
@@ -130,8 +135,15 @@ def _row_html(r, v):
 
 # ------------------------------------------------------------------ tab 2
 def check_tab():
-    from judge import DEFAULT_MODEL, judge
-    from retrieve import _resources, call_scope, evidence_for_judge, retrieve
+    try:
+        from judge import DEFAULT_MODEL, judge
+        from retrieve import _resources, call_scope, evidence_for_judge, retrieve
+        _resources()
+    except Exception as e:  # heavy deps / indexes missing (e.g. low-disk laptop)
+        st.info("Live checking needs the ML packages (requirements-ml.txt) and the indexes "
+                "(python src/index.py). The Call playback tab works without them.")
+        st.caption(f"Reason: {type(e).__name__}: {str(e)[:200]}")
+        return
 
     chunks = _resources()[0]
     periods = sorted({(c["ticker"], c["fiscal_year"], c["fiscal_period"]) for c in chunks.values()})

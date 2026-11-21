@@ -198,7 +198,7 @@ def judge(claim, chunks, model=DEFAULT_MODEL, use_cache=True):
     # Reasoning models sometimes spend the whole token budget "thinking" and
     # return empty content. Retry once; then fail loudly rather than guess.
     for attempt in range(2):
-        raw = _call_api(model, messages)
+        raw = _call_api(model, messages, max_tokens=int(os.environ.get("JUDGE_MAX_TOKENS", "4000")))
         choice = raw["choices"][0]
         content = choice["message"].get("content")
         if content and content.strip():
