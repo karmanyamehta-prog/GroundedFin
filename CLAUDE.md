@@ -13,6 +13,11 @@ Real-world problem: analysts manually cross-check what executives say on calls a
 - **Never fabricate results, metrics, or screenshots.** Only report output from code that actually ran.
 
 ## Decisions already made
+- (21 Nov 2026) **Scope: both.** Core = claim verification against filings (earnings-call claims, typed claims). Q&A mode reuses retriever + judge: generate answer -> split into atomic claims -> audit each.
+- (21 Nov 2026) **Judge provider: OpenRouter** (one key, many models; makes the alternative-judge comparison easy). In cloud sessions the key is injected by the network proxy; code reads `OPENROUTER_API_KEY` from `.env` locally.
+- (21 Nov 2026) **Orchestration: plain Python for chunk/retrieve/judge + a thin LlamaIndex layer** for the Chroma retriever wrapper.
+- (21 Nov 2026) **Next review is ~1 week away (~28 Nov 2026).** Prioritise a demoable text pipeline.
+- Do not use "FinGround" as a title: an arXiv paper with that name exists (2604.23588). See docs/LITERATURE_REVIEW.md.
 - One grounding method first: **LLM-as-judge**, hosted API, temperature 0, strict JSON schema. Model choice is a hypothesis; validate on a hand-labeled set and test at least one alternative judge.
 - Stretch: DeBERTa-MNLI as a second grounding method plus a judge-vs-NLI disagreement analysis.
 - Vector store: ChromaDB. Embeddings: sentence-transformers (can start TF-IDF baseline, already in `src/retrieval_demo.py`).
@@ -24,8 +29,9 @@ Real-world problem: analysts manually cross-check what executives say on calls a
 - Windows, Python 3.10, **cmd** (not PowerShell). Use `venv\Scripts\activate.bat`.
 - The C: drive was nearly full (about 145 MB free) when installs failed with `[Errno 28] No space left on device`. **Check free disk space before installing `requirements-ml.txt`** (PyTorch needs several GB). Install `requirements.txt` (core) first.
 - Project was inside OneDrive. Prefer a non-synced folder for the repo and venv.
-- SEC EDGAR requires a descriptive `User-Agent` (name + email) on every request. Already set in `src/edgar_fetch.py`. Keep requests slow (<10/s).
-- The Claude web sandbox cannot reach sec.gov. Run the fetch locally.
+- SEC EDGAR requires a descriptive `User-Agent` (name + email) on every request. It is read from `SEC_USER_AGENT` in a git-ignored `.env` (never hardcode contact details; the repo is on GitHub). Keep requests slow (<10/s).
+- Claude Code cloud sessions (Linux, Python 3.13) CAN reach sec.gov; the old claude.ai chat sandbox could not.
+- Repo: github.com/karmanyamehta-prog/groundedfin (branch `main`).
 - Do not put any Eka Care internship data in this repo. Public data only.
 
 ## Current status
@@ -33,6 +39,7 @@ Done:
 - `src/edgar_fetch.py` (143 lines): ticker -> CIK -> filings list -> download. Syntax-checked, **not yet run against live SEC**.
 - `src/retrieval_demo.py`: TF-IDF chunk+retrieve baseline on a synthetic fictional filing. Ran; 2 of 4 top-1 results wrong.
 - `docs/GroundedFin_Project_Card.pdf`.
+- `docs/LITERATURE_REVIEW.md` (42 arXiv-verified references, design decisions D1-D4).
 
 Not started: HTML cleaning/chunking, embeddings + Chroma, judge, labeled set, Whisper, Streamlit UI, evaluation report.
 
