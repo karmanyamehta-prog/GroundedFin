@@ -23,6 +23,9 @@ Real-world problem: analysts manually cross-check what executives say on calls a
   - Rule A: claim broader than evidence (drops a qualifier, e.g. "zero debt" vs "no long-term debt") -> **partial**.
   - Rule B: right figure, wrong period/unit/basis -> **contradicted**.
 - (21 Nov 2026) D1 deterministic XBRL numeric check: **yes**. D2 hybrid BM25+dense retrieval: **yes**. D3 stretch checker: **MiniCheck** (replaces DeBERTa-MNLI). D4 **Whisper is in the review demo**; if time runs short, D1 slips past the review, not Whisper.
+- (21 Nov 2026) **Tables: row sentences + parent table** (parent-document retrieval): each table row is indexed as one self-contained sentence (context header + title + units + column periods); the judge receives the full parent table from data/chunks/tables.jsonl.
+- (21 Nov 2026) **Demo call: Tesla Q3 2026** (matches Tesla 10-Q Q3 FY2026, period ended 30 Sep 2026). **Owner downloads the audio** and uploads it.
+- (21 Nov 2026) SEC contact: owner's college email, stored only in `.env`.
 - (21 Nov 2026) **Orchestration: plain Python for chunk/retrieve/judge + a thin LlamaIndex layer** for the Chroma retriever wrapper.
 - (21 Nov 2026) **Next review is ~1 week away (~28 Nov 2026).** Prioritise a demoable text pipeline.
 - Do not use "FinGround" as a title: an arXiv paper with that name exists (2604.23588). See docs/LITERATURE_REVIEW.md.
@@ -44,18 +47,20 @@ Real-world problem: analysts manually cross-check what executives say on calls a
 
 ## Current status
 Done:
-- `src/edgar_fetch.py` (143 lines): ticker -> CIK -> filings list -> download. Syntax-checked, **not yet run against live SEC**.
+- `src/edgar_fetch.py`: ran 21 Nov 2026; 20 filings (1 10-K + 3 10-Q per company) in data/filings/ (git-ignored; re-run to regenerate).
+- `src/parse_filing.py`: dei XBRL metadata (fiscal year/period, period end), Part/Item tracking (works for Amazon headings-in-tables, MSFT running headers, TOC), tables with merged $/%/) cells, units, column periods. 768 data tables; 92% have every column labelled (rest: irregular equity/debt/dividend tables, header text kept in header_notes).
+- `src/chunk.py`: 10,215 chunks (3,755 text, median ~940 chars; 6,460 table-row sentences) + 768 parent tables, each with a context header.
 - `src/retrieval_demo.py`: TF-IDF chunk+retrieve baseline on a synthetic fictional filing. Ran; 2 of 4 top-1 results wrong.
 - `docs/GroundedFin_Project_Card.pdf`.
 - `docs/LITERATURE_REVIEW.md` (42 arXiv-verified references, design decisions D1-D4).
 - `src/judge.py`: Gemini/OpenRouter judge, strict JSON, quote check, disk cache, free-tier pacing. Smoke test 5/5 on synthetic claims with gemini-3.5-flash-lite (same claims used to write rules A/B, so not an accuracy result).
 
-Not started: HTML cleaning/chunking, embeddings + Chroma, labeled set, Whisper, Streamlit UI, evaluation report.
+Not started: embeddings + Chroma + BM25 hybrid retrieval, labeled set, Whisper, Streamlit UI, evaluation report.
 
 ## Next action
-1. Check disk space; move repo off OneDrive if needed.
-2. `pip install -r requirements.txt`, run `python src\edgar_fetch.py`, inspect 2-3 downloaded files together with the owner.
-3. Follow `docs/BUILD_PLAN.md` Week 1 step 2: write `src/parse_filing.py`.
+1. `src/index.py`: embed chunks (sentence-transformers) into Chroma + BM25 index.
+2. `src/retrieve.py`: hybrid retrieval (RRF) with metadata filters (ticker, fiscal period); swap table_row hits for parent tables before judging.
+3. Hand-check retrieval on >=10 claims (Week 1 done-criterion), then Whisper on the Tesla Q3 2026 call, then Streamlit.
 
 ## Target layout
 ```
