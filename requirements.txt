@@ -1,0 +1,6 @@
+requests
+beautifulsoup4
+lxml
+python-dotenv
+scikit-learn
+# Heavy ML packages live in requirements-ml.txt (check disk space first).

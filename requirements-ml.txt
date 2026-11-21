@@ -1,0 +1,8 @@
+# Heavy packages: install ONLY after checking you have several GB free on disk.
+chromadb
+sentence-transformers
+tiktoken
+anthropic
+streamlit
+openai-whisper
+# Whisper also needs ffmpeg on PATH.
