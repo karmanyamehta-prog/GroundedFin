@@ -156,10 +156,15 @@ def _call_api(model, messages, max_retries=5, schema=None, schema_name="verdict"
             "json_schema": {"name": schema_name, "strict": True, "schema": schema or VERDICT_SCHEMA},
         },
     }
+    # Free-tier gemini-3.5-flash hangs >90 s in strict-schema mode but answers in
+    # 30-60 s with plain JSON mode; the verdict is validated after parsing anyway.
+    if os.environ.get("JUDGE_JSON_MODE") == "json_object":
+        body["response_format"] = {"type": "json_object"}
+    timeout_s = float(os.environ.get("JUDGE_TIMEOUT_S", "90"))
     headers = {"Authorization": f"Bearer {api_key}"}
     for attempt in range(max_retries):
         try:
-            resp = requests.post(cfg["url"], headers=headers, json=body, timeout=90)
+            resp = requests.post(cfg["url"], headers=headers, json=body, timeout=timeout_s)
         except requests.exceptions.Timeout:
             _last_call[provider] = time.time()
             if attempt < max_retries - 1:

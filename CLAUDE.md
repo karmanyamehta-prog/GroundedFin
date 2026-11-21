@@ -30,7 +30,10 @@ Real-world problem: analysts manually cross-check what executives say on calls a
 - (21 Nov 2026) Call audio: Tesla Q3 2026, 59 min, from owner's Google Drive share; stored in data/audio/ (git-ignored).
 - (21 Nov 2026) **Claims: rule filter + LLM rewrite** (FActScore-style); original sentence + timestamps kept. Context before AND after each batch.
 - (21 Nov 2026) **Call scope: current filing + previous filing** (`retrieve.call_scope`), so sequential (QoQ) claims are checkable.
-- (21 Nov 2026) Do NOT tune the judge prompt on the claims used to measure it (overfitting). Judge prompt frozen until the owner decides the dev/test split.
+- (21 Nov 2026) **Dev/test split (owner accepted Claude's recommendation):** Tesla Q3 2026 call = DEVELOPMENT set (owner labels it; prompts may be tuned on it). A second call = held-out TEST set, scored once with frozen prompts: **NVIDIA Q2 FY2027** (shifted fiscal year, hardest temporal case). Owner downloads its audio.
+- (21 Nov 2026) Do NOT tune the judge prompt on the TEST claims. Tuning on dev labels only after the owner has labelled them.
+- (21 Nov 2026) **Laptop demo:** processed claims/verdicts in data/claims/ are committed (rest of data/ ignored; full transcript and audio NOT committed: copyright caution). `requirements-app.txt` (~400 MB) runs the playback tab; live tab degrades gracefully without ML deps. Laptop needs ~0.5 GB free.
+- (21 Nov 2026) **Judge comparison** on identical evidence via eval/compare_judges.py: gemini-3.5-flash-lite (default), nvidia/nemotron-3.5-super-vl:free (different family), gemini-3.5-flash (free tier: 30-60 s/call; hangs >90 s in strict-schema mode, so run with JUDGE_JSON_MODE=json_object JUDGE_TIMEOUT_S=180).
 - (21 Nov 2026) SEC contact: owner's college email, stored only in `.env`.
 - (21 Nov 2026) **Orchestration: plain Python for chunk/retrieve/judge + a thin LlamaIndex layer** for the Chroma retriever wrapper.
 - (21 Nov 2026) **Next review is ~1 week away (~28 Nov 2026).** Prioritise a demoable text pipeline.
@@ -73,7 +76,7 @@ Done:
 - `app/streamlit_app.py`: playback (simulated live, audio seek per claim, evidence panel), live "check a claim" tab. Screenshot: docs/app_playback_screenshot.png.
 - `eval/make_label_sheet.py` (blind: no judge verdicts), `eval/run_eval.py` (accuracy, macro-F1, kappa, confusion, per type). Blank sheet: eval/labels_tesla_q3_2026_call.medium.en.csv.
 
-Not started: owner labels, alternative judge comparison, D1 XBRL numeric check, Q&A mode, MiniCheck, Whisper, Streamlit UI, evaluation report.
+Not started: owner labels, NVIDIA test call, D1 XBRL numeric check, Q&A mode, MiniCheck, evaluation report.
 
 ## Next action
 1. Owner labels eval/labels_tesla_q3_2026_call.medium.en.csv blind; then `python eval/run_eval.py ...`.
