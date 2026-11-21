@@ -76,6 +76,10 @@ Done:
 - `app/streamlit_app.py`: playback (simulated live, audio seek per claim, evidence panel), live "check a claim" tab. Screenshot: docs/app_playback_screenshot.png.
 - `eval/make_label_sheet.py` (blind: no judge verdicts), `eval/run_eval.py` (accuracy, macro-F1, kappa, confusion, per type). Blank sheet: eval/labels_tesla_q3_2026_call.medium.en.csv.
 
+- Judge comparison on identical evidence (Tesla Q3 dev claims), judge-vs-judge agreement (NOT accuracy):
+  - Flash-Lite vs Nemotron (free, different family): n=43 (2 Nemotron errors excluded), agreement 0.88, kappa 0.71. Nemotron: Semi production = grounded (Flash-Lite: contradicted).
+  - Flash-Lite vs Gemini 3.5 Flash: n=25 only (Flash hit the free DAILY quota, HTTP 429, after 25 claims), agreement 1.00, kappa 1.00, incl. both calling the 20.4%->33.1% energy claim contradicted. Same-family judges may share errors. Partial Flash file kept out of data/claims (ERROR rows); results cached in .cache/judge, so a rerun after quota reset only calls the remaining 20.
+
 Not started: owner labels, NVIDIA test call, D1 XBRL numeric check, Q&A mode, MiniCheck, evaluation report.
 
 ## Next action
