@@ -31,7 +31,7 @@ from judge import CACHE_DIR, DEFAULT_MODEL, _call_api, _parse_json
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OUT_DIR = os.path.join(ROOT, "data", "claims")
 BATCH = 12        # candidate sentences per LLM call
-CONTEXT_SENTS = 3  # previous sentences shown as context
+CONTEXT_SENTS = 3  # sentences shown as context before AND after each batch
 
 NUM_WORDS = r"(percent|billion|million|thousand|gigawatt|GWh|basis points|\d)"
 FIN_TERMS = (r"(revenue|margin|profit|income|loss|cash|capex|capital expenditure|debt|"
@@ -68,7 +68,8 @@ SYSTEM = """You prepare earnings-call sentences for fact-checking against the co
 Company: {company} ({ticker}). Call: {fp} fiscal {fy}.
 
 For each numbered TARGET sentence (use the CONTEXT only to resolve references):
-- is_question: true if it is a question (typically from an analyst) rather than a statement by the company.
+- is_question: true if it is a question or is spoken by an analyst rather than by the company \
+(e.g. "I think last quarter you alluded to...", "Can you talk about..."): analysts' words are not company claims.
 - forward_looking: true if it is guidance, a plan, expectation or prediction.
 - checkable: true only if it states a past or current FACT about the company that a 10-Q/10-K could \
 confirm or refute (financial figures, changes, operational metrics, events). Opinions, vision \
@@ -123,9 +124,14 @@ def extract(transcript, ticker, company, fy, fp, model=DEFAULT_MODEL):
     for b in range(0, len(cand), BATCH):
         batch = cand[b:b + BATCH]
         lo = max(0, batch[0] - CONTEXT_SENTS)
-        context = " ".join(s["text"] for s in sents[lo:batch[0]])
+        before = " ".join(s["text"] for s in sents[lo:batch[0]])
+        # Context AFTER matters too: "Energy margins improved from 20.4% to 33.1%."
+        # is followed by "The sequential margin improvement...", which tells us
+        # the comparison basis. Show the full span plus a few sentences after.
+        span = " ".join(f"[{j}] {sents[j]['text']}" for j in range(batch[0], min(len(sents), batch[-1] + CONTEXT_SENTS + 1)))
         targets = "\n".join(f"[{i}] {sents[i]['text']}" for i in batch)
-        user = f"CONTEXT (preceding speech):\n{context}\n\nTARGET sentences:\n{targets}"
+        user = (f"CONTEXT before:\n{before}\n\nFULL SPEECH around the targets (numbered):\n{span}"
+                f"\n\nTARGET sentences (return one item for each):\n{targets}")
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
         key = hashlib.sha256(json.dumps([model, messages]).encode()).hexdigest()

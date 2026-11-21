@@ -28,6 +28,9 @@ Real-world problem: analysts manually cross-check what executives say on calls a
 - (21 Nov 2026) **Embeddings: BAAI/bge-small-en-v1.5** (owner's choice). Query prefix per BGE convention.
 - (21 Nov 2026) **ASR: faster-whisper** (same Whisper weights, CTranslate2 int8, no PyTorch). Audio decoded by ffmpeg to numpy (faster-whisper's PyAV loader breaks on new PyAV). Model: **medium.en** chosen by Claude after a 3-min clip comparison (all 3 models identical on numbers; medium fewest misleading word errors, e.g. turbo wrote "tariff-free funds" for "tariff refunds"). Owner may override.
 - (21 Nov 2026) Call audio: Tesla Q3 2026, 59 min, from owner's Google Drive share; stored in data/audio/ (git-ignored).
+- (21 Nov 2026) **Claims: rule filter + LLM rewrite** (FActScore-style); original sentence + timestamps kept. Context before AND after each batch.
+- (21 Nov 2026) **Call scope: current filing + previous filing** (`retrieve.call_scope`), so sequential (QoQ) claims are checkable.
+- (21 Nov 2026) Do NOT tune the judge prompt on the claims used to measure it (overfitting). Judge prompt frozen until the owner decides the dev/test split.
 - (21 Nov 2026) SEC contact: owner's college email, stored only in `.env`.
 - (21 Nov 2026) **Orchestration: plain Python for chunk/retrieve/judge + a thin LlamaIndex layer** for the Chroma retriever wrapper.
 - (21 Nov 2026) **Next review is ~1 week away (~28 Nov 2026).** Prioritise a demoable text pipeline.
@@ -63,12 +66,19 @@ Done:
 - `eval/retrieval_check.py`: 12 call-style Tesla Q3 claims (written while reading gold chunks: friendly conditions). Hybrid + ticker/FY/quarter filter: hit@1 0.92, hit@5 0.92, MRR 0.93. Dense 0.83/0.92, BM25 0.58/0.92. Without period filter hybrid hit@1 drops to 0.67. Miss: "revenue roughly 28 billion" (rank 7): rounded spoken number vs "$28.05 billion"/"28,046" in filing -> numeric normalisation is the open issue.
 - `src/transcribe.py`: benchmark on 3-min clip (4 CPU, int8): small.en x0.21 real time, medium.en x0.46, large-v3-turbo x0.26.
 
-Not started: claim extraction from transcript, labeled set, Whisper, Streamlit UI, evaluation report.
+- Full call: medium.en, 59 min audio in 24 min, 822 segments. `src/claims.py`: 406 sentences -> 124 candidates -> 45 claims (16 forward-looking).
+- `src/pipeline.py` on 45 claims (gemini-3.5-flash-lite): 36 ungrounded, 3 contradicted, 4 grounded, 2 partial. Most call claims are operational metrics absent from 10-Qs (FSD subs, robotaxi miles, backlog).
+- Claude's (not owner's) reading of the first run's 4 contradicted verdicts: all 4 look wrong (Semi launch is mentioned in Q3 10-Q; energy margin 20.4%->33.1% is Q2->Q3 sequential and grounded; $30B vs a different $1.5B facility should be ungrounded; "megapod" was an analyst question). Extraction fixes applied for the last; flash-lite still drops "sequentially".
+- Parser fix: mixed-width tables (8-value $/% change rows + 4-value margin rows) now get per-row column labels; 91% of table rows labelled. Retrieval check after fix: hybrid hit@1 0.83 (was 0.92; the changed claim's new top-1 is also an operating-cash-flow passage the narrow gold set doesn't accept), hit@5 0.92.
+- `app/streamlit_app.py`: playback (simulated live, audio seek per claim, evidence panel), live "check a claim" tab. Screenshot: docs/app_playback_screenshot.png.
+- `eval/make_label_sheet.py` (blind: no judge verdicts), `eval/run_eval.py` (accuracy, macro-F1, kappa, confusion, per type). Blank sheet: eval/labels_tesla_q3_2026_call.medium.en.csv.
+
+Not started: owner labels, alternative judge comparison, D1 XBRL numeric check, Q&A mode, MiniCheck, Whisper, Streamlit UI, evaluation report.
 
 ## Next action
-1. Full-call transcript (medium.en) -> claim extraction (method: owner to decide).
-2. Wire claims -> retrieve -> judge end to end; owner hand-checks retrieval on real call claims.
-3. Streamlit playback; start the hand-labelled set.
+1. Owner labels eval/labels_tesla_q3_2026_call.medium.en.csv blind; then `python eval/run_eval.py ...`.
+2. Owner decides dev/test split and whether to adjust the judge prompt.
+3. Alternative judge on the same claims; D1 XBRL check; Q&A mode; report.
 
 ## Target layout
 ```
