@@ -1,8 +1,10 @@
 # Heavy packages: install ONLY after checking you have several GB free on disk.
-chromadb
-sentence-transformers
-tiktoken
-anthropic
+# CPU-only PyTorch is much smaller than the default CUDA build:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch
+sentence-transformers      # bge-small-en-v1.5 embeddings
+chromadb                   # vector store
+rank-bm25                  # keyword (sparse) retrieval
+llama-index-core           # thin orchestration layer (Chroma retriever wrapper)
+llama-index-vector-stores-chroma
+faster-whisper             # Whisper via CTranslate2 (no PyTorch needed); also needs ffmpeg on PATH
 streamlit
-openai-whisper
-# Whisper also needs ffmpeg on PATH.

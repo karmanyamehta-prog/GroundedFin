@@ -31,19 +31,30 @@ INITIAL_PROMPT = ("Tesla earnings call. Revenue was $28.0 billion, gross margin 
                   "Model Y, energy storage, Megapack, FSD, robotaxi, Optimus, GAAP, non-GAAP, EPS.")
 
 
+def load_audio(path, start=None, dur=None, sr=16000):
+    """Decode any audio file to 16 kHz mono float32 with ffmpeg.
+    (faster-whisper's own loader uses PyAV, whose newer versions broke its API.)
+    Needs ffmpeg on PATH (Windows: install ffmpeg and add its bin folder to PATH)."""
+    import subprocess
+
+    import numpy as np
+    cmd = ["ffmpeg", "-v", "error", "-nostdin"]
+    if start:
+        cmd += ["-ss", str(start)]
+    if dur:
+        cmd += ["-t", str(dur)]
+    cmd += ["-i", path, "-f", "s16le", "-ac", "1", "-ar", str(sr), "-"]
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
+
+
 def transcribe(audio, model_name="small.en", start=None, dur=None, threads=4):
     from faster_whisper import WhisperModel
 
-    path = audio
-    if start is not None or dur is not None:  # cut a clip with ffmpeg
-        os.makedirs(OUT_DIR, exist_ok=True)
-        path = os.path.join(OUT_DIR, "_clip.wav")
-        cmd = f'ffmpeg -v error -y -ss {start or 0} {"-t " + str(dur) if dur else ""} -i "{audio}" -ac 1 -ar 16000 "{path}"'
-        assert os.system(cmd) == 0, "ffmpeg failed"
-
+    samples = load_audio(audio, start, dur)
     model = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=threads)
     t0 = time.time()
-    segs, info = model.transcribe(path, language="en", beam_size=5, vad_filter=True,
+    segs, info = model.transcribe(samples, language="en", beam_size=5, vad_filter=True,
                                   initial_prompt=INITIAL_PROMPT,
                                   condition_on_previous_text=False)
     out = [{"start": round(s.start + (start or 0), 2), "end": round(s.end + (start or 0), 2),

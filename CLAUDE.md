@@ -25,6 +25,9 @@ Real-world problem: analysts manually cross-check what executives say on calls a
 - (21 Nov 2026) D1 deterministic XBRL numeric check: **yes**. D2 hybrid BM25+dense retrieval: **yes**. D3 stretch checker: **MiniCheck** (replaces DeBERTa-MNLI). D4 **Whisper is in the review demo**; if time runs short, D1 slips past the review, not Whisper.
 - (21 Nov 2026) **Tables: row sentences + parent table** (parent-document retrieval): each table row is indexed as one self-contained sentence (context header + title + units + column periods); the judge receives the full parent table from data/chunks/tables.jsonl.
 - (21 Nov 2026) **Demo call: Tesla Q3 2026** (matches Tesla 10-Q Q3 FY2026, period ended 30 Sep 2026). **Owner downloads the audio** and uploads it.
+- (21 Nov 2026) **Embeddings: BAAI/bge-small-en-v1.5** (owner's choice). Query prefix per BGE convention.
+- (21 Nov 2026) **ASR: faster-whisper** (same Whisper weights, CTranslate2 int8, no PyTorch). Audio decoded by ffmpeg to numpy (faster-whisper's PyAV loader breaks on new PyAV). Model: **medium.en** chosen by Claude after a 3-min clip comparison (all 3 models identical on numbers; medium fewest misleading word errors, e.g. turbo wrote "tariff-free funds" for "tariff refunds"). Owner may override.
+- (21 Nov 2026) Call audio: Tesla Q3 2026, 59 min, from owner's Google Drive share; stored in data/audio/ (git-ignored).
 - (21 Nov 2026) SEC contact: owner's college email, stored only in `.env`.
 - (21 Nov 2026) **Orchestration: plain Python for chunk/retrieve/judge + a thin LlamaIndex layer** for the Chroma retriever wrapper.
 - (21 Nov 2026) **Next review is ~1 week away (~28 Nov 2026).** Prioritise a demoable text pipeline.
@@ -55,12 +58,17 @@ Done:
 - `docs/LITERATURE_REVIEW.md` (42 arXiv-verified references, design decisions D1-D4).
 - `src/judge.py`: Gemini/OpenRouter judge, strict JSON, quote check, disk cache, free-tier pacing. Smoke test 5/5 on synthetic claims with gemini-3.5-flash-lite (same claims used to write rules A/B, so not an accuracy result).
 
-Not started: embeddings + Chroma + BM25 hybrid retrieval, labeled set, Whisper, Streamlit UI, evaluation report.
+- `src/index.py`: BM25 + Chroma (10,215 vectors, ~7 min on 4 CPU cores).
+- `src/retrieve.py`: hybrid (dense via LlamaIndex ChromaVectorStore + BM25, RRF k=60), metadata filters, table_row -> parent table for the judge.
+- `eval/retrieval_check.py`: 12 call-style Tesla Q3 claims (written while reading gold chunks: friendly conditions). Hybrid + ticker/FY/quarter filter: hit@1 0.92, hit@5 0.92, MRR 0.93. Dense 0.83/0.92, BM25 0.58/0.92. Without period filter hybrid hit@1 drops to 0.67. Miss: "revenue roughly 28 billion" (rank 7): rounded spoken number vs "$28.05 billion"/"28,046" in filing -> numeric normalisation is the open issue.
+- `src/transcribe.py`: benchmark on 3-min clip (4 CPU, int8): small.en x0.21 real time, medium.en x0.46, large-v3-turbo x0.26.
+
+Not started: claim extraction from transcript, labeled set, Whisper, Streamlit UI, evaluation report.
 
 ## Next action
-1. `src/index.py`: embed chunks (sentence-transformers) into Chroma + BM25 index.
-2. `src/retrieve.py`: hybrid retrieval (RRF) with metadata filters (ticker, fiscal period); swap table_row hits for parent tables before judging.
-3. Hand-check retrieval on >=10 claims (Week 1 done-criterion), then Whisper on the Tesla Q3 2026 call, then Streamlit.
+1. Full-call transcript (medium.en) -> claim extraction (method: owner to decide).
+2. Wire claims -> retrieve -> judge end to end; owner hand-checks retrieval on real call claims.
+3. Streamlit playback; start the hand-labelled set.
 
 ## Target layout
 ```
