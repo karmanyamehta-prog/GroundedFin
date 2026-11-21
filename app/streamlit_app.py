@@ -1,0 +1,163 @@
+"""
+GroundedFin dashboard.
+
+Tab 1 - Call playback: simulated live playback of a pre-processed earnings call.
+        Claims appear one by one, coloured by verdict; selecting a claim shows the
+        filing evidence, the judge's reasoning, and plays the audio from that moment.
+Tab 2 - Check a claim: type any claim, choose company / period, run retrieval + judge live.
+
+Run:  streamlit run app/streamlit_app.py
+Needs: data/claims/*.verdicts.json (from src/pipeline.py), the Chroma/BM25 indexes,
+       and GEMINI_API_KEY for the live tab.
+"""
+
+import glob
+import json
+import os
+import sys
+import time
+from collections import Counter
+
+import streamlit as st
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+sys.path.insert(0, os.path.join(ROOT, "src"))
+
+st.set_page_config(page_title="GroundedFin", layout="wide")
+
+COLORS = {"grounded": "#1a7f37", "partial": "#9a6700", "ungrounded": "#6e7781", "contradicted": "#cf222e"}
+BG = {"grounded": "#dafbe1", "partial": "#fff8c5", "ungrounded": "#eaeef2", "contradicted": "#ffebe9"}
+HELP = {
+    "grounded": "the filing explicitly supports the claim",
+    "partial": "part supported, part not addressed (incl. claims broader than the filing)",
+    "ungrounded": "the filings neither confirm nor refute it (not the same as false)",
+    "contradicted": "the filing states something incompatible (incl. wrong period/unit)",
+}
+
+
+def badge(v):
+    return (f"<span style='background:{COLORS[v]};color:white;padding:2px 8px;border-radius:4px;"
+            f"font-size:0.8em;font-weight:600'>{v.upper()}</span>")
+
+
+def mmss(s):
+    return f"{int(s // 60):02d}:{int(s % 60):02d}"
+
+
+def show_evidence(result):
+    v = result["verdict"]
+    st.markdown(f"{badge(v['verdict'])} &nbsp; score **{v['score']:.2f}** &nbsp; type *{v['claim_type']}*"
+                f" &nbsp; judge `{v.get('model', '')}`", unsafe_allow_html=True)
+    st.caption(HELP[v["verdict"]])
+    if not v.get("quote_found", True):
+        st.warning("The judge's quote was not found verbatim in the evidence: treat this verdict with caution.")
+    st.markdown("**Judge reasoning**")
+    st.write(v["reasoning"])
+    if v.get("evidence_quote"):
+        st.markdown("**Quoted evidence**")
+        st.info(v["evidence_quote"])
+    st.markdown("**Retrieved filing evidence** (what the judge saw)")
+    for e in result["evidence"]:
+        cited = " (cited)" if e["id"] == v.get("evidence_id") else ""
+        with st.expander(f"{e['ticker']} {e['form']} {e['fiscal_period']} · {e.get('section', '')[:60]}{cited}"):
+            st.text(e["text"][:4000])
+
+
+# ------------------------------------------------------------------ tab 1
+def playback_tab():
+    files = sorted(glob.glob(os.path.join(ROOT, "data", "claims", "*.verdicts.json")))
+    if not files:
+        st.info("No processed calls yet. Run src/transcribe.py, src/claims.py and src/pipeline.py first.")
+        return
+    names = {os.path.basename(f).replace(".verdicts.json", ""): f for f in files}
+    choice = st.selectbox("Processed call", list(names), index=len(names) - 1)
+    doc = json.load(open(names[choice], encoding="utf-8"))
+    results = sorted(doc["results"], key=lambda r: r["start"])
+
+    st.markdown(f"**{doc['ticker']}** · {doc['fiscal_period']} FY{doc['fiscal_year']} · "
+                f"checked against: {', '.join(doc['scope'])} · judge `{doc['model']}`")
+
+    c1, c2, c3 = st.columns([1, 1, 2])
+    hide_fl = c1.checkbox("Hide forward-looking claims", value=False)
+    delay = c2.slider("Playback delay (s)", 0.0, 2.0, 0.6, 0.1)
+    if hide_fl:
+        results = [r for r in results if not r.get("forward_looking")]
+
+    counts = Counter(r["verdict"]["verdict"] for r in results)
+    summary = " &nbsp; ".join(f"{badge(k)} {counts.get(k, 0)}" for k in COLORS)
+    st.markdown(f"Summary ({len(results)} claims): {summary}", unsafe_allow_html=True)
+
+    if "shown" not in st.session_state or st.session_state.get("call") != choice:
+        st.session_state.shown = len(results)
+        st.session_state.call = choice
+    if c3.button("▶ Play call (simulated live)"):
+        st.session_state.shown = 0
+        st.session_state.playing = True
+
+    left, right = st.columns([3, 2])
+    with left:
+        box = st.container(height=600)
+        if st.session_state.get("playing"):
+            slots = [box.empty() for _ in results]
+            for i, r in enumerate(results):
+                v = r["verdict"]["verdict"]
+                slots[i].markdown(_row_html(r, v), unsafe_allow_html=True)
+                time.sleep(delay)
+            st.session_state.playing = False
+            st.session_state.shown = len(results)
+        else:
+            for r in results[: st.session_state.shown]:
+                box.markdown(_row_html(r, r["verdict"]["verdict"]), unsafe_allow_html=True)
+
+    with right:
+        labels = [f"{mmss(r['start'])} · {r['verdict']['verdict']} · {r['claim'][:70]}" for r in results]
+        sel = st.selectbox("Inspect a claim", range(len(results)), format_func=lambda i: labels[i])
+        r = results[sel]
+        st.markdown(f"**Said at {mmss(r['start'])}:** “{r['sentence']}”")
+        st.markdown(f"**Checked claim:** {r['claim']}" + (" *(forward-looking)*" if r.get("forward_looking") else ""))
+        audio = os.path.join(ROOT, "data", "audio", doc.get("audio", "tesla_q3_2026_call.mp3"))
+        if os.path.exists(audio):
+            st.audio(audio, start_time=int(r["start"]))
+        show_evidence(r)
+
+
+def _row_html(r, v):
+    fl = " <i>(forward-looking)</i>" if r.get("forward_looking") else ""
+    return (f"<div style='background:{BG[v]};border-left:5px solid {COLORS[v]};padding:6px 10px;"
+            f"margin:4px 0;border-radius:4px'><code>{mmss(r['start'])}</code> {badge(v)} "
+            f"{r['claim']}{fl}</div>")
+
+
+# ------------------------------------------------------------------ tab 2
+def check_tab():
+    from judge import DEFAULT_MODEL, judge
+    from retrieve import _resources, call_scope, evidence_for_judge, retrieve
+
+    chunks = _resources()[0]
+    periods = sorted({(c["ticker"], c["fiscal_year"], c["fiscal_period"]) for c in chunks.values()})
+    tickers = sorted({p[0] for p in periods})
+    c1, c2 = st.columns(2)
+    ticker = c1.selectbox("Company", tickers, index=tickers.index("TSLA") if "TSLA" in tickers else 0)
+    opts = [(fy, fp) for t, fy, fp in periods if t == ticker]
+    fy, fp = c2.selectbox("Period of the claim", opts, index=len(opts) - 1,
+                          format_func=lambda x: f"{x[1]} FY{x[0]}")
+    claim = st.text_area("Claim to check",
+                         "Tesla's energy generation and storage gross margin was 33.1% in Q3 2026.")
+    model = st.text_input("Judge model", DEFAULT_MODEL)
+    if st.button("Check claim") and claim.strip():
+        with st.spinner("Retrieving evidence and judging..."):
+            scope = call_scope(ticker, fy, fp)
+            hits = retrieve(claim, ticker=ticker, source_files=scope, k=6)
+            ev = evidence_for_judge(hits)
+            v = judge(claim, ev, model=model)
+        st.caption(f"Searched: {', '.join(scope)}")
+        show_evidence({"verdict": v, "evidence": ev})
+
+
+st.title("GroundedFin")
+st.caption("Earnings-call claims checked against SEC filings: retrieval-augmented, LLM-judged, auditable.")
+t1, t2 = st.tabs(["Call playback", "Check a claim"])
+with t1:
+    playback_tab()
+with t2:
+    check_tab()
