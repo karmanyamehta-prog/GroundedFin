@@ -14,12 +14,20 @@ Real-world problem: analysts manually cross-check what executives say on calls a
 
 ## Decisions already made
 - (21 Nov 2026) **Scope: both.** Core = claim verification against filings (earnings-call claims, typed claims). Q&A mode reuses retriever + judge: generate answer -> split into atomic claims -> audit each.
-- (21 Nov 2026) **Judge provider: OpenRouter** (one key, many models; makes the alternative-judge comparison easy). In cloud sessions the key is injected by the network proxy; code reads `OPENROUTER_API_KEY` from `.env` locally.
+- (21 Nov 2026) **Zero budget: free APIs only.** Owner will not pay for API credits.
+  - Primary judge: **Google AI Studio free tier**, `gemini/gemini-3.5-flash-lite` (fast, available). Larger Gemini Flash models returned 503 "high demand" on the free tier on 21 Nov; `gemini-2.5-flash` is closed to new users.
+  - Alternative judge (different family): OpenRouter `:free` models, e.g. `nvidia/nemotron-3.5-super-vl:free`. OpenRouter account has $0 credits; paid models return 402.
+  - In cloud sessions both keys are injected by the network proxy: run with `GEMINI_API_KEY=proxy-injected` / `OPENROUTER_API_KEY=proxy-injected`. Locally, keys go in `.env`.
+  - Free-tier Gemini prompts may be used by Google: only public SEC data goes to it.
+- (21 Nov 2026) **Labelling rules** (also in the judge prompt):
+  - Rule A: claim broader than evidence (drops a qualifier, e.g. "zero debt" vs "no long-term debt") -> **partial**.
+  - Rule B: right figure, wrong period/unit/basis -> **contradicted**.
+- (21 Nov 2026) D1 deterministic XBRL numeric check: **yes**. D2 hybrid BM25+dense retrieval: **yes**. D3 stretch checker: **MiniCheck** (replaces DeBERTa-MNLI). D4 **Whisper is in the review demo**; if time runs short, D1 slips past the review, not Whisper.
 - (21 Nov 2026) **Orchestration: plain Python for chunk/retrieve/judge + a thin LlamaIndex layer** for the Chroma retriever wrapper.
 - (21 Nov 2026) **Next review is ~1 week away (~28 Nov 2026).** Prioritise a demoable text pipeline.
 - Do not use "FinGround" as a title: an arXiv paper with that name exists (2604.23588). See docs/LITERATURE_REVIEW.md.
 - One grounding method first: **LLM-as-judge**, hosted API, temperature 0, strict JSON schema. Model choice is a hypothesis; validate on a hand-labeled set and test at least one alternative judge.
-- Stretch: DeBERTa-MNLI as a second grounding method plus a judge-vs-NLI disagreement analysis.
+- Stretch: MiniCheck as a second grounding method plus a judge-vs-checker disagreement analysis (was DeBERTa-MNLI; changed 21 Nov).
 - Vector store: ChromaDB. Embeddings: sentence-transformers (can start TF-IDF baseline, already in `src/retrieval_demo.py`).
 - Transcription: Whisper, only after the text pipeline works. If time slips, cut audio before cutting RAG quality.
 - "Live" call playback is **simulated** (pre-recorded input, claim-by-claim with a delay). No streaming infra.
@@ -40,8 +48,9 @@ Done:
 - `src/retrieval_demo.py`: TF-IDF chunk+retrieve baseline on a synthetic fictional filing. Ran; 2 of 4 top-1 results wrong.
 - `docs/GroundedFin_Project_Card.pdf`.
 - `docs/LITERATURE_REVIEW.md` (42 arXiv-verified references, design decisions D1-D4).
+- `src/judge.py`: Gemini/OpenRouter judge, strict JSON, quote check, disk cache, free-tier pacing. Smoke test 5/5 on synthetic claims with gemini-3.5-flash-lite (same claims used to write rules A/B, so not an accuracy result).
 
-Not started: HTML cleaning/chunking, embeddings + Chroma, judge, labeled set, Whisper, Streamlit UI, evaluation report.
+Not started: HTML cleaning/chunking, embeddings + Chroma, labeled set, Whisper, Streamlit UI, evaluation report.
 
 ## Next action
 1. Check disk space; move repo off OneDrive if needed.

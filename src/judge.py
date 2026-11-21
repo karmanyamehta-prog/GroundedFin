@@ -21,8 +21,9 @@ WHY THESE DESIGN CHOICES (see docs/LITERATURE_REVIEW.md):
 - The model is a HYPOTHESIS. Validate it against hand labels (eval/) and
   compare at least one alternative judge before trusting it.
 
-Provider: OpenRouter (OpenAI-compatible chat completions API).
-The key is read from OPENROUTER_API_KEY (.env locally).
+Providers: Google AI Studio (Gemini, free tier) or OpenRouter; both via the
+OpenAI-compatible chat-completions format. Prefix a model with "gemini/" for Gemini.
+Keys are read from GEMINI_API_KEY / OPENROUTER_API_KEY (.env locally).
 """
 
 import hashlib
@@ -37,8 +38,29 @@ from dotenv import load_dotenv
 
 load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
 
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-DEFAULT_MODEL = os.environ.get("JUDGE_MODEL", "anthropic/claude-sonnet-5.5")
+# Two providers, both speaking the OpenAI chat-completions format.
+# A model name starting with "gemini/" goes to Google AI Studio (free tier);
+# anything else goes to OpenRouter.
+PROVIDERS = {
+    "gemini": {
+        "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "key_env": "GEMINI_API_KEY",
+        "min_interval_s": float(os.environ.get("GEMINI_MIN_INTERVAL_S", "6")),  # free-tier pacing
+    },
+    "openrouter": {
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "key_env": "OPENROUTER_API_KEY",
+        "min_interval_s": 0.0,
+    },
+}
+DEFAULT_MODEL = os.environ.get("JUDGE_MODEL", "gemini/gemini-3.5-flash-lite")
+_last_call = {}
+
+
+def _provider(model):
+    if model.startswith("gemini/"):
+        return "gemini", model.split("/", 1)[1]
+    return "openrouter", model
 CACHE_DIR = os.path.join(os.path.dirname(__file__), "..", ".cache", "judge")
 
 VERDICTS = ["grounded", "partial", "ungrounded", "contradicted"]
@@ -66,10 +88,13 @@ excerpts from the company's SEC filings. Use ONLY the evidence provided, never o
 Verdict definitions:
 - grounded: the evidence explicitly supports every part of the claim (numbers, direction of \
 change, time period, and subject all match; rounding consistent with the evidence is fine).
-- partial: some part is supported but another part is not supported or differs \
-(e.g. right figure but wrong period, right direction but different magnitude, \
-one of two facts unsupported).
-- contradicted: the evidence directly states something incompatible with the claim.
+- partial: some part is supported but another part is NOT ADDRESSED by the evidence \
+(e.g. one of two facts unsupported). This includes claims that are BROADER than the evidence: \
+if the claim drops a qualifier the evidence has (claim "zero debt", evidence "no long-term debt"), \
+the verdict is partial, because the claim says more than the filing does.
+- contradicted: the evidence directly states something incompatible with the claim. This includes \
+the right figure attributed to the WRONG period, unit, or comparison basis \
+(claim "9% growth in fiscal 2024", evidence "9% growth in fiscal 2025"): the filing states a different fact.
 - ungrounded: the evidence neither supports nor contradicts the claim (not enough information).
 
 Rules:
@@ -109,12 +134,20 @@ def _cache_path(model, messages):
     return os.path.join(CACHE_DIR, f"{key}.json")
 
 
-def _call_openrouter(model, messages, max_retries=4):
-    api_key = os.environ.get("OPENROUTER_API_KEY")
+def _call_api(model, messages, max_retries=5):
+    provider, model_id = _provider(model)
+    cfg = PROVIDERS[provider]
+    api_key = os.environ.get(cfg["key_env"])
     if not api_key:
-        sys.exit("OPENROUTER_API_KEY is not set. Add it to your .env file.")
+        sys.exit(f"{cfg['key_env']} is not set. Add it to your .env file.")
+
+    # Free tiers limit requests per minute: keep a minimum gap between calls.
+    wait = cfg["min_interval_s"] - (time.time() - _last_call.get(provider, 0))
+    if wait > 0:
+        time.sleep(wait)
+
     body = {
-        "model": model,
+        "model": model_id,
         "messages": messages,
         "temperature": 0,
         "max_tokens": 1200,
@@ -123,13 +156,22 @@ def _call_openrouter(model, messages, max_retries=4):
             "json_schema": {"name": "verdict", "strict": True, "schema": VERDICT_SCHEMA},
         },
     }
-    headers = {"Authorization": f"Bearer {api_key}", "X-Title": "GroundedFin"}
+    headers = {"Authorization": f"Bearer {api_key}"}
     for attempt in range(max_retries):
-        resp = requests.post(OPENROUTER_URL, headers=headers, json=body, timeout=120)
+        try:
+            resp = requests.post(cfg["url"], headers=headers, json=body, timeout=90)
+        except requests.exceptions.Timeout:
+            _last_call[provider] = time.time()
+            if attempt < max_retries - 1:
+                time.sleep(5)
+                continue
+            raise
+        _last_call[provider] = time.time()
         if resp.status_code in (429, 500, 502, 503) and attempt < max_retries - 1:
-            time.sleep(2 ** attempt)
+            time.sleep(min(60, 5 * 2 ** attempt))  # back off: 5, 10, 20, 40 s
             continue
-        resp.raise_for_status()
+        if not resp.ok:
+            raise RuntimeError(f"{provider} HTTP {resp.status_code}: {resp.text[:400]}")
         return resp.json()
     raise RuntimeError("unreachable")
 
@@ -156,7 +198,7 @@ def judge(claim, chunks, model=DEFAULT_MODEL, use_cache=True):
     # Reasoning models sometimes spend the whole token budget "thinking" and
     # return empty content. Retry once; then fail loudly rather than guess.
     for attempt in range(2):
-        raw = _call_openrouter(model, messages)
+        raw = _call_api(model, messages)
         choice = raw["choices"][0]
         content = choice["message"].get("content")
         if content and content.strip():
@@ -201,10 +243,10 @@ if __name__ == "__main__":
     ]
     tests = [
         ("Revenue grew 9 percent this year.", "grounded"),
-        ("We ended the year with zero debt.", "grounded"),
+        ("We ended the year with zero debt.", "partial"),          # Rule A
         ("Gross margin expanded to 45 percent.", "contradicted"),
         ("We opened three new offices in Asia.", "ungrounded"),
-        ("Revenue grew 9 percent to 4.2 billion in fiscal 2024.", "partial"),
+        ("Revenue grew 9 percent to 4.2 billion in fiscal 2024.", "contradicted"),  # Rule B
     ]
     model = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_MODEL
     print(f"judge model: {model}\n")
