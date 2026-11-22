@@ -78,7 +78,7 @@ Done:
 
 - Judge comparison on identical evidence (Tesla Q3 dev claims), judge-vs-judge agreement (NOT accuracy):
   - Flash-Lite vs Nemotron (free, different family): n=43 (2 Nemotron errors excluded), agreement 0.88, kappa 0.71. Nemotron: Semi production = grounded (Flash-Lite: contradicted).
-  - Flash-Lite vs Gemini 3.5 Flash: n=25 only (Flash hit the free DAILY quota, HTTP 429, after 25 claims), agreement 1.00, kappa 1.00, incl. both calling the 20.4%->33.1% energy claim contradicted. Same-family judges may share errors. Partial Flash file kept out of data/claims (ERROR rows); results cached in .cache/judge, so a rerun after quota reset only calls the remaining 20.
+  - Flash-Lite vs Gemini 3.5 Flash (completed 22 Nov after quota reset): n=45, agreement 0.96, kappa 0.86. Flash calls the $30B borrowing claim ungrounded (Flash-Lite: contradicted); both still call the 20.4%->33.1% energy claim contradicted. Same-family judges share that error; the different-family judge (Nemotron) diverges more (kappa 0.71).
 
 Not started: owner labels, NVIDIA test call, D1 XBRL numeric check, Q&A mode, MiniCheck, evaluation report.
 
