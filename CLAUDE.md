@@ -84,6 +84,11 @@ Done:
 
 - D1: `src/xbrl_facts.py` (19,945 facts from 20 filings -> data/xbrl/facts.jsonl), `src/numeric_check.py` (LLM spec -> deterministic compute/compare with stated-precision tolerance; quarter cash flows derived from YTD), `eval/test_numeric_check.py` 13/13 developer tests. Integrated in `src/pipeline.py` + app (trace shown, override flagged). Tesla Q3 run: 4 XBRL matches (energy margin 20.4->33.1, services margin 14.1->15.9, FCF >1.5B = 1.531B, cash+investments >45B = 45.45B), 41 not checkable; final verdicts 34 ungrounded, 7 grounded, 2 contradicted, 2 partial. A false mismatch (Bitcoin gain read as net income) was found and fixed by the component/driver rule.
 
+- Dev labels (eval/labels_tesla_q3_2026_call.medium.en.csv): Claude drafts, label_source=claude_draft, scope = Tesla Q2+Q3 10-Qs, arithmetic on filed facts counts as support. 12 grounded, 3 partial, 30 ungrounded, 0 contradicted. Notable: $30B borrowing = $20B term loan + $10B revolvers (Sept 2026) -> grounded; Bitcoin +288M and SpaceX -142M only in XBRL; auto margin ex-credits computable (16.28% -> 18.06%).
+- `eval/run_eval.py` vs draft labels (dev set, optimistic for D1 since built while viewing some of these claims):
+  FINAL Flash-Lite + XBRL: acc 0.80, macro-F1 0.48, kappa 0.56 | Flash-Lite alone: 0.76 / 0.44 / 0.44 | Flash alone: 0.78 / 0.47 / 0.46 | Nemotron alone (n=43): 0.70 / 0.39 / 0.34.
+  Every judge 'contradicted' verdict was wrong vs labels. Main remaining misses: multi-hop/derived facts (opex sequential direction, Bitcoin from YTD, capex guidance change across two filings) judged ungrounded; XBRL match overrides to grounded even when the claim adds an unverifiable qualifier ("all-time high" -> label partial).
+
 Not started: owner review of labels, NVIDIA test call, Q&A mode, MiniCheck, evaluation report.
 
 ## Next action

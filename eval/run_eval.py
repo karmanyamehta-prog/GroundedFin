@@ -1,63 +1,83 @@
 """
-run_eval.py - compare judge verdicts with hand labels.
+run_eval.py - compare verdicts with the labels in a label sheet.
 
 Reports (Thakur et al. 2024: report kappa, not only % agreement):
-  - n labelled, accuracy, macro-F1, Cohen's kappa
-  - confusion matrix (rows = your label, columns = judge)
-  - breakdown by your claim type (numeric / temporal / qualitative)
-  - every disagreement, for failure analysis
+  - n, accuracy, macro-F1, Cohen's kappa
+  - confusion matrix (rows = label, columns = system)
+  - accuracy by claim type, and every disagreement
+For verdict files produced by src/pipeline.py it scores BOTH the final verdict
+(LLM judge + XBRL override) and the LLM judge alone, so D1's effect is visible.
+Failed API calls (verdict "ERROR") are excluded and counted, never scored as wrong.
 
-Usage: python eval/run_eval.py eval/labels_<call>.csv data/claims/<call>.verdicts.json
+If the labels are Claude drafts (label_source = claude_draft) the output says
+so: those numbers are agreement with an LLM's labels, not human validation.
+
+Usage: python eval/run_eval.py eval/labels_<call>.csv data/claims/<call>.verdicts[.<judge>].json [--quiet]
 """
 
 import csv
 import json
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from sklearn.metrics import cohen_kappa_score, confusion_matrix, f1_score
 
 LABELS = ["grounded", "partial", "ungrounded", "contradicted"]
 
 
-def main(label_csv, verdicts_json):
-    gold = {r["claim_id"]: r for r in csv.DictReader(open(label_csv, encoding="utf-8"))
-            if r["gold_verdict"].strip()}
-    pred = {r["claim_id"]: r for r in json.load(open(verdicts_json, encoding="utf-8"))["results"]}
-    ids = [i for i in gold if i in pred]
-    if not ids:
-        sys.exit("No labelled claims found (fill in the gold_verdict column).")
-    y = [gold[i]["gold_verdict"].strip().lower() for i in ids]
-    p = [pred[i]["verdict"]["verdict"] for i in ids]
-    bad = set(y) - set(LABELS)
-    if bad:
-        sys.exit(f"Unknown labels in CSV: {bad}")
-
-    acc = sum(a == b for a, b in zip(y, p)) / len(ids)
-    print(f"Model: {json.load(open(verdicts_json))['model']}")
-    print(f"n = {len(ids)} labelled claims")
+def score(name, gold, results, key, quiet=False):
+    ids = [i for i in gold if i in results]
+    pairs = [(i, gold[i]["gold_verdict"].strip().lower(), results[i][key]["verdict"]) for i in ids]
+    errors = sum(p == "ERROR" for _, _, p in pairs)
+    pairs = [x for x in pairs if x[2] != "ERROR"]
+    y = [g for _, g, _ in pairs]
+    p = [q for _, _, q in pairs]
+    acc = sum(a == b for a, b in zip(y, p)) / len(pairs)
+    print(f"\n## {name}")
+    print(f"n = {len(pairs)}" + (f" ({errors} failed API calls excluded)" if errors else ""))
     print(f"accuracy  = {acc:.2f}")
     print(f"macro-F1  = {f1_score(y, p, labels=LABELS, average='macro', zero_division=0):.2f}")
     print(f"Cohen's κ = {cohen_kappa_score(y, p, labels=LABELS):.2f}")
-
-    print("\nConfusion matrix (rows = your label, cols = judge):")
-    cm = confusion_matrix(y, p, labels=LABELS)
+    if quiet:
+        return
+    print("Confusion matrix (rows = label, cols = system):")
     print(" " * 14 + "".join(f"{l[:7]:>9}" for l in LABELS))
-    for l, row in zip(LABELS, cm):
+    for l, row in zip(LABELS, confusion_matrix(y, p, labels=LABELS)):
         print(f"{l:14}" + "".join(f"{x:9d}" for x in row))
-
     by = defaultdict(list)
-    for i, a, b in zip(ids, y, p):
+    for i, a, b in pairs:
         by[gold[i]["gold_type"].strip().lower() or "?"].append(a == b)
-    print("\nAccuracy by claim type:")
-    for t, v in sorted(by.items()):
-        print(f"  {t:12} {sum(v)}/{len(v)} = {sum(v) / len(v):.2f}")
-
-    print("\nDisagreements:")
-    for i, a, b in zip(ids, y, p):
+    print("Accuracy by claim type: " + ", ".join(f"{t} {sum(v)}/{len(v)}" for t, v in sorted(by.items())))
+    print("Disagreements:")
+    for i, a, b in pairs:
         if a != b:
-            print(f"  [{i}] you={a} judge={b}: {pred[i]['claim'][:110]}")
+            print(f"  [{i}] label={a:12} system={b:12} {results[i]['claim'][:85]}")
+
+
+def main(label_csv, verdicts_json, quiet=False):
+    rows = list(csv.DictReader(open(label_csv, encoding="utf-8")))
+    gold = {r["claim_id"]: r for r in rows if r["gold_verdict"].strip()}
+    if not gold:
+        sys.exit("No labelled claims found (fill in the gold_verdict column).")
+    bad = {r["gold_verdict"].strip().lower() for r in gold.values()} - set(LABELS)
+    if bad:
+        sys.exit(f"Unknown labels in CSV: {bad}")
+    src = Counter(r.get("label_source", "") or "owner" for r in gold.values())
+    if src.get("claude_draft"):
+        print(f"WARNING: {src['claude_draft']}/{len(gold)} labels are Claude DRAFTS (not owner-reviewed, not blind).")
+        print("         These numbers are agreement with an LLM's labels, not human validation.")
+    doc = json.load(open(verdicts_json, encoding="utf-8"))
+    results = {r["claim_id"]: r for r in doc["results"]}
+    print(f"Labels: {label_csv}  |  verdicts: {verdicts_json}")
+    print(f"Label distribution: {dict(Counter(r['gold_verdict'] for r in gold.values()))}")
+    has_override = any(r.get("verdict", {}).get("decided_by") == "xbrl" for r in doc["results"])
+    if has_override:
+        score(f"FINAL verdict (LLM judge {doc['model']} + XBRL override)", gold, results, "verdict", quiet)
+        score(f"LLM judge alone ({doc['model']})", gold, results, "judge_verdict", quiet)
+    else:
+        key = "judge_verdict" if all("judge_verdict" in r for r in doc["results"]) else "verdict"
+        score(f"LLM judge alone ({doc['model']})", gold, results, key, quiet)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], "--quiet" in sys.argv)
