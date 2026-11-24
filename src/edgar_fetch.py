@@ -54,7 +54,7 @@ def get_ticker_to_cik_map():
     This file is small (~1MB) and covers the whole market.
     """
     url = "https://www.sec.gov/files/company_tickers.json"
-    resp = requests.get(url, headers=HEADERS)
+    resp = requests.get(url, headers=HEADERS, timeout=60)
     resp.raise_for_status()
     raw = resp.json()
 
@@ -73,7 +73,7 @@ def get_recent_filings(cik, form_types=FORM_TYPES, limit=4):
     the form types we want (10-K, 10-Q), most recent first.
     """
     url = f"https://data.sec.gov/submissions/CIK{cik}.json"
-    resp = requests.get(url, headers=HEADERS)
+    resp = requests.get(url, headers=HEADERS, timeout=60)
     resp.raise_for_status()
     data = resp.json()
 
@@ -105,7 +105,7 @@ def download_filing(cik, filing, company_name):
         f"{cik_int}/{accession_nodash}/{filing['primaryDocument']}"
     )
 
-    resp = requests.get(url, headers=HEADERS)
+    resp = requests.get(url, headers=HEADERS, timeout=60)
     resp.raise_for_status()
 
     safe_name = company_name.replace(" ", "_").replace(",", "").replace(".", "")

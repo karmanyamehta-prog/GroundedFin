@@ -8,11 +8,16 @@ Method (owner decision, 21 Nov 2026: "filter + LLM rewrite", FActScore-style):
   3. LLM rewrite (Gemini free tier, temperature 0, strict JSON): for each kept
      sentence, using the previous sentences as context, decide whether it is a
      checkable factual claim about the company, and rewrite it so it stands on
-     its own ("it rose to 18.1%" -> "Tesla's automotive gross margin excluding
-     regulatory credits rose to 18.1% in Q3 2026"). Questions from analysts and
+     its own ("it rose to 12.4%" -> "<Company>'s <segment> operating margin
+     rose to 12.4% in Q2 2027"). Questions from analysts and
      forward-looking statements are flagged.
   The ORIGINAL sentence and timestamps are always kept, so every rewritten
   claim can be audited against what was actually said.
+
+PROMPT FREEZE (24 Nov 2026, after independent review): example values in the
+prompt are generic, not taken from the Tesla development call. The Tesla dev
+claims were extracted with an earlier prompt version and are kept frozen (the
+labels refer to them). Do not edit this prompt after running the NVIDIA test call.
 
 Known limitation: Whisper has no speaker labels, so analyst vs executive is
 the LLM's guess from wording ("is_question"), not diarisation.
@@ -75,11 +80,11 @@ For each numbered TARGET sentence (use the CONTEXT only to resolve references):
 confirm or refute (financial figures, changes, operational metrics, events). Opinions, vision \
 statements, pleasantries and questions are not checkable.
 - claims: if checkable, rewrite it as 1-3 atomic, SELF-CONTAINED claims: name the company, the metric, \
-the period (e.g. "Q3 2026", "sequentially from Q2 2026"), and the comparison basis. Keep every number \
+the period (e.g. "Q2 2027", "sequentially from Q1 2027"), and the comparison basis. Keep every number \
 exactly as spoken (do not round, correct or add numbers). PRESERVE every comparison word and qualifier \
-from the sentence or its context: "sequentially" / "from Q2 2026" / "year over year", "record", "all-time high", \
-"second best", "excluding credits", "GAAP" / "non-GAAP". Dropping one changes what the claim says. Write numbers as digits ("18.1%", "$13.7 GWh" \
-stays "13.7 GWh"). If not checkable, return an empty list.
+from the sentence or its context: "sequentially" / "from Q1" / "year over year", "record", "highest ever", \
+"third largest", "excluding one-time items", "GAAP" / "non-GAAP". Dropping one changes what the claim says. Write \
+numbers as digits ("12.4%", "$3.2 billion", "45 units"). If not checkable, return an empty list.
 Return one item per target sentence, with its idx."""
 
 
@@ -137,11 +142,11 @@ def extract(transcript, ticker, company, fy, fp, model=DEFAULT_MODEL):
         key = hashlib.sha256(json.dumps([model, messages]).encode()).hexdigest()
         cpath = os.path.join(CACHE_DIR, "..", "claims", key + ".json")
         if os.path.exists(cpath):
-            parsed = json.load(open(cpath))
+            parsed = json.load(open(cpath, encoding="utf-8"))
         else:
             raw = _call_api(model, messages, schema=CLAIM_SCHEMA, schema_name="claims", max_tokens=4000)
             parsed = _parse_json(raw["choices"][0]["message"]["content"])
-            json.dump(parsed, open(cpath, "w"))
+            json.dump(parsed, open(cpath, "w", encoding="utf-8"))
         by_idx = {it["idx"]: it for it in parsed["items"]}
         for i in batch:
             it = by_idx.get(i)

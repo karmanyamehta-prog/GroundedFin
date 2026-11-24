@@ -2,7 +2,9 @@
 run_eval.py - compare verdicts with the labels in a label sheet.
 
 Reports (Thakur et al. 2024: report kappa, not only % agreement):
-  - n, accuracy, macro-F1, Cohen's kappa
+  - n, accuracy with a bootstrap 95% CI, the majority-class baseline,
+    accuracy on the non-majority labels, macro-F1 over the classes PRESENT
+    in the labels (a class with zero support would cap macro-F1), Cohen's kappa
   - confusion matrix (rows = label, columns = system)
   - accuracy by claim type, and every disagreement
 For verdict files produced by src/pipeline.py it scores BOTH the final verdict
@@ -17,6 +19,7 @@ Usage: python eval/run_eval.py eval/labels_<call>.csv data/claims/<call>.verdict
 
 import csv
 import json
+import random
 import sys
 from collections import Counter, defaultdict
 
@@ -32,11 +35,21 @@ def score(name, gold, results, key, quiet=False):
     pairs = [x for x in pairs if x[2] != "ERROR"]
     y = [g for _, g, _ in pairs]
     p = [q for _, _, q in pairs]
-    acc = sum(a == b for a, b in zip(y, p)) / len(pairs)
+    hit = [a == b for a, b in zip(y, p)]
+    acc = sum(hit) / len(pairs)
+    rng = random.Random(0)  # bootstrap 95% CI (2,000 resamples, fixed seed)
+    boots = sorted(sum(rng.choice(hit) for _ in hit) / len(hit) for _ in range(2000))
+    majority, maj_n = Counter(y).most_common(1)[0]
+    present = [l for l in LABELS if l in y]
+    minority = [h for h, g in zip(hit, y) if g != majority]
     print(f"\n## {name}")
     print(f"n = {len(pairs)}" + (f" ({errors} failed API calls excluded)" if errors else ""))
-    print(f"accuracy  = {acc:.2f}")
-    print(f"macro-F1  = {f1_score(y, p, labels=LABELS, average='macro', zero_division=0):.2f}")
+    print(f"accuracy  = {acc:.2f}   (95% bootstrap CI {boots[50]:.2f}-{boots[1949]:.2f})")
+    print(f"baseline  = {maj_n / len(y):.2f}   (always answering '{majority}')")
+    if minority:
+        print(f"accuracy on non-'{majority}' labels = {sum(minority)}/{len(minority)} = {sum(minority) / len(minority):.2f}")
+    print(f"macro-F1  = {f1_score(y, p, labels=present, average='macro', zero_division=0):.2f}   "
+          f"(over the {len(present)} classes present in the labels: {present})")
     print(f"Cohen's κ = {cohen_kappa_score(y, p, labels=LABELS):.2f}")
     if quiet:
         return

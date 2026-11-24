@@ -23,7 +23,7 @@ def combine(judge_v, nc):
     """Owner decision (24 Nov 2026): a definite arithmetic result (match /
     mismatch against XBRL facts) overrides the LLM judge; otherwise the judge decides."""
     if nc["status"] not in ("match", "mismatch"):
-        return {**judge_v, "decided_by": "judge"}
+        return {**judge_v, "decided_by": "judge"}  # may be ERROR: shown as such, excluded from eval
     ok = nc["status"] == "match"
     return {"verdict": "grounded" if ok else "contradicted", "score": 1.0 if ok else 0.0,
             "claim_type": "numeric", "decided_by": "xbrl", "model": "xbrl-arithmetic",
@@ -40,12 +40,20 @@ def run(claims_doc, k=6, model=DEFAULT_MODEL, max_evidence=4):
     for c in claims_doc["claims"]:
         hits = retrieve(c["claim"], ticker=claims_doc["ticker"], source_files=scope, k=k)
         ev = evidence_for_judge(hits, max_items=max_evidence)
-        jv = judge(c["claim"], ev, model=model)
+        try:
+            jv = judge(c["claim"], ev, model=model)
+        except Exception as e:  # quota / network: record, never invent a verdict
+            jv = {"verdict": "ERROR", "score": 0.0, "claim_type": "", "reasoning": f"{type(e).__name__}: {str(e)[:300]}",
+                  "evidence_quote": "", "evidence_id": None, "quote_found": False, "model": model}
         if c.get("forward_looking"):
             nc = {"status": "not_checkable", "reason": "forward-looking (guidance cannot be checked against filed results)",
                   "trace": [], "spec": None, "computed": None}
         else:
-            nc = numeric_check(c["claim"], claims_doc["ticker"], claims_doc["fiscal_year"], claims_doc["fiscal_period"])
+            try:
+                nc = numeric_check(c["claim"], claims_doc["ticker"], claims_doc["fiscal_year"], claims_doc["fiscal_period"])
+            except Exception as e:
+                nc = {"status": "not_checkable", "reason": f"spec step failed: {type(e).__name__}", "trace": [],
+                      "spec": None, "computed": None}
         v = combine(jv, nc)
         out.append({**c, "evidence": ev, "verdict": v, "judge_verdict": jv, "numeric_check": nc,
                     "retrieved": [{"id": h["id"], "chunk_type": h["chunk_type"],

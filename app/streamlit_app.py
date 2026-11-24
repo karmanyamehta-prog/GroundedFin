@@ -25,13 +25,16 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 
 st.set_page_config(page_title="GroundedFin", layout="wide")
 
-COLORS = {"grounded": "#1a7f37", "partial": "#9a6700", "ungrounded": "#6e7781", "contradicted": "#cf222e"}
-BG = {"grounded": "#dafbe1", "partial": "#fff8c5", "ungrounded": "#eaeef2", "contradicted": "#ffebe9"}
+COLORS = {"grounded": "#1a7f37", "partial": "#9a6700", "ungrounded": "#6e7781", "contradicted": "#cf222e",
+          "ERROR": "#8250df"}
+BG = {"grounded": "#dafbe1", "partial": "#fff8c5", "ungrounded": "#eaeef2", "contradicted": "#ffebe9",
+      "ERROR": "#fbefff"}
 HELP = {
     "grounded": "the filing explicitly supports the claim",
     "partial": "part supported, part not addressed (incl. claims broader than the filing)",
     "ungrounded": "the filings neither confirm nor refute it (not the same as false)",
     "contradicted": "the filing states something incompatible (incl. wrong period/unit)",
+    "ERROR": "the judge API call failed for this claim (no verdict; excluded from evaluation)",
 }
 
 
@@ -47,7 +50,7 @@ def mmss(s):
 def show_evidence(result):
     v = result["verdict"]
     by = "arithmetic check (XBRL)" if v.get("decided_by") == "xbrl" else f"LLM judge `{v.get('model', '')}`"
-    st.markdown(f"{badge(v['verdict'])} &nbsp; decided by **{by}** &nbsp; type *{v['claim_type']}*",
+    st.markdown(f"{badge(v['verdict'])} &nbsp; decided by **{by}** &nbsp; type *{v.get('claim_type') or '-'}*",
                 unsafe_allow_html=True)
     st.caption(HELP[v["verdict"]])
     nc = result.get("numeric_check")
@@ -59,7 +62,7 @@ def show_evidence(result):
             st.warning(f"The LLM judge said **{jv['verdict']}**; the deterministic check overrides it.")
         if jv:
             v = jv  # show the judge's reasoning and evidence below for transparency
-            st.markdown("---\n*LLM judge's view (overridden):*" if jv["verdict"] != result["verdict"]["verdict"] else "")
+            st.markdown("---\n*The LLM judge's own view:*")
     elif nc and nc.get("reason"):
         st.caption(f"Arithmetic check: not checkable ({nc['reason']}).")
     if not v.get("quote_found", True):
@@ -82,13 +85,17 @@ def playback_tab():
     if not files:
         st.info("No processed calls yet. Run src/transcribe.py, src/claims.py and src/pipeline.py first.")
         return
-    names = {}
+    names, main = {}, None
     for f in files:
         d = json.load(open(f, encoding="utf-8"))
         call = os.path.basename(f).split(".verdicts")[0]
-        names[f"{call}  ·  judge: {d['model']}"] = f
+        xbrl = any(r.get("verdict", {}).get("decided_by") == "xbrl" for r in d["results"])
+        key = f"{call}  ·  judge: {d['model']}" + ("  + XBRL check (main run)" if xbrl else "  (judge only)")
+        names[key] = f
+        if xbrl:
+            main = key
     keys = sorted(names)
-    choice = st.selectbox("Processed call and judge", keys, index=0)
+    choice = st.selectbox("Processed call and judge", keys, index=keys.index(main) if main else 0)
     doc = json.load(open(names[choice], encoding="utf-8"))
     results = sorted(doc["results"], key=lambda r: r["start"])
 
@@ -151,6 +158,8 @@ def _row_html(r, v):
 def check_tab():
     try:
         from judge import DEFAULT_MODEL, judge
+        from numeric_check import check as numeric_check
+        from pipeline import combine
         from retrieve import _resources, call_scope, evidence_for_judge, retrieve
         _resources()
     except Exception as e:  # heavy deps / indexes missing (e.g. low-disk laptop)
@@ -171,13 +180,19 @@ def check_tab():
                          "Tesla's energy generation and storage gross margin was 33.1% in Q3 2026.")
     model = st.text_input("Judge model", DEFAULT_MODEL)
     if st.button("Check claim") and claim.strip():
-        with st.spinner("Retrieving evidence and judging..."):
-            scope = call_scope(ticker, fy, fp)
-            hits = retrieve(claim, ticker=ticker, source_files=scope, k=6)
-            ev = evidence_for_judge(hits)
-            v = judge(claim, ev, model=model)
+        try:
+            with st.spinner("Retrieving evidence, judging, and running the XBRL arithmetic check..."):
+                scope = call_scope(ticker, fy, fp)
+                hits = retrieve(claim, ticker=ticker, source_files=scope, k=6)
+                ev = evidence_for_judge(hits)
+                jv = judge(claim, ev, model=model)
+                nc = numeric_check(claim, ticker, fy, fp)
+                v = combine(jv, nc)   # same rule as the batch pipeline
+        except (Exception, SystemExit) as e:  # missing key (sys.exit), quota 429, network...
+            st.error(f"Check failed: {type(e).__name__}: {str(e)[:300]}")
+            return
         st.caption(f"Searched: {', '.join(scope)}")
-        show_evidence({"verdict": v, "evidence": ev})
+        show_evidence({"verdict": v, "judge_verdict": jv, "numeric_check": nc, "evidence": ev})
 
 
 st.title("GroundedFin")

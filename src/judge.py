@@ -165,7 +165,7 @@ def _call_api(model, messages, max_retries=5, schema=None, schema_name="verdict"
     for attempt in range(max_retries):
         try:
             resp = requests.post(cfg["url"], headers=headers, json=body, timeout=timeout_s)
-        except requests.exceptions.Timeout:
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError):
             _last_call[provider] = time.time()
             if attempt < max_retries - 1:
                 time.sleep(5)

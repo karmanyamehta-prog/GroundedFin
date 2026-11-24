@@ -9,7 +9,7 @@
 ## Proposed Project Title
 **GroundedFin: A Faithfulness-Audited RAG System for Financial Filings Question Answering**
 
-Shorter alternative: *FinGround: Hallucination-Aware RAG for SEC Filing QA*
+Shorter alternative: ~~*FinGround: Hallucination-Aware RAG for SEC Filing QA*~~ **Do not use:** an arXiv paper titled "FinGround" already exists (2604.23588, Apr 2026). See docs/LITERATURE_REVIEW.md.
 
 Title used on the Project Card PDF (expanded scope):
 *GroundedFin: Faithfulness-Audited RAG for Earnings-Call Claim Verification Against SEC Filings*

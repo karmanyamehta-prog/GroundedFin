@@ -1,55 +1,67 @@
-# GroundedFin — Week 1
+# GroundedFin
 
-Faithfulness-audited RAG for financial filings QA + earnings-call grounding.
+Checks what executives say on earnings calls against what the company filed with the SEC.
 
-## Week 1 goal
-Get real SEC filings for our 5 companies (AAPL, MSFT, TSLA, NVDA, AMZN)
-downloaded and chunked, and confirm basic retrieval works: given a
-claim, can we pull back the right source chunk?
+**Pipeline:** call audio → Whisper transcript → self-contained claims → hybrid retrieval over 10-K/10-Q filings → LLM judge → deterministic XBRL arithmetic check → Streamlit dashboard with simulated live playback.
+
+Verdicts: **grounded** (the filing supports it), **partial** (part supported, or the claim says more than the filing), **ungrounded** (the filings neither confirm nor refute it, which is *not* the same as false), **contradicted** (the filing states something incompatible, including the right figure for the wrong period).
+
+Companies: AAPL, MSFT, TSLA, NVDA, AMZN (one 10-K + three 10-Qs each). Development call: Tesla Q3 2026. Held-out test call: NVIDIA Q2 FY2027 (not yet run).
 
 ## Setup
 
-```bash
+Windows (cmd):
+```bat
 python -m venv venv
-source venv/bin/activate        # on Windows: venv\Scripts\activate
+venv\Scripts\activate.bat
 pip install -r requirements.txt
+copy .env.example .env
+notepad .env
 ```
+Fill in `.env`: `SEC_USER_AGENT` (your name and email; SEC requires it) and `GEMINI_API_KEY` (free key from aistudio.google.com/apikey). `.env` is git-ignored.
 
-## Step 1: Pull filings from SEC EDGAR
+| What you want to run | Install | Disk |
+|---|---|---|
+| Dashboard playback only (uses committed results) | `pip install -r requirements-app.txt` | ~0.4 GB |
+| Full pipeline | `requirements.txt` + `requirements-ml.txt` (CPU torch first: `pip install --index-url https://download.pytorch.org/whl/cpu torch`) + ffmpeg on PATH | several GB |
 
-Before running, create a `.env` file in the repo root (copy `.env.example`)
-with your real name and email. SEC requires this User-Agent on every request
-and blocks generic ones. `.env` is git-ignored, so your email never reaches GitHub.
+Tested versions: `requirements-lock.txt` (Linux, Python 3.13). Not yet tested on Windows/Python 3.10.
 
+## Run
+
+```bat
+python src\edgar_fetch.py
+python src\parse_filing.py
+python src\chunk.py
+python src\index.py
+python src\xbrl_facts.py
+python src\transcribe.py data\audio\CALL.mp3 --ticker TSLA
+python src\claims.py data\transcripts\CALL.medium.en.json --ticker TSLA --company "Tesla, Inc." --fy 2026 --fp Q3
+python src\pipeline.py data\claims\CALL.medium.en.json
+streamlit run app\streamlit_app.py
 ```
-SEC_USER_AGENT=Your Name your.email@example.com
-```
+Evaluation: `eval\retrieval_check.py`, `eval\test_numeric_check.py`, `eval\make_label_sheet.py`, `eval\run_eval.py`, `eval\compare_judges.py`.
 
-```bash
-python src/edgar_fetch.py
-```
+## Layout
 
-**What to check when this finishes:**
-- `data/filings/` should have ~4 files per company (mix of 10-K and
-  10-Q) — so ~20 `.htm` files total.
-- Open 2-3 of them in a browser. They're raw SEC HTML — messy, with
-  tables, legal boilerplate, and inline styling. This is normal.
-  **Don't be surprised it looks ugly** — cleaning this up is the next
-  script, not a sign anything's broken.
+| File | Role |
+|---|---|
+| `src/edgar_fetch.py` | Download filings from SEC EDGAR |
+| `src/parse_filing.py` | HTML → text blocks and tables, with fiscal metadata, section tracking, table units and column periods |
+| `src/chunk.py` | Context-headed text chunks, table-row sentences, parent tables |
+| `src/index.py`, `src/retrieve.py` | BM25 + bge-small/Chroma (via LlamaIndex), RRF fusion, call scope = call's filing + previous |
+| `src/transcribe.py` | faster-whisper (medium.en), per-company vocabulary prompt |
+| `src/claims.py` | Rule filter + LLM rewrite into self-contained claims (keeps sentence and timestamps) |
+| `src/judge.py` | LLM judge (Gemini free tier / OpenRouter), strict JSON, quote check, cache |
+| `src/xbrl_facts.py`, `src/numeric_check.py` | Deterministic arithmetic over inline-XBRL facts; overrides the judge when it can decide |
+| `src/pipeline.py` | End-to-end run per call |
+| `app/streamlit_app.py` | Dashboard |
+| `docs/LITERATURE_REVIEW.md` | 42 verified references |
 
-**If it fails:**
-- `WARNING: X not found in SEC ticker map` — ticker map fetch worked
-  but that specific ticker didn't match; tell me the exact ticker you
-  used and I'll help debug.
-- Connection/timeout errors — SEC occasionally rate-limits; the script
-  already sleeps between requests, but if it happens, wait a minute
-  and rerun.
-- If literally nothing downloads and you get an auth-style error on
-  the very first request, double check the `USER_AGENT` string isn't
-  empty.
+## Status and honest caveats (24 Nov 2026)
 
-## Next (not yet built — Week 1, Step 2)
-Once filings are downloading cleanly, next we write `parse_filing.py`
-to strip the HTML down to clean text and split it into chunks ready
-for embedding. Don't start that yet — confirm Step 1 works first and
-come back.
+- The dev-call labels (`eval/labels_*.csv`) are **drafts written by an LLM** (`label_source=claude_draft`), not blind, and not yet reviewed by the author. Results against them measure agreement with an LLM's labels, not human validation.
+- Tesla dev call (45 claims), against those draft labels: the majority baseline (always "ungrounded") already scores ~0.67. See `CLAUDE.md` for the current numbers, with confidence intervals and non-majority accuracy.
+- The XBRL checker was built while looking at dev claims, so its gain on the dev call is optimistic. The NVIDIA test call is the real test.
+- The Tesla transcript was made with an earlier Whisper prompt that contained example numbers, which may have biased number transcription. This is fixed for new calls.
+- About 45 short verbatim sentences from the call are committed (claims/labels) for research purposes. The full transcript and audio are not committed.

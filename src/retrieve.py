@@ -70,8 +70,11 @@ def call_scope(ticker, fiscal_year, fiscal_period, n_previous=1):
             end = datetime.strptime(c["period_end"].replace(",", ", ").replace("  ", " "), "%B %d, %Y")
             files[c["source_file"]] = (end, c["fiscal_year"], c["fiscal_period"])
     ordered = sorted(files.items(), key=lambda x: x[1][0])
-    idx = next(i for i, (_, (_, fy, fp)) in enumerate(ordered)
-               if fy == str(fiscal_year) and fp == fiscal_period)
+    idx = next((i for i, (_, (_, fy, fp)) in enumerate(ordered)
+                if fy == str(fiscal_year) and fp == fiscal_period), None)
+    if idx is None:
+        raise ValueError(f"No downloaded filing for {ticker} {fiscal_period} FY{fiscal_year}. "
+                         f"Available: {[(fy, fp) for _, (_, fy, fp) in ordered]}")
     return [f for f, _ in ordered[max(0, idx - n_previous): idx + 1]]
 
 

@@ -10,8 +10,12 @@ CAVEAT (report this): the claims were written by reading the gold chunks,
 so they test retrieval under friendly conditions. Real transcript sentences
 will be harder; the owner's hand-labelled set is the real test.
 
-Metrics: hit@1, hit@5, MRR@10, for dense / sparse / hybrid, with and without
-the fiscal-period filter (ticker filter always on).
+Metrics: hit@1, hit@5, MRR@10, for dense / sparse / hybrid, under three filters:
+  call scope        = the call's filing + the previous one (WHAT THE PIPELINE USES;
+                      headline number since the 24 Nov review)
+  ticker+FY+quarter = the call's filing only (easier; the earlier headline)
+  ticker only       = all of the company's filings
+Also: whether gold evidence reaches the judge (top-6 hits -> at most 4 evidence items).
 """
 
 import json
@@ -20,7 +24,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from retrieve import retrieve  # noqa: E402
+from retrieve import call_scope, evidence_for_judge, retrieve  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 CTX = {"ticker": "TSLA", "fiscal_year": "2026", "fiscal_period": "Q3"}
@@ -69,41 +73,50 @@ def gold_ids(chunks, phrases, row_re):
 
 
 def main():
-    chunks = [json.loads(l) for l in open(os.path.join(ROOT, "data", "chunks", "chunks.jsonl"))]
+    chunks = [json.loads(l) for l in open(os.path.join(ROOT, "data", "chunks", "chunks.jsonl"), encoding="utf-8")]
     golds = [gold_ids(chunks, p, r) for _, p, r in CLAIMS]
     for (claim, _, _), g in zip(CLAIMS, golds):
         assert g, f"no gold found for: {claim}"
 
-    configs = [(m, f) for f in (True, False) for m in ("dense", "sparse", "hybrid")]
-    results = {}
-    per_claim = {}
-    for mode, use_period in configs:
-        filt = CTX if use_period else {"ticker": "TSLA"}
-        h1 = h5 = mrr = 0.0
-        for i, ((claim, _, _), g) in enumerate(zip(CLAIMS, golds)):
-            hits = retrieve(claim, k=10, mode=mode, **filt)
-            ranks = [r for r, h in enumerate(hits, 1) if h["id"] in g]
-            first = ranks[0] if ranks else None
-            h1 += first == 1
-            h5 += bool(first and first <= 5)
-            mrr += 1 / first if first else 0
-            if mode == "hybrid" and use_period:
-                per_claim[i] = (first, hits[0])
-        n = len(CLAIMS)
-        results[(mode, use_period)] = (h1 / n, h5 / n, mrr / n)
+    scope = call_scope(CTX["ticker"], CTX["fiscal_year"], CTX["fiscal_period"])
+    filters = {"call scope (pipeline)": {"ticker": "TSLA", "source_files": scope},
+               "ticker+FY+quarter": CTX,
+               "ticker only": {"ticker": "TSLA"}}
+    results, per_claim, judge_reach = {}, {}, 0
+    for fname, filt in filters.items():
+        for mode in ("dense", "sparse", "hybrid"):
+            h1 = h5 = mrr = 0.0
+            for i, ((claim, _, _), g) in enumerate(zip(CLAIMS, golds)):
+                hits = retrieve(claim, k=10, mode=mode, **filt)
+                ranks = [r for r, h in enumerate(hits, 1) if h["id"] in g]
+                first = ranks[0] if ranks else None
+                h1 += first == 1
+                h5 += bool(first and first <= 5)
+                mrr += 1 / first if first else 0
+                if mode == "hybrid" and fname.startswith("call scope"):
+                    per_claim[i] = (first, hits[0])
+                    ev = evidence_for_judge(hits[:6])
+                    ev_ids = {e["id"] for e in ev}
+                    gold_parents = {c["parent_id"] for c in chunks if c["id"] in g and c.get("parent_id")}
+                    reached = bool(ev_ids & g) or any(h["id"] in ev_ids and h.get("parent_id") in gold_parents
+                                                      for h in hits[:6])
+                    judge_reach += reached
+            n = len(CLAIMS)
+            results[(fname, mode)] = (h1 / n, h5 / n, mrr / n)
 
-    print(f"{len(CLAIMS)} claims, Tesla 10-Q Q3 FY2026\n")
-    print(f"{'mode':8} {'filter':22} {'hit@1':>6} {'hit@5':>6} {'MRR@10':>7}")
-    for (mode, up), (a, b, c) in results.items():
-        print(f"{mode:8} {'ticker+FY+quarter' if up else 'ticker only':22} {a:6.2f} {b:6.2f} {c:7.2f}")
+    print(f"{len(CLAIMS)} claims, Tesla 10-Q Q3 FY2026 (call scope = {scope})\n")
+    print(f"{'filter':24} {'mode':8} {'hit@1':>6} {'hit@5':>6} {'MRR@10':>7}")
+    for (fname, mode), (a, b, c) in results.items():
+        print(f"{fname:24} {mode:8} {a:6.2f} {b:6.2f} {c:7.2f}")
+    print(f"\nGold evidence reaches the judge (pipeline setting): {judge_reach}/{len(CLAIMS)}")
 
-    print("\nHybrid + period filter, per claim (rank of first gold chunk; top-1 hit):")
+    print("\nHybrid + call scope, per claim (rank of first gold chunk; top-1 hit):")
     for i, (claim, _, _) in enumerate(CLAIMS):
         first, top = per_claim[i]
         mark = "OK " if first == 1 else ("~  " if first else "XX ")
         print(f"{mark}rank={first}  {claim[:70]}")
         if first != 1:
-            print(f"      top-1 was [{top['chunk_type']}] {top['body'][:150]}")
+            print(f"      top-1 was [{top['chunk_type']}, {top['fiscal_period']} FY{top['fiscal_year']}] {top['body'][:130]}")
 
 
 if __name__ == "__main__":
