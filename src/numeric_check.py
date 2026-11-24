@@ -14,8 +14,12 @@ Owner decision (24 Nov 2026): when the result is match/mismatch it OVERRIDES
 the LLM judge (match -> grounded, mismatch -> contradicted); the judge's
 verdict stays visible. not_checkable -> the judge decides.
 
-Safety rule: adjustments the filing does not define ("excluding credits",
-"non-GAAP", "adjusted") make a claim not_checkable, never a mismatch.
+Safety rule: when in doubt -> not_checkable, never mismatch. Applies to:
+adjustments the filing does not define (non-GAAP, "excluding ..."), numbers
+that describe a component/driver, a unit that does not fit the metric, a
+segment that does not resolve to exactly one XBRL member, an unstated
+comparison basis that cannot be computed both ways, and company-specific
+metric definitions (free cash flow outside FCF_TICKERS).
 
 Why (literature review section 7): VeriFin (2608.10213) and FinVerify
 (2611.20423) show LLM verifiers accept wrong numbers; deterministic
@@ -73,12 +77,13 @@ SPEC_SCHEMA = {
         "value": {"type": ["number", "null"]},
         "from_value": {"type": ["number", "null"]},
         "value_text": {"type": "string"},
+        "from_value_text": {"type": "string"},
         "unit": {"type": "string", "enum": ["percent", "usd", "usd_thousands", "usd_millions",
                                             "usd_billions", "usd_per_share", "other"]},
-        "qualifier": {"type": "string", "enum": ["exact", "approximately", "more_than", "less_than"]},
+        "qualifier": {"type": "string", "enum": ["exact", "approximately", "more_than", "less_than", "nearly"]},
     },
     "required": ["has_number", "number_is_metric_value", "metric", "segment", "adjustments", "basis_explicit", "basis", "period", "value",
-                 "from_value", "value_text", "unit", "qualifier"],
+                 "from_value", "value_text", "from_value_text", "unit", "qualifier"],
     "additionalProperties": False,
 }
 
@@ -88,25 +93,26 @@ add numbers that are not in the claim. Company: {ticker}. The call is about {fp}
 Fields:
 - has_number: does the claim state a specific quantity?
 - number_is_metric_value: true ONLY if the claimed number is the value (or change) of the metric itself. \
-False if the number belongs to an item that contributed to or affected the metric (e.g. "net income was \
-impacted by a $290M Bitcoin gain": 290 is the gain, not net income; "margins improved due to $500M of \
-tariff refunds": 500 is the refunds, not the margin).
+False if the number belongs to an item that contributed to or affected the metric (e.g. "net income \
+included a $40M gain on an asset sale": 40 is the gain, not net income; "margins improved due to a $75M \
+insurance recovery": 75 is the recovery, not the margin).
 - metric: the closest metric from the enum; "other" if none fits (e.g. deliveries, GWh, miles, subscribers, debt facilities).
   gross_margin / operating_margin are percentages of revenue. free_cash_flow = operating cash flow minus capex.
   cash_and_investments = cash + short-term investments.
-- segment: business segment or product line if the claim is about one (e.g. "energy generation and storage", \
-"services and other", "automotive"), else "".
-- adjustments: any exclusion or non-GAAP adjustment in the claim ("excluding regulatory credits", "non-GAAP", \
-"adjusted"), else "".
+- segment: the business segment or product line, in the company's words, if the claim is about one \
+(e.g. "cloud", "data center", "wearables"), else "".
+- adjustments: any exclusion or non-GAAP adjustment in the claim ("excluding one-time items", "non-GAAP", \
+"adjusted", "constant currency"), else "".
 - basis: level = a single value; from_to_* = "from X to Y" (X earlier, Y current); change_pct_* = growth rate. \
 "sequentially"/"quarter over quarter" -> *_sequential; "year over year"/"versus last year" -> *_yoy.
 - basis_explicit: true only if the claim itself says which comparison (sequential / year over year / versus a \
 named period); false if it just says "from X to Y" or "grew N%" without saying versus when.
 - period: which period the main value refers to (usually current_quarter).
-- value: the main claimed number as written (18.1 for "18.1%", 28 for "28 billion", 787 for "787 million"). \
-from_value: X in "from X to Y", else null. value_text: the exact number text from the claim.
+- value: the main claimed number as written (12.5 for "12.5%", 7 for "7 billion", 640 for "640 million"). \
+value_text: the exact text of that number. from_value: X in "from X to Y", else null; from_value_text: its \
+exact text ("" if none).
 - unit: unit of value. qualifier: approximately ("about", "roughly", "~"), more_than ("over", "more than", \
-"above"), less_than ("under", "below", "nearly", "almost"), else exact."""
+"above"), less_than ("under", "below", "less than"), nearly ("nearly", "almost", "just under"), else exact."""
 
 
 # ------------------------------------------------------------ facts and periods
@@ -160,68 +166,122 @@ def year_ago_end(ticker, end_date):
 
 
 # ------------------------------------------------------------ segment matching
+# Review finding (24 Nov): token-SUBSET matching let "automotive" match Sales,
+# Leasing, Revenues and Segment members at once, and revenue/cost could come
+# from different members (a true 18.5% margin was computed as 34.15%).
+# Now: a segment resolves to exactly ONE member by EXACT token set, and every
+# fact in a computation uses that same member; anything else -> not_checkable.
+# ALIASES: documented exceptions where the filing itself names the line.
+ALIASES = {
+    # Tesla 10-Q: "Gross margin for total automotive" = total automotive revenues
+    # (sales + regulatory credits + leasing), not the wider Automotive segment.
+    ("TSLA", "automotive"): "tsla:AutomotiveRevenuesMember",
+}
+STOP = {"and", "the", "of", "total"}
+
+
 def _tokens(s):
     s = re.sub(r"([a-z])([A-Z])", r"\1 \2", s.split(":")[-1].replace("Member", ""))
-    return {t for t in re.findall(r"[a-z]+", s.lower()) if t not in {"and", "the", "of", "segment", "total"}}
+    return {t for t in re.findall(r"[a-z]+", s.lower()) if t not in STOP}
 
 
-def _segment_ok(fact, segment):
-    if not segment:
-        return not fact["dims"]
-    if len(fact["dims"]) != 1:
-        return False
+def resolve_member(ticker, segment):
+    """Return (member, explanation). member None = not resolvable."""
+    key = (ticker, " ".join(sorted(_tokens(segment))))
+    for (t, seg), m in ALIASES.items():
+        if t == ticker and " ".join(sorted(_tokens(seg))) == key[1]:
+            return m, f"segment '{segment}' -> {m.split(':')[1]} (documented alias)"
     want = _tokens(segment)
-    have = _tokens(fact["dims"][0][1])
-    return bool(want) and want <= have | {"business"} and len(have - want) <= 1
+    members = {f["dims"][0][1] for f in _facts()
+               if f["ticker"] == ticker and len(f["dims"]) == 1 and f["concept"] in BASE["revenue"]}
+    exact = sorted(m for m in members if _tokens(m) == want)
+    if len(exact) == 1:
+        return exact[0], f"segment '{segment}' -> {exact[0].split(':')[1]}"
+    if len(exact) > 1:
+        return None, f"segment '{segment}' is ambiguous: {[m.split(':')[1] for m in exact]}"
+    # No exact match: accept the UNIQUE most general member containing all the
+    # words ("energy" -> EnergyGenerationAndStorage, not ...Sales/...Leasing/
+    # ...Segment). A tie (e.g. "automotive": Sales/Leasing/Revenues/Segment all
+    # one word longer) is ambiguous -> not checkable. Company-neutral rule.
+    sup = [m for m in members if want and want <= _tokens(m)]
+    if sup:
+        fewest = min(len(_tokens(m) - want) for m in sup)
+        best = sorted(m for m in sup if len(_tokens(m) - want) == fewest)
+        if len(best) == 1:
+            return best[0], (f"segment '{segment}' -> {best[0].split(':')[1]} "
+                             f"(closest member containing all words; {len(sup)} candidates)")
+        return None, f"segment '{segment}' is ambiguous: {[m.split(':')[1] for m in best]}"
+    return None, f"segment '{segment}' matches no XBRL member"
+
+
+def _member_ok(fact, member):
+    if member is None:
+        return not fact["dims"]
+    return len(fact["dims"]) == 1 and fact["dims"][0][1] == member
 
 
 # ------------------------------------------------------------ value lookup
-def base_value(ticker, metric, end, segment, trace, ytd=False):
-    """Value of a BASE metric for the quarter (or YTD) ending `end`."""
+PER_SHARE = {"eps_diluted"}
+YTD_MONTHS = {"Q1": 3, "Q2": 6, "Q3": 9, "FY": 12}
+
+
+def _fmt(metric, v):
+    return f"{v:.4g}" if metric in PER_SHARE else f"{v:,.0f}"
+
+
+def base_value(ticker, metric, end, member, trace, ytd_months=None):
+    """Value of a BASE metric for the quarter (or the YTD of ytd_months) ending `end`."""
     concepts = BASE[metric]
-    pool = [f for f in _facts() if f["ticker"] == ticker and f["concept"] in concepts and _segment_ok(f, segment)]
+    pool = [f for f in _facts() if f["ticker"] == ticker and f["concept"] in concepts and _member_ok(f, member)]
+    label = metric + (f"[{member.split(':')[1]}]" if member else "")
     if metric in INSTANT:
         hits = [f for f in pool if f["instant"] == end]
-    elif ytd:
-        hits = sorted([f for f in pool if f["end"] == end], key=_days, reverse=True)[:1]
+    elif ytd_months:
+        # Review finding: "longest period ending here" picked Amazon's trailing-
+        # twelve-month figure. Require the fiscal YTD length (+/- 20 days).
+        hits = [f for f in pool if f["end"] == end and f.get("start")
+                and abs(_days(f) - ytd_months * 30.44) <= 20]
     else:
         hits = [f for f in pool if f["end"] == end and 80 <= _days(f) <= 100]
     for c in concepts:  # concept priority
         h = [f for f in hits if f["concept"] == c]
         if h:
             f = h[0]
-            trace.append(f"{metric}{'[' + segment + ']' if segment else ''} {f.get('start') or ''}..{end}: "
-                         f"{f['value']:,.0f} ({c.split(':')[1]}, {f['source_file']})")
+            trace.append(f"{label} {f.get('start') or ''}..{end}: {_fmt(metric, f['value'])} "
+                         f"({c.split(':')[1]}, {f['source_file']})")
             return f["value"]
-    if metric not in INSTANT and not ytd:
-        # 10-Qs report cash flows year-to-date only: quarter = YTD(this) - YTD(previous quarter)
+    if metric not in INSTANT and metric not in PER_SHARE and not ytd_months:
+        # 10-Qs report cash flows year-to-date only. Quarter = longer period minus
+        # a shorter one with the SAME concept and SAME start, exactly one quarter
+        # shorter, ending at the previous quarter end. (Per-share values are not
+        # additive, so they are never derived.)
         prev = previous_quarter_end(ticker, end)
-        cur_ytd = [f for f in pool if f["end"] == end and _days(f) > 100]
-        if prev and cur_ytd:
-            cur = max(cur_ytd, key=_days)
-            prev_ytd = [f for f in pool if f["end"] == prev and f["start"] == cur["start"]]
-            if prev_ytd:
-                v = cur["value"] - prev_ytd[0]["value"]
-                trace.append(f"{metric} quarter to {end} = YTD {cur['value']:,.0f} - YTD to {prev} "
-                             f"{prev_ytd[0]['value']:,.0f} = {v:,.0f}")
-                return v
-            if _days(cur) <= 100 + 92:  # first YTD = 6 months, previous quarter is Q1 (3 months)
-                q1 = [f for f in pool if f["end"] == prev and f["start"] == cur["start"] and 80 <= _days(f) <= 100]
-                if q1:
-                    v = cur["value"] - q1[0]["value"]
-                    trace.append(f"{metric} quarter to {end} = H1 {cur['value']:,.0f} - Q1 {q1[0]['value']:,.0f} = {v:,.0f}")
-                    return v
-    trace.append(f"{metric}{'[' + segment + ']' if segment else ''} for period ending {end}: no fact found")
+        if prev:
+            for c in concepts:
+                curs = [f for f in pool if f["concept"] == c and f["end"] == end and f.get("start") and _days(f) > 100]
+                for cur in sorted(curs, key=_days):
+                    for pf in pool:
+                        if (pf["concept"] == c and pf["end"] == prev and pf.get("start") == cur["start"]
+                                and 80 <= _days(cur) - _days(pf) <= 100):
+                            v = cur["value"] - pf["value"]
+                            trace.append(f"{label} quarter to {end} = {_days(cur)}-day {_fmt(metric, cur['value'])} "
+                                         f"- {_days(pf)}-day to {prev} {_fmt(metric, pf['value'])} = {_fmt(metric, v)} "
+                                         f"({c.split(':')[1]})")
+                            return v
+    trace.append(f"{label} for period ending {end}: no fact found")
     return None
 
 
-def metric_value(ticker, metric, end, segment, trace, ytd=False):
-    g = lambda m: base_value(ticker, m, end, segment, trace, ytd)  # noqa: E731
+FCF_TICKERS = {"TSLA", "MSFT"}  # filings define FCF as operating cash flow - capex; others differ (AMZN: TTM, net of proceeds; NVDA: incl. principal payments)
+
+
+def metric_value(ticker, metric, end, member, trace, ytd_months=None):
+    g = lambda m: base_value(ticker, m, end, member, trace, ytd_months)  # noqa: E731
     if metric in BASE:
         return g(metric)
     if metric == "gross_margin":
         rev = g("revenue")
-        gp = g("gross_profit") if not segment else None
+        gp = g("gross_profit") if not member else None
         if gp is None and rev is not None:
             cost = g("cost_of_revenue")
             gp = rev - cost if cost is not None else None
@@ -264,16 +324,17 @@ def _tolerance(value_text, unit_scale):
     return 0.5 * 10 ** (-dec) * unit_scale
 
 
-def compare(claimed, computed, spec, unit_scale):
-    tol = _tolerance(spec["value_text"] or str(claimed), unit_scale)
-    q = spec["qualifier"]
-    if q == "approximately":
+def compare(claimed, computed, value_text, qualifier):
+    tol = _tolerance(value_text or f"{claimed:g}", 1)
+    if qualifier == "approximately":
         tol = max(tol, 0.03 * abs(claimed))
-    if q == "more_than":
+    if qualifier == "more_than":
         return computed >= claimed - tol, f"computed {computed:,.4g} >= claimed {claimed:,.4g}?"
-    if q == "less_than":
-        return computed <= claimed + tol and computed >= 0.9 * claimed, \
-            f"computed {computed:,.4g} <= claimed {claimed:,.4g} (and within 10%)?"
+    if qualifier == "less_than":
+        return computed <= claimed + tol, f"computed {computed:,.4g} <= claimed {claimed:,.4g}?"
+    if qualifier == "nearly":  # "nearly / almost X": just below X (within 10%)
+        return 0.9 * claimed - tol <= computed <= claimed + tol, \
+            f"computed {computed:,.4g} within 10% below claimed {claimed:,.4g}?"
     return abs(computed - claimed) <= tol, f"|{computed:,.6g} - {claimed:,.6g}| <= {tol:,.4g}?"
 
 
@@ -281,14 +342,14 @@ def compare(claimed, computed, spec, unit_scale):
 def claim_spec(claim, ticker, fy, fp, model=DEFAULT_MODEL):
     msgs = [{"role": "system", "content": SPEC_PROMPT.format(ticker=ticker, fy=fy, fp=fp)},
             {"role": "user", "content": f"CLAIM: {claim}"}]
-    key = hashlib.sha256(json.dumps([model, msgs]).encode()).hexdigest()
+    key = hashlib.sha256(json.dumps([model, msgs, SPEC_SCHEMA], sort_keys=True).encode()).hexdigest()
     path = os.path.join(CACHE_DIR, "..", "specs", key + ".json")
     if os.path.exists(path):
-        return json.load(open(path))
+        return json.load(open(path, encoding="utf-8"))
     raw = _call_api(model, msgs, schema=SPEC_SCHEMA, schema_name="spec", max_tokens=2000)
     spec = _parse_json(raw["choices"][0]["message"]["content"])
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    json.dump(spec, open(path, "w"))
+    json.dump(spec, open(path, "w", encoding="utf-8"))
     return spec
 
 
@@ -296,85 +357,119 @@ def check(claim, ticker, fy, fp, model=DEFAULT_MODEL):
     return _check_with_spec(claim, ticker, fy, fp, claim_spec(claim, ticker, fy, fp, model))
 
 
+PCT_METRICS = {"gross_margin", "operating_margin"}
+USD_UNITS = {"usd", "usd_thousands", "usd_millions", "usd_billions"}
+
+
+def _unit_fits(spec):
+    """Review finding: a dollar metric with a percent unit was compared directly."""
+    m, u, b = spec["metric"], spec["unit"], spec["basis"]
+    if b.startswith("change_pct"):
+        return u == "percent"
+    if m in PCT_METRICS:
+        return u == "percent"
+    if m in PER_SHARE:
+        return u == "usd_per_share"
+    return u in USD_UNITS
+
+
 def _check_with_spec(claim, ticker, fy, fp, spec):
     res = {"status": "not_checkable", "spec": spec, "trace": [], "computed": None, "reason": ""}
     tr = res["trace"]
+
+    def stop(reason):
+        res["reason"] = reason
+        return res
+
     if not spec["has_number"] or spec["value"] is None:
-        res["reason"] = "no specific number in the claim"
-        return res
+        return stop("no specific number in the claim")
     if not spec.get("number_is_metric_value", True):
-        res["reason"] = "the number describes a component/driver of the metric, not the metric itself"
-        return res
+        return stop("the number describes a component/driver of the metric, not the metric itself")
     if spec["metric"] == "other":
-        res["reason"] = "metric not in the XBRL catalogue (e.g. deliveries, GWh, subscribers)"
-        return res
+        return stop("metric not in the XBRL catalogue (e.g. deliveries, GWh, subscribers)")
     if spec["adjustments"].strip():
-        res["reason"] = f"claim uses an adjustment the filing does not define: '{spec['adjustments']}'"
-        return res
-    if spec["unit"] == "other":
-        res["reason"] = "unit not supported"
-        return res
+        return stop(f"claim uses an adjustment the filing does not define: '{spec['adjustments']}'")
+    if spec["unit"] == "other" or not _unit_fits(spec):
+        return stop(f"unit '{spec['unit']}' does not fit metric '{spec['metric']}' with basis '{spec['basis']}'")
+    if spec["metric"] == "free_cash_flow" and ticker not in FCF_TICKERS:
+        return stop(f"{ticker} defines free cash flow differently from operating cash flow - capex")
+
+    member = None
+    if spec["segment"].strip():
+        member, why = resolve_member(ticker, spec["segment"].strip())
+        if member is None:
+            return stop(why)
+        tr.append(why)
 
     end = _filing_end(ticker, fy, fp)
     if not end:
-        res["reason"] = f"no filing for {ticker} {fp} FY{fy}"
-        return res
-    ends = {"current_quarter": end, "previous_quarter": previous_quarter_end(ticker, end),
-            "same_quarter_last_year": year_ago_end(ticker, end), "year_to_date": end}
-    basis, seg = spec["basis"], spec["segment"].strip()
-    is_pct_metric = spec["metric"] in ("gross_margin", "operating_margin")
-    unit_scale = SCALE[spec["unit"]]
+        return stop(f"no filing for {ticker} {fp} FY{fy}")
+    basis = spec["basis"]
 
-    def val(e, ytd=False):
-        return metric_value(ticker, spec["metric"], e, seg, tr, ytd) if e else None
-
-    cur_end = ends[spec["period"]]
-    cur = val(cur_end, ytd=spec["period"] == "year_to_date")
-    if cur is None:
-        res["reason"] = "required facts not found for that period/segment"
-        return res
-
-    # Comparison basis not stated in the claim: test both, accept whichever the
-    # filed numbers support, and say which in the trace.
+    # Comparison basis not stated in the claim: try both. Review finding: return
+    # mismatch only if BOTH bases could be computed and BOTH differ.
     if basis != "level" and not spec.get("basis_explicit", True):
-        results = []
+        subs = {}
         for b in ("sequential", "yoy"):
             alt = {**spec, "basis": basis.rsplit("_", 1)[0] + "_" + b, "basis_explicit": True}
-            sub = _check_with_spec(claim, ticker, fy, fp, alt)
-            results.append((b, sub))
-            if sub["status"] == "match":
-                sub["trace"].insert(0, f"basis not stated in claim; numbers match a {b} comparison")
-                sub["spec"] = spec
-                return sub
-        b, sub = results[0] if results[0][1]["status"] == "mismatch" else results[1]
-        if all(r["status"] == "mismatch" for _, r in results):
-            sub["trace"].insert(0, "basis not stated; numbers match neither a sequential nor a yoy comparison")
-        sub["spec"] = spec
-        return sub
+            subs[b] = _check_with_spec(claim, ticker, fy, fp, alt)
+            if subs[b]["status"] == "match":
+                subs[b]["trace"].insert(0, f"basis not stated in claim; numbers match a {b} comparison")
+                subs[b]["spec"] = spec
+                return subs[b]
+        if all(r["status"] == "mismatch" for r in subs.values()):
+            out = subs["sequential"]
+            out["trace"].insert(0, "basis not stated; numbers match neither a sequential nor a yoy comparison")
+            out["trace"] += ["-- yoy reading --"] + subs["yoy"]["trace"]
+            out["spec"] = spec
+            return out
+        failed = [f"{b}: {r['reason']}" for b, r in subs.items() if r["status"] == "not_checkable"]
+        return stop("basis not stated and not both comparisons computable (" + "; ".join(failed) + ")")
+
+    ends = {"current_quarter": end, "previous_quarter": previous_quarter_end(ticker, end),
+            "same_quarter_last_year": year_ago_end(ticker, end), "year_to_date": end}
+    is_pct = spec["metric"] in PCT_METRICS
+    to_claim_units = (lambda v: v) if (is_pct or spec["unit"] in ("percent", "usd_per_share")) \
+        else (lambda v: v / SCALE[spec["unit"]])
+
+    def val(e, ytd=False):
+        if not e:
+            return None
+        return metric_value(ticker, spec["metric"], e, member, tr, YTD_MONTHS.get(fp) if ytd else None)
+
+    cur = val(ends[spec["period"]], ytd=spec["period"] == "year_to_date")
+    if cur is None:
+        return stop("required facts not found for that period/segment")
 
     checks = []
     if basis.startswith("change_pct"):
         prev_end = ends["previous_quarter"] if basis.endswith("sequential") else ends["same_quarter_last_year"]
         prev = val(prev_end)
         if prev is None or prev == 0:
-            res["reason"] = "comparison-period facts not found"
-            return res
-        growth = (cur - prev) / abs(prev) * 100 if not is_pct_metric else cur - prev
-        tr.append(f"change = {'(cur - prev) / prev' if not is_pct_metric else 'cur - prev (points)'} = {growth:.2f}%")
-        res["computed"] = growth
-        checks.append(compare(spec["value"], growth, spec, 1))
+            return stop("comparison-period facts not found")
+        if is_pct:
+            # "margin up N%" is ambiguous (points or relative): accept either reading
+            pts, rel = cur - prev, (cur - prev) / abs(prev) * 100
+            tr.append(f"change = {pts:.2f} points, or {rel:.2f}% relative")
+            ok_p, why_p = compare(spec["value"], pts, spec["value_text"], spec["qualifier"])
+            ok_r, why_r = compare(spec["value"], rel, spec["value_text"], spec["qualifier"])
+            res["computed"] = pts
+            checks.append((ok_p or ok_r, f"points: {why_p} / relative: {why_r}"))
+        else:
+            growth = (cur - prev) / abs(prev) * 100
+            tr.append(f"change = (cur - prev) / prev = {growth:.2f}%")
+            res["computed"] = growth
+            checks.append(compare(spec["value"], growth, spec["value_text"], spec["qualifier"]))
     else:
-        cur_c = cur if is_pct_metric or spec["unit"] in ("percent", "usd_per_share") else cur / unit_scale
-        res["computed"] = cur_c
-        checks.append(compare(spec["value"], cur_c, spec, 1))
+        res["computed"] = to_claim_units(cur)
+        checks.append(compare(spec["value"], res["computed"], spec["value_text"], spec["qualifier"]))
         if basis.startswith("from_to") and spec["from_value"] is not None:
             prev_end = ends["previous_quarter"] if basis.endswith("sequential") else ends["same_quarter_last_year"]
             prev = val(prev_end)
             if prev is None:
-                res["reason"] = "earlier-period facts not found"
-                return res
-            prev_c = prev if is_pct_metric or spec["unit"] in ("percent", "usd_per_share") else prev / unit_scale
-            checks.append(compare(spec["from_value"], prev_c, {**spec, "value_text": str(spec["from_value"])}, 1))
+                return stop("earlier-period facts not found")
+            checks.append(compare(spec["from_value"], to_claim_units(prev),
+                                  spec.get("from_value_text") or f"{spec['from_value']:g}", "exact"))
     for ok, why in checks:
         tr.append(("MATCH  " if ok else "DIFFER ") + why)
     res["status"] = "match" if all(ok for ok, _ in checks) else "mismatch"
