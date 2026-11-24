@@ -36,6 +36,9 @@ Real-world problem: analysts manually cross-check what executives say on calls a
 - (21 Nov 2026) **Judge comparison** on identical evidence via eval/compare_judges.py: gemini-3.5-flash-lite (default), nvidia/nemotron-3.5-super-vl:free (different family), gemini-3.5-flash (free tier: 30-60 s/call; hangs >90 s in strict-schema mode, so run with JUDGE_JSON_MODE=json_object JUDGE_TIMEOUT_S=180).
 - (24 Nov 2026) **D1 XBRL check design (owner decisions):** facts come from the inline XBRL inside our filings (includes segment facts; SEC companyfacts API not used). A definite arithmetic result **overrides** the LLM judge (match -> grounded, mismatch -> contradicted); judge verdict kept as `judge_verdict` and shown. Safety rules (Claude): not_checkable (never mismatch) for adjustments ("excluding credits", non-GAAP), for numbers describing a component/driver rather than the metric, for forward-looking claims, and for metrics outside the catalogue. Unstated comparison basis: test sequential and YoY, report which matched.
 - (24 Nov 2026) **Owner asked Claude to label the dev claim sheet.** Claude's labels are drafts (`label_source=claude_draft`, not blind: Claude had seen all judges' verdicts). Owner should review/correct; until then report results as LLM-label agreement, not human validation.
+- (24 Nov 2026) **Independent review (separate agent) + fixes, owner said "go ahead with all three, use your recommendations":**
+  1. Numeric checker bugs fixed (see status). 2. Prompts de-leaked and FROZEN before the NVIDIA test call (Whisper: per-ticker vocabulary, no numbers, default medium.en; claims/spec prompts: generic examples). Tesla dev claims NOT re-extracted (labels refer to them). 3. Honest reporting: majority baseline, bootstrap CI, non-majority accuracy, macro-F1 over present classes; retrieval headline = pipeline call scope.
+  Label decisions (Claude's recommendation, owner accepted): 98.0 -> partial, 99.0 grounded (with caveats), 19.0 partial. No period-boost added to retrieval (would be tuning on 12 claims).
 - (21 Nov 2026) SEC contact: owner's college email, stored only in `.env`.
 - (21 Nov 2026) **Orchestration: plain Python for chunk/retrieve/judge + a thin LlamaIndex layer** for the Chroma retriever wrapper.
 - (21 Nov 2026) **Next review is ~1 week away (~28 Nov 2026).** Prioritise a demoable text pipeline.
@@ -85,16 +88,23 @@ Done:
 - D1: `src/xbrl_facts.py` (19,945 facts from 20 filings -> data/xbrl/facts.jsonl), `src/numeric_check.py` (LLM spec -> deterministic compute/compare with stated-precision tolerance; quarter cash flows derived from YTD), `eval/test_numeric_check.py` 13/13 developer tests. Integrated in `src/pipeline.py` + app (trace shown, override flagged). Tesla Q3 run: 4 XBRL matches (energy margin 20.4->33.1, services margin 14.1->15.9, FCF >1.5B = 1.531B, cash+investments >45B = 45.45B), 41 not checkable; final verdicts 34 ungrounded, 7 grounded, 2 contradicted, 2 partial. A false mismatch (Bitcoin gain read as net income) was found and fixed by the component/driver rule.
 
 - Dev labels (eval/labels_tesla_q3_2026_call.medium.en.csv): Claude drafts, label_source=claude_draft, scope = Tesla Q2+Q3 10-Qs, arithmetic on filed facts counts as support. 12 grounded, 3 partial, 30 ungrounded, 0 contradicted. Notable: $30B borrowing = $20B term loan + $10B revolvers (Sept 2026) -> grounded; Bitcoin +288M and SpaceX -142M only in XBRL; auto margin ex-credits computable (16.28% -> 18.06%).
-- `eval/run_eval.py` vs draft labels (dev set, optimistic for D1 since built while viewing some of these claims):
-  FINAL Flash-Lite + XBRL: acc 0.80, macro-F1 0.48, kappa 0.56 | Flash-Lite alone: 0.76 / 0.44 / 0.44 | Flash alone: 0.78 / 0.47 / 0.46 | Nemotron alone (n=43): 0.70 / 0.39 / 0.34.
+- `eval/run_eval.py` vs draft labels after review fixes (labels: 11 grounded, 4 partial, 30 ungrounded; dev set, optimistic for D1):
+  FINAL Flash-Lite + XBRL: acc 0.80 (95% CI 0.67-0.91), baseline 0.67, non-majority 7/15 = 0.47, macro-F1 (3 present classes) 0.64, kappa 0.56.
+  Flash-Lite alone 0.76 (CI 0.62-0.87), non-majority 0.33, kappa 0.45 | Flash alone 0.78, 0.33, kappa 0.46 | Nemotron alone (n=43) 0.70, 0.38, kappa 0.34 (its baseline 0.70).
   Every judge 'contradicted' verdict was wrong vs labels. Main remaining misses: multi-hop/derived facts (opex sequential direction, Bitcoin from YTD, capex guidance change across two filings) judged ungrounded; XBRL match overrides to grounded even when the claim adds an unverifiable qualifier ("all-time high" -> label partial).
+
+- Review fixes (24 Nov): numeric checker: exact/unique-closest segment resolution with one documented alias (TSLA automotive -> AutomotiveRevenuesMember), revenue+cost share one member; unstated basis -> mismatch only if both bases computed; less_than vs nearly; unit must fit metric; YTD by fiscal length (no AMZN TTM); quarter derivation only same-concept pairs one quarter apart; no per-share derivation; FCF only TSLA/MSFT; spec cache key includes schema. `eval/test_numeric_check.py` 33/33 (21 deterministic incl. NVDA/MSFT/AMZN/AAPL + 12 LLM). Tesla rerun unchanged: 4 XBRL matches.
+  Retrieval in the PIPELINE setting (call scope Q2+Q3): hybrid hit@1 0.67, hit@5 0.92, MRR 0.79; gold reaches judge 11/12; 3 of 4 misses beaten by the Q2 filing's version of the same sentence. (ticker+FY+quarter: 0.83/0.92/0.89.)
+  App: ERROR rows, main run default, live tab = judge + XBRL + same combine rule, errors caught (AppTest: all 3 files x 45 claims, 0 crashes). Pipeline per-claim error capture; UTF-8 on every open(); README rewritten; requirements-lock.txt (Linux/3.13 tested only).
+  Known remaining: Tesla transcript made with old numeric Whisper prompt; MSFT running-header item-label flips and some glued column labels ("EndedMarch") in parse_filing; requirements untested on Windows/3.10; XBRL match ignores extra unverifiable qualifiers (85.0 'all-time high'; owner decision pending).
 
 Not started: owner review of labels, NVIDIA test call, Q&A mode, MiniCheck, evaluation report.
 
 ## Next action
-1. Owner labels eval/labels_tesla_q3_2026_call.medium.en.csv blind; then `python eval/run_eval.py ...`.
-2. Owner decides dev/test split and whether to adjust the judge prompt.
-3. Alternative judge on the same claims; D1 XBRL check; Q&A mode; report.
+1. Owner reviews Claude's draft labels (eval/labels_tesla_q3_2026_call.medium.en.csv), sets label_source=owner per row.
+2. Owner downloads NVIDIA Q2 FY2027 call audio -> run the FROZEN pipeline once on it (test set) with `--ticker NVDA`; label blind.
+3. Pending owner decisions: XBRL match + unverifiable qualifier -> partial?; extend XBRL to direction-only claims?
+4. Q&A mode; MiniCheck stretch; evaluation report.
 
 ## Target layout
 ```
