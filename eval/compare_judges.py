@@ -31,13 +31,14 @@ def rejudge(base, model):
         except Exception as e:  # free tiers fail sometimes: record, do not invent
             v = {"verdict": "ERROR", "score": 0.0, "claim_type": "", "reasoning": str(e)[:300],
                  "evidence_quote": "", "evidence_id": None, "quote_found": False, "model": model}
-        out["results"].append({**r, "verdict": v})
+        out["results"].append({**r, "verdict": v, "judge_verdict": v})
         print(f"  {i + 1:2d}/{len(base['results'])} {v['verdict']:12} {r['claim'][:70]}", flush=True)
     return out
 
 
 def compare(a, b, name_a, name_b):
-    pairs = [(x["verdict"]["verdict"], y["verdict"]["verdict"]) for x, y in zip(a["results"], b["results"])
+    jv = lambda r: r.get("judge_verdict", r["verdict"])  # compare LLM judges, not the XBRL-combined verdict
+    pairs = [(jv(x)["verdict"], jv(y)["verdict"]) for x, y in zip(a["results"], b["results"])
              if "ERROR" not in (x["verdict"]["verdict"], y["verdict"]["verdict"])]
     if not pairs:
         print("no comparable pairs")
@@ -49,8 +50,8 @@ def compare(a, b, name_a, name_b):
     print(f"  {name_a}: {dict(Counter(ya))}")
     print(f"  {name_b}: {dict(Counter(yb))}")
     for x, y in zip(a["results"], b["results"]):
-        if x["verdict"]["verdict"] != y["verdict"]["verdict"]:
-            print(f"  - {x['verdict']['verdict']:12} vs {y['verdict']['verdict']:12} {x['claim'][:80]}")
+        if jv(x)["verdict"] != jv(y)["verdict"]:
+            print(f"  - {jv(x)['verdict']:12} vs {jv(y)['verdict']:12} {x['claim'][:80]}")
 
 
 if __name__ == "__main__":

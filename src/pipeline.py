@@ -15,7 +15,23 @@ import os
 from collections import Counter
 
 from judge import DEFAULT_MODEL, judge
+from numeric_check import check as numeric_check
 from retrieve import call_scope, evidence_for_judge, retrieve
+
+
+def combine(judge_v, nc):
+    """Owner decision (24 Nov 2026): a definite arithmetic result (match /
+    mismatch against XBRL facts) overrides the LLM judge; otherwise the judge decides."""
+    if nc["status"] not in ("match", "mismatch"):
+        return {**judge_v, "decided_by": "judge"}
+    ok = nc["status"] == "match"
+    return {"verdict": "grounded" if ok else "contradicted", "score": 1.0 if ok else 0.0,
+            "claim_type": "numeric", "decided_by": "xbrl", "model": "xbrl-arithmetic",
+            "evidence_id": None, "evidence_quote": "", "quote_found": True,
+            "reasoning": ("Deterministic check against XBRL facts in the filings: "
+                          + ("the claimed figures match the computed values." if ok
+                             else "the claimed figures differ from the computed values.")
+                          + " LLM judge said: " + judge_v["verdict"] + ".")}
 
 
 def run(claims_doc, k=6, model=DEFAULT_MODEL, max_evidence=4):
@@ -24,11 +40,18 @@ def run(claims_doc, k=6, model=DEFAULT_MODEL, max_evidence=4):
     for c in claims_doc["claims"]:
         hits = retrieve(c["claim"], ticker=claims_doc["ticker"], source_files=scope, k=k)
         ev = evidence_for_judge(hits, max_items=max_evidence)
-        v = judge(c["claim"], ev, model=model)
-        out.append({**c, "evidence": ev, "verdict": v,
+        jv = judge(c["claim"], ev, model=model)
+        if c.get("forward_looking"):
+            nc = {"status": "not_checkable", "reason": "forward-looking (guidance cannot be checked against filed results)",
+                  "trace": [], "spec": None, "computed": None}
+        else:
+            nc = numeric_check(c["claim"], claims_doc["ticker"], claims_doc["fiscal_year"], claims_doc["fiscal_period"])
+        v = combine(jv, nc)
+        out.append({**c, "evidence": ev, "verdict": v, "judge_verdict": jv, "numeric_check": nc,
                     "retrieved": [{"id": h["id"], "chunk_type": h["chunk_type"],
                                    "fiscal_period": h["fiscal_period"], "rrf": h["rrf"]} for h in hits]})
-        print(f"[{c['start']:6.0f}s] {v['verdict']:12} {v['score']:.2f}  {c['claim'][:90]}")
+        flag = f" (xbrl {nc['status']}; judge said {jv['verdict']})" if v["decided_by"] == "xbrl" else ""
+        print(f"[{c['start']:6.0f}s] {v['verdict']:12} {c['claim'][:80]}{flag}", flush=True)
     return {"scope": scope, "model": model, **{k2: claims_doc[k2] for k2 in ("ticker", "fiscal_year", "fiscal_period")},
             "results": out}
 

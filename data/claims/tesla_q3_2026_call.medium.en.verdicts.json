@@ -68,7 +68,45 @@
      "prompt_tokens": 1839,
      "total_tokens": 1962
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "temporal",
+    "reasoning": "The claim states the specific time of day (about 3 p.m. Central Time) when Tesla announced its Q3 results. Reviewing the provided evidence excerpts from the 10-Q filing, there is no mention of the time of day the results were announced. Therefore, the evidence neither supports nor contradicts the claim.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 123,
+     "prompt_tokens": 1839,
+     "total_tokens": 1962
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -169,7 +207,45 @@
      "prompt_tokens": 1628,
      "total_tokens": 1864
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "temporal",
+    "reasoning": "The claim states that Tesla began production of the Tesla semi-truck in Q3 2026. However, evidence [c009876] states that in Q3 2026 they 'continued to progress towards these objectives through the launches of Cybercab and the Tesla Semi', and evidence [c009884] states 'We have also begun deploying public Megachargers in preparation for the production and ramp of Tesla Semi.' The evidence shows preparation and launch progression, but explicitly indicates that production/ramp is still in preparation, and does not state that production *began* in Q3 2026. Therefore, the claim is contradicted by the evidence regarding the start of production.",
+    "evidence_id": "c009884",
+    "evidence_quote": "We have also begun deploying public Megachargers in preparation for the production and ramp of Tesla Semi.",
+    "verdict": "contradicted",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 236,
+     "prompt_tokens": 1628,
+     "total_tokens": 1864
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -270,7 +346,45 @@
      "prompt_tokens": 1717,
      "total_tokens": 1854
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that the Cybercab fleet in Austin has grown by a factor of 10 since launch about a month ago. Reviewing the provided SEC filing excerpts, there is mention of the Robotaxi service and Cybercab, but no data or statements regarding a fleet in Austin growing by a factor of 10 or being launched about a month ago. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 137,
+     "prompt_tokens": 1717,
+     "total_tokens": 1854
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 10,
+     "from_value": null,
+     "value_text": "10",
+     "unit": "other",
+     "qualifier": "approximately"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
    "retrieved": [
     {
@@ -371,7 +485,45 @@
      "prompt_tokens": 1570,
      "total_tokens": 1716
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla has started early production on its high volume line for Optimus in Fremont. Looking through the provided evidence, the filings mention the development of Optimus and preparations/investments in large-scale production (e.g. in [c009459]), but none of the evidence mentions starting early production on a high-volume line for Optimus in Fremont. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 146,
+     "prompt_tokens": 1570,
+     "total_tokens": 1716
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -472,7 +624,45 @@
      "prompt_tokens": 1391,
      "total_tokens": 1530
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla has the vast majority of a million unit production line for Optimus landed in Fremont right now. The provided evidence excerpts mention that Tesla is making preparations and investments in large-scale production for Optimus, but they do not contain any information about a million-unit production line or that the vast majority of it is landed in Fremont. Therefore, the evidence neither supports nor contradicts the claim.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 139,
+     "prompt_tokens": 1391,
+     "total_tokens": 1530
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 1,
+     "from_value": null,
+     "value_text": "million",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
    "retrieved": [
     {
@@ -573,7 +763,31 @@
      "prompt_tokens": 1522,
      "total_tokens": 1672
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla expects it to take at least a year or a little longer to reach an annualized rate of 20,000 Optimus units a week. The provided evidence excerpts mention the development of Optimus and preparations for large-scale production, but none of them contain any numerical estimates regarding timelines or production rates such as 20,000 units a week. Therefore, the claim is ungrounded based on the provided evidence.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 150,
+     "prompt_tokens": 1522,
+     "total_tokens": 1672
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -674,7 +888,31 @@
      "prompt_tokens": 1789,
      "total_tokens": 1949
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "temporal",
+    "reasoning": "The claim states that Tesla expects to begin delivering Optimus to external companies around the end of next year. Looking through all the provided evidence (which covers parts of the Q3 FY2026 and Q2 FY2026 10-Q filings discussing manufacturing, vehicle models, Cybercab, Tesla Semi, and legal proceedings), there is no mention of Optimus or deliveries of Optimus to companies outside of Tesla. Therefore, the evidence does not contain enough information to support or contradict the claim.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 160,
+     "prompt_tokens": 1789,
+     "total_tokens": 1949
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -775,7 +1013,31 @@
      "prompt_tokens": 1783,
      "total_tokens": 1926
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "temporal",
+    "reasoning": "The claim states that Tesla has an aspiration to make a useful chip at volume around Q3 of 2028. Reviewing the provided evidence excerpts, there is discussion about manufacturing capacity, vehicle models, battery cells, and energy storage products (Megapack), but there is no mention of chips or an aspiration to make chips in Q3 2028. Therefore, the evidence neither supports nor contradicts the claim.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 143,
+     "prompt_tokens": 1783,
+     "total_tokens": 1926
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -876,7 +1138,45 @@
      "prompt_tokens": 1663,
      "total_tokens": 1864
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "temporal",
+    "reasoning": "The claim states that Tesla started deliveries (shipped) of Megapacks with in-house LFP batteries (LFP cells manufactured at Gigafactory Nevada) in Q3 2026. Evidence c009885 explicitly states: 'In the third quarter of 2026, we shipped the first Megapack with LFP cells manufactured at Gigafactory Nevada, further advancing our efforts to localize supply chains.' This supports all parts of the claim.",
+    "evidence_id": "c009885",
+    "evidence_quote": "In the third quarter of 2026, we shipped the first Megapack with LFP cells manufactured at Gigafactory Nevada, further advancing our efforts to localize supply chains.",
+    "verdict": "grounded",
+    "score": 1.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 201,
+     "prompt_tokens": 1663,
+     "total_tokens": 1864
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "energy generation and storage",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -977,7 +1277,45 @@
      "prompt_tokens": 1651,
      "total_tokens": 1882
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla achieved two consecutive quarters of vehicle deliveries of over 480K in Q3 2026 for the first time. Reviewing the provided evidence excerpts from the Q2 2026 and Q3 2026 10-Q filings, there are mentions of production and delivery infrastructure, stock-based compensation, and automotive sales revenue increasing by 13% for the nine months ended September 30, 2026, due to an approximate 10% increase in cash deliveries. However, none of the evidence excerpts provide specific vehicle delivery figures for Q3 2026, Q2 2026, or any historical quarter showing delivery counts over 480K for two consecutive quarters for the first time. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 231,
+     "prompt_tokens": 1651,
+     "total_tokens": 1882
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "automotive",
+     "adjustments": "",
+     "basis_explicit": true,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 480,
+     "from_value": null,
+     "value_text": "480",
+     "unit": "other",
+     "qualifier": "more_than"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
    "retrieved": [
     {
@@ -1078,7 +1416,45 @@
      "prompt_tokens": 1752,
      "total_tokens": 1886
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla exited Q3 2026 with its highest backlog in four years. I searched the provided SEC filings (including the Q3 2026 Form 10-Q excerpts), and there is no mention of Tesla's backlog, its amount, or a comparison to past years. Therefore, the evidence neither supports nor contradicts the claim.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 134,
+     "prompt_tokens": 1752,
+     "total_tokens": 1886
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -1179,7 +1555,45 @@
      "prompt_tokens": 1684,
      "total_tokens": 1817
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Model Y set delivery records in several key markets in Q3 2026. The provided evidence discusses deliveries and revenue for Model Y and other vehicles in Q3 2026 and the first nine months of 2026, but does not mention setting delivery records in several key markets. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 133,
+     "prompt_tokens": 1684,
+     "total_tokens": 1817
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "automotive",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -1280,7 +1694,45 @@
      "prompt_tokens": 1627,
      "total_tokens": 1744
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla set new delivery records in Australia, Japan, and Taiwan in Q3 2026. However, none of the provided evidence mentions vehicle deliveries in Australia, Japan, or Taiwan, or delivery records in those specific markets. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 117,
+     "prompt_tokens": 1627,
+     "total_tokens": 1744
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "automotive",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -1381,7 +1833,45 @@
      "prompt_tokens": 1680,
      "total_tokens": 1866
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states specific figures about FSD subscription sign-ups at delivery (>75% in North America in Q3 2026, ~20% higher than Q2 2026). Scanning the provided evidence excerpts from Tesla's Q2 and Q3 2026 10-Q filings, there is a mention that automotive revenue increased in part due to higher revenue from FSD (Supervised) subscriptions, but there are no figures regarding North American delivery attach rates for FSD subscriptions or any percentages comparing Q3 to Q2 for this metric. Thus, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 186,
+     "prompt_tokens": 1680,
+     "total_tokens": 1866
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "automotive",
+     "adjustments": "",
+     "basis_explicit": true,
+     "basis": "change_pct_sequential",
+     "period": "current_quarter",
+     "value": 20,
+     "from_value": null,
+     "value_text": "20",
+     "unit": "percent",
+     "qualifier": "approximately"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
    "retrieved": [
     {
@@ -1482,7 +1972,45 @@
      "prompt_tokens": 1791,
      "total_tokens": 1956
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla reached over 1.7 million paid FSD customers globally in Q3 2026, with 50% based on subscriptions. Looking through the provided excerpts from Tesla's Q3 2026 10-Q filing, there is mention of FSD subscriptions generating higher revenue and FSD deferred revenue, but there are no figures regarding the total number of paid FSD customers or the percentage breakdown of subscriptions. Therefore, the evidence contains no information to support or contradict the claim.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 165,
+     "prompt_tokens": 1791,
+     "total_tokens": 1956
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 1.7,
+     "from_value": null,
+     "value_text": "1.7",
+     "unit": "other",
+     "qualifier": "more_than"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
    "retrieved": [
     {
@@ -1583,7 +2111,45 @@
      "prompt_tokens": 2063,
      "total_tokens": 2272
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla's automotive margins, excluding credits, increased sequentially from 16.3% to 18.1% in Q3 2026. Checking the provided evidence for Q3 2026 (c009896) and Q2 2026, there are figures for gross margin for total automotive (17.0% to 18.5% for the three months ended September 30, 2026 compared to 2025), but the specific figures of 16.3% and 18.1% for automotive margins excluding credits are not mentioned anywhere in the evidence. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 209,
+     "prompt_tokens": 2063,
+     "total_tokens": 2272
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "gross_margin",
+     "segment": "automotive",
+     "adjustments": "excluding credits",
+     "basis_explicit": true,
+     "basis": "from_to_sequential",
+     "period": "current_quarter",
+     "value": 18.1,
+     "from_value": 16.3,
+     "value_text": "18.1",
+     "unit": "percent",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "claim uses an adjustment the filing does not define: 'excluding credits'"
    },
    "retrieved": [
     {
@@ -1684,7 +2250,45 @@
      "prompt_tokens": 1783,
      "total_tokens": 2048
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla had a second best quarter of deployments of 13.7 gigawatt-hour of energy storage in Q3 2026. The evidence provides the total energy storage deployed through the third quarter of 2026 as 36.0 GWh (c009873) and through the second quarter as 22.3 GWh (c009455). Subtracting the Q2 total from the Q3 total gives 36.0 - 22.3 = 13.7 GWh for Q3 2026. However, the qualitative claim that it was a \"second best quarter\" is not mentioned or supported anywhere in the provided evidence excerpts. Because part of the claim (the qualitative ranking) is unsupported by the evidence, the verdict is partial.",
+    "evidence_id": "c009873",
+    "evidence_quote": "In 2026, we deployed 36.0 GWh of energy storage products through the third quarter.",
+    "verdict": "partial",
+    "score": 0.5,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 265,
+     "prompt_tokens": 1783,
+     "total_tokens": 2048
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "other",
+     "segment": "energy generation and storage",
+     "adjustments": "",
+     "basis_explicit": true,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 13.7,
+     "from_value": null,
+     "value_text": "13.7",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "metric not in the XBRL catalogue (e.g. deliveries, GWh, subscribers)"
    },
    "retrieved": [
     {
@@ -1772,6 +2376,17 @@
     }
    ],
    "verdict": {
+    "verdict": "grounded",
+    "score": 1.0,
+    "claim_type": "numeric",
+    "decided_by": "xbrl",
+    "model": "xbrl-arithmetic",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "quote_found": true,
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures match the computed values. LLM judge said: contradicted."
+   },
+   "judge_verdict": {
     "claim_type": "numeric",
     "reasoning": "The claim states that Tesla's energy gross margins improved from 20.4% to 33.1% in Q3 2026. Evidence [c010203] shows that for the Three Months Ended September 30, 2026 (Q3 2026), the gross margin for the energy generation and storage segment was 33.1% compared to 31.4% in the prior year period, not 20.4%. The figure 20.4% does appear in evidence [c009480], but that was for Q2 2026 compared to Q2 2025. Therefore, the starting figure of 20.4% is attributed to the wrong period (it belongs to Q2 2026, while the claim places it as the comparative base for Q3 2026). Thus, the claim is contradicted.",
     "evidence_id": "c010203",
@@ -1785,7 +2400,38 @@
      "prompt_tokens": 2631,
      "total_tokens": 2922
     },
-    "cached": false
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "match",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "gross_margin",
+     "segment": "energy generation and storage",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "from_to_yoy",
+     "period": "current_quarter",
+     "value": 33.1,
+     "from_value": 20.4,
+     "value_text": "33.1%",
+     "unit": "percent",
+     "qualifier": "exact"
+    },
+    "trace": [
+     "basis not stated in claim; numbers match a sequential comparison",
+     "revenue[energy generation and storage] 2026-07-01..2026-09-30: 2,881,000,000 (Revenues, Tesla_Inc_10-Q_2026-10-22.htm)",
+     "cost_of_revenue[energy generation and storage] 2026-07-01..2026-09-30: 1,927,000,000 (CostOfRevenue, Tesla_Inc_10-Q_2026-10-22.htm)",
+     "gross margin = 954,000,000 / 2,881,000,000 = 33.11%",
+     "revenue[energy generation and storage] 2026-04-01..2026-06-30: 3,139,000,000 (Revenues, Tesla_Inc_10-Q_2026-07-23.htm)",
+     "cost_of_revenue[energy generation and storage] 2026-04-01..2026-06-30: 2,499,000,000 (CostOfRevenue, Tesla_Inc_10-Q_2026-07-23.htm)",
+     "gross margin = 640,000,000 / 3,139,000,000 = 20.39%",
+     "MATCH  |33.1135 - 33.1| <= 0.05?",
+     "MATCH  |20.3887 - 20.4| <= 0.05?"
+    ],
+    "computed": 33.113502256161055,
+    "reason": ""
    },
    "retrieved": [
     {
@@ -1873,6 +2519,17 @@
     }
    ],
    "verdict": {
+    "verdict": "grounded",
+    "score": 1.0,
+    "claim_type": "numeric",
+    "decided_by": "xbrl",
+    "model": "xbrl-arithmetic",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "quote_found": true,
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures match the computed values. LLM judge said: ungrounded."
+   },
+   "judge_verdict": {
     "claim_type": "numeric",
     "reasoning": "The claim states that Tesla's services and other margins improved sequentially from 14.1% to 15.9% in Q3 2026, an all-time high. Reviewing the provided evidence, there are no mentions of services and other margins being 14.1% or 15.9%, nor any mention of an all-time high for this metric in Q3 2026. Therefore, the claim is ungrounded.",
     "evidence_id": null,
@@ -1886,7 +2543,37 @@
      "prompt_tokens": 1873,
      "total_tokens": 2030
     },
-    "cached": false
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "match",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "gross_margin",
+     "segment": "services and other",
+     "adjustments": "",
+     "basis_explicit": true,
+     "basis": "from_to_sequential",
+     "period": "current_quarter",
+     "value": 15.9,
+     "from_value": 14.1,
+     "value_text": "15.9%",
+     "unit": "percent",
+     "qualifier": "exact"
+    },
+    "trace": [
+     "revenue[services and other] 2026-07-01..2026-09-30: 4,605,000,000 (RevenueFromContractWithCustomerExcludingAssessedTax, Tesla_Inc_10-Q_2026-10-22.htm)",
+     "cost_of_revenue[services and other] 2026-07-01..2026-09-30: 3,871,000,000 (CostOfRevenue, Tesla_Inc_10-Q_2026-10-22.htm)",
+     "gross margin = 734,000,000 / 4,605,000,000 = 15.94%",
+     "revenue[services and other] 2026-04-01..2026-06-30: 4,581,000,000 (RevenueFromContractWithCustomerExcludingAssessedTax, Tesla_Inc_10-Q_2026-07-23.htm)",
+     "cost_of_revenue[services and other] 2026-04-01..2026-06-30: 3,933,000,000 (CostOfRevenue, Tesla_Inc_10-Q_2026-07-23.htm)",
+     "gross margin = 648,000,000 / 4,581,000,000 = 14.15%",
+     "MATCH  |15.9392 - 15.9| <= 0.05?",
+     "MATCH  |14.1454 - 14.1| <= 0.05?"
+    ],
+    "computed": 15.939196525515744,
+    "reason": ""
    },
    "retrieved": [
     {
@@ -1987,7 +2674,45 @@
      "prompt_tokens": 1931,
      "total_tokens": 2124
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla's operating expenses increased sequentially in Q3 2026. Sequential (QoQ) comparison means comparing Q3 2026 to Q2 2026. The provided evidence gives year-over-year (YoY) comparisons (Q3 2026 versus Q3 2025) for R&D and SG&A expenses, and Q2 2026 filings, but does not provide sequential data or total operating expense figures for Q3 2026 compared to Q2 2026. Therefore, the evidence neither supports nor contradicts the claim.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 193,
+     "prompt_tokens": 1931,
+     "total_tokens": 2124
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "operating_expenses",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": true,
+     "basis": "change_pct_sequential",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "percent",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -2088,7 +2813,45 @@
      "prompt_tokens": 1757,
      "total_tokens": 1944
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The evidence states that for the three months ended September 30, 2026 (Q3 2026), Tesla recorded a $142 million loss on its SpaceX equity investment. This supports the claim that Tesla's net income/financials were impacted by a reduction of 142 million regarding its SpaceX holding in Q3 2026.",
+    "evidence_id": "c009828",
+    "evidence_quote": "For the three months and nine months ended September 30, 2026, we recorded a $142 million loss and $863 million gain, respectively, on our SpaceX equity investment.",
+    "verdict": "grounded",
+    "score": 1.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 187,
+     "prompt_tokens": 1757,
+     "total_tokens": 1944
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": false,
+     "metric": "net_income",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": true,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 142,
+     "from_value": null,
+     "value_text": "142",
+     "unit": "usd_millions",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
    "retrieved": [
     {
@@ -2189,7 +2952,45 @@
      "prompt_tokens": 1890,
      "total_tokens": 2052
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla's net income was offset by a Bitcoin mark-to-market gain of approximately 290 million in Q3 2026. Reviewing the Q3 2026 10-Q evidence, while bitcoin digital assets are mentioned as contributing to changes in other income/expense, there is no mention of a '290 million' Bitcoin mark-to-market gain for Q3 2026. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 162,
+     "prompt_tokens": 1890,
+     "total_tokens": 2052
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": false,
+     "metric": "net_income",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 290,
+     "from_value": null,
+     "value_text": "290",
+     "unit": "usd_millions",
+     "qualifier": "approximately"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
    "retrieved": [
     {
@@ -2277,6 +3078,17 @@
     }
    ],
    "verdict": {
+    "verdict": "grounded",
+    "score": 1.0,
+    "claim_type": "numeric",
+    "decided_by": "xbrl",
+    "model": "xbrl-arithmetic",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "quote_found": true,
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures match the computed values. LLM judge said: ungrounded."
+   },
+   "judge_verdict": {
     "claim_type": "numeric",
     "reasoning": "The claim states that Tesla ended Q3 2026 with a positive free cash flow of over 1.5 billion. Looking at the provided evidence excerpts, there is mention of cash and cash equivalents ($45.45 billion), operating cash flows ($14.90 billion for the nine months), and capital expenditures ($13.01 billion for the nine months), but there is no explicit mention or calculation of free cash flow for Q3 2026 amounting to over 1.5 billion. Therefore, the evidence neither supports nor contradicts the claim.",
     "evidence_id": null,
@@ -2291,6 +3103,32 @@
      "total_tokens": 1947
     },
     "cached": true
+   },
+   "numeric_check": {
+    "status": "match",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "free_cash_flow",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 1.5,
+     "from_value": null,
+     "value_text": "1.5",
+     "unit": "usd_billions",
+     "qualifier": "more_than"
+    },
+    "trace": [
+     "operating_cash_flow quarter to 2026-09-30 = YTD 14,897,000,000 - YTD to 2026-06-30 8,634,000,000 = 6,263,000,000",
+     "capex quarter to 2026-09-30 = YTD 13,014,000,000 - YTD to 2026-06-30 8,282,000,000 = 4,732,000,000",
+     "free cash flow = 6,263,000,000 - 4,732,000,000 = 1,531,000,000",
+     "MATCH  computed 1.531 >= claimed 1.5?"
+    ],
+    "computed": 1.531,
+    "reason": ""
    },
    "retrieved": [
     {
@@ -2378,6 +3216,17 @@
     }
    ],
    "verdict": {
+    "verdict": "grounded",
+    "score": 1.0,
+    "claim_type": "numeric",
+    "decided_by": "xbrl",
+    "model": "xbrl-arithmetic",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "quote_found": true,
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures match the computed values. LLM judge said: grounded."
+   },
+   "judge_verdict": {
     "claim_type": "numeric",
     "reasoning": "The claim states that Tesla ended Q3 2026 with an overall cash and investment balance of over 45 billion. Evidence [c009875] states: 'We ended the third quarter of 2026 with $45.45 billion in cash and cash equivalents and short-term investments'. $45.45 billion is indeed over 45 billion. Thus, the claim is fully grounded.",
     "evidence_id": "c009875",
@@ -2392,6 +3241,32 @@
      "total_tokens": 2090
     },
     "cached": true
+   },
+   "numeric_check": {
+    "status": "match",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "cash_and_investments",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 45,
+     "from_value": null,
+     "value_text": "45",
+     "unit": "usd_billions",
+     "qualifier": "more_than"
+    },
+    "trace": [
+     "cash ..2026-09-30: 17,853,000,000 (CashAndCashEquivalentsAtCarryingValue, Tesla_Inc_10-Q_2026-10-22.htm)",
+     "short_term_investments ..2026-09-30: 27,594,000,000 (ShortTermInvestments, Tesla_Inc_10-Q_2026-10-22.htm)",
+     "cash + short-term investments = 45,447,000,000",
+     "MATCH  computed 45.45 >= claimed 45?"
+    ],
+    "computed": 45.447,
+    "reason": ""
    },
    "retrieved": [
     {
@@ -2492,7 +3367,31 @@
      "prompt_tokens": 1803,
      "total_tokens": 1919
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla revised its CapEx guidance to approximately 20 billion for the current year 2026. Reviewing all provided evidence excerpts, there is no mention of CapEx guidance or capital expenditures for 2026. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 116,
+     "prompt_tokens": 1803,
+     "total_tokens": 1919
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -2593,7 +3492,45 @@
      "prompt_tokens": 1823,
      "total_tokens": 2003
     },
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that during Q3 2026, Tesla secured capacity to borrow up to 30 billion. The evidence shows that under the Warehouse Agreement (entered in the first quarter of 2026), Tesla may borrow up to $1.50 billion, not 30 billion. Therefore, the numerical figure stated in the claim is contradicted by the evidence.",
+    "evidence_id": "c009837",
+    "evidence_quote": "Under the Warehouse Agreement, we may borrow up to $1.50 billion in total principal amount which is secured by certain financing receivables and/or beneficial interests related to certain leased vehicles.",
+    "verdict": "contradicted",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 180,
+     "prompt_tokens": 1823,
+     "total_tokens": 2003
+    },
     "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 30,
+     "from_value": null,
+     "value_text": "30",
+     "unit": "usd_billions",
+     "qualifier": "more_than"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
    "retrieved": [
     {
@@ -2694,7 +3631,31 @@
      "prompt_tokens": 1614,
      "total_tokens": 1762
     },
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla's capex for the next few years will continue to expand. Reviewing the provided evidence excerpts, there is discussion of scaling manufacturing capacity, launching new products (Cybercab, Tesla Semi, Robotaxi), expanding delivery and charging infrastructure, and developing robotics, but none of the excerpts explicitly mention future capital expenditures (capex) or their expansion over the next few years. Therefore, the evidence neither supports nor contradicts the claim.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 148,
+     "prompt_tokens": 1614,
+     "total_tokens": 1762
+    },
     "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -2795,7 +3756,45 @@
      "prompt_tokens": 1722,
      "total_tokens": 1965
     },
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "temporal",
+    "reasoning": "The claim states that Tesla launched CyberCab in Q3 2026. Evidence c009873 states: '...including the rollout of Cybercab in September 2026...', and evidence c009876 states: 'In the third quarter of 2026, we continued to progress towards these objectives through the launches of Cybercab and the Tesla Semi...'. September 2026 falls within Q3 2026, and the text explicitly mentions the launch of Cybercab in the third quarter of 2026. Therefore, the claim is fully supported.",
+    "evidence_id": "c009876",
+    "evidence_quote": "In the third quarter of 2026, we continued to progress towards these objectives through the launches of Cybercab and the Tesla Semi, along with production ramps across our new battery and material factories, including cathode material and lithium refining in Texas.",
+    "verdict": "grounded",
+    "score": 1.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 243,
+     "prompt_tokens": 1722,
+     "total_tokens": 1965
+    },
     "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 2026,
+     "from_value": null,
+     "value_text": "2026",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
    "retrieved": [
     {
@@ -2896,7 +3895,31 @@
      "prompt_tokens": 1578,
      "total_tokens": 1726
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla needs to make 10,000 or 20,000 bots for Optimus. The provided evidence mentions that Tesla is advancing the development of Optimus and making preparations for large-scale production, but it does not contain any specific numbers regarding the production quantity of 10,000 or 20,000 bots. Therefore, the claim is ungrounded by the evidence.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 148,
+     "prompt_tokens": 1578,
+     "total_tokens": 1726
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -2997,7 +4020,45 @@
      "prompt_tokens": 1548,
      "total_tokens": 1670
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla's factories are operating at record rates this quarter. While the evidence mentions maximizing production rates and efficiency at Gigafactories and production ramps in Q3 2026, it does not state that the factories are operating at 'record rates'. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 122,
+     "prompt_tokens": 1548,
+     "total_tokens": 1670
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -3098,7 +4159,45 @@
      "prompt_tokens": 1724,
      "total_tokens": 1977
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla has made strategic investments globally to increase rates of current factories over the last year plus. The evidence mentions growing and optimizing manufacturing capacity, maximizing production rate and efficiency at Gigafactories, expanding manufacturing operations globally, and making capital expenditures/investments in manufacturing capabilities. However, the exact phrasing of 'investments globally to increase rates of current factories over the last year plus' contains qualitative and temporal nuances that are only partially or indirectly corroborated by discussions of expanding operations and capital expenditures. Furthermore, the claim's specific attribution of 'strategic investments globally to increase rates of current factories over the last year plus' is broader or slightly differently phrased than the specific statements in the evidence, making it a partial match.",
+    "evidence_id": "c009458",
+    "evidence_quote": "We are focused on growing and optimizing our manufacturing capacity, which includes capacity for manufacturing newer vehicle models and future vehicles utilizing aspects of our next generation platform, while maximizing production rate and efficiency at our Gigafactories.",
+    "verdict": "partial",
+    "score": 0.6,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 253,
+     "prompt_tokens": 1724,
+     "total_tokens": 1977
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -3199,7 +4298,31 @@
      "prompt_tokens": 1707,
      "total_tokens": 1839
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla is starting to see the results of strategic factory investments this quarter and expects that to continue in coming quarters. Examining the provided evidence, none of the excerpts contain statements indicating that Tesla is 'starting to see the results of strategic factory investments this quarter' or that they 'expect that to continue in coming quarters.' Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 132,
+     "prompt_tokens": 1707,
+     "total_tokens": 1839
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -3300,7 +4423,45 @@
      "prompt_tokens": 1695,
      "total_tokens": 1829
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla has 50% less parts in the cybercab compared to any other vehicle ever built. Looking at the provided evidence, the excerpts discuss class action lawsuits, manufacturing capacity, and the launch of Cybercab, but contain no information regarding the number of parts in the Cybercab or any comparison of parts with other vehicles. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 134,
+     "prompt_tokens": 1695,
+     "total_tokens": 1829
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 50,
+     "from_value": null,
+     "value_text": "50",
+     "unit": "percent",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
    "retrieved": [
     {
@@ -3401,7 +4562,31 @@
      "prompt_tokens": 1654,
      "total_tokens": 1774
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "temporal",
+    "reasoning": "The claim states that Tesla plans to expand robotaxi service availability to 2 a.m. Looking through the provided evidence, there is no mention of expanding the robotaxi service availability to 2 a.m., or any specific hours of operation for the robotaxi service. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 120,
+     "prompt_tokens": 1654,
+     "total_tokens": 1774
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -3502,7 +4687,31 @@
      "prompt_tokens": 1836,
      "total_tokens": 1961
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "temporal",
+    "reasoning": "The claim states that Tesla expects to unlock 24/7 operation and go to higher speed roads over the rest of this year. Looking through the provided excerpts, none of them mention expectations regarding 24/7 operation or going to higher speed roads over the rest of the year. Therefore, the evidence neither supports nor contradicts the claim.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 125,
+     "prompt_tokens": 1836,
+     "total_tokens": 1961
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -3603,7 +4812,31 @@
      "prompt_tokens": 1526,
      "total_tokens": 1687
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim refers to 'Terafab', capital equipment investments, and a timeframe up through early 2028. Scanning the evidence, there are mentions of capital expenditures in 2026 (e.g., in excess of $20 billion or $25 billion) and credit agreements of $30 billion, but there is no mention of 'Terafab' or capital equipment investments specifically for Terafab up through early 2028. Therefore, the evidence neither supports nor contradicts the claim.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 161,
+     "prompt_tokens": 1526,
+     "total_tokens": 1687
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -3704,7 +4937,31 @@
      "prompt_tokens": 1649,
      "total_tokens": 1817
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla's capital equipment investment for Terafab will probably be north of 100 billion long term. The evidence mentions capital expenditures expected to be in excess of $20 billion in 2026, and mentions unrecognized stock-based compensation expense of $105.82 billion to $120.37 billion for other performance-based grants, but nowhere in the evidence is 'Terafab' or a capital equipment investment for Terafab discussed. Therefore, the evidence neither supports nor contradicts the claim.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 168,
+     "prompt_tokens": 1649,
+     "total_tokens": 1817
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -3805,7 +5062,31 @@
      "prompt_tokens": 1611,
      "total_tokens": 1730
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "temporal",
+    "reasoning": "The claim states that Tesla targets real production for Terafab to be late 28. Reviewing all the provided evidence excerpts, there is no mention of a \"Terafab\" or any target production date of late 2028. Therefore, the claim is ungrounded based on the provided evidence.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 119,
+     "prompt_tokens": 1611,
+     "total_tokens": 1730
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -3906,7 +5187,31 @@
      "prompt_tokens": 1625,
      "total_tokens": 1833
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla's goal is to end up doing a majority of all passenger miles on Earth in any country where it is allowed to operate freely. Reviewing the evidence excerpts, the closest statement is in excerpt [c009877], which says: 'Leveraging our autonomy-enabled products, our goal is to redefine and lead transportation across all modes, advancing toward a future of safer, more accessible, efficient and sustainable mobility.' The evidence mentions leading transportation across all modes, but it does not state a specific goal regarding a 'majority of all passenger miles on Earth in any country where it is allowed to operate freely.' Therefore, the specific details of the claim are not supported by the evidence, making it ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 208,
+     "prompt_tokens": 1625,
+     "total_tokens": 1833
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -4007,7 +5312,31 @@
      "prompt_tokens": 1634,
      "total_tokens": 1764
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla sees a clear path towards scaling to millions of vehicles for the next several months. Reviewing the evidence, the filings discuss manufacturing capacity growth, next-generation platforms, and scaling production, but there is no mention of a 'clear path towards scaling to millions of vehicles for the next several months'. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 130,
+     "prompt_tokens": 1634,
+     "total_tokens": 1764
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -4108,7 +5437,31 @@
      "prompt_tokens": 1638,
      "total_tokens": 1766
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla expects the technology to scale to millions of vehicles wherever Tesla is allowed to operate. Checking the provided evidence excerpts, none of them mention scaling to 'millions of vehicles' or 'wherever Tesla is allowed to operate'. While the text discusses scaling production and networks, the specific details in the claim are not addressed in the evidence.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 128,
+     "prompt_tokens": 1638,
+     "total_tokens": 1766
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {
@@ -4209,7 +5562,45 @@
      "prompt_tokens": 1764,
      "total_tokens": 1890
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that 75% of vehicles in North America attached FSD at the time of delivery. Reviewing the provided evidence (which contains legal proceedings and financial statement disclosures for Tesla), there is no mention of FSD attachment rates or any statistics regarding 75% attachment in North America. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 126,
+     "prompt_tokens": 1764,
+     "total_tokens": 1890
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "automotive",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 75,
+     "from_value": null,
+     "value_text": "75%",
+     "unit": "percent",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
    "retrieved": [
     {
@@ -4310,7 +5701,45 @@
      "prompt_tokens": 1490,
      "total_tokens": 1629
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla is building robots with imperfect hands and making progress with optimus training. The evidence mentions working to develop and commercialize AI robots (including Optimus) and expanding training clusters (Cortex) to provide compute resources for AI products and services. However, the evidence does not contain any mention of robot hands or whether they are perfected or imperfect. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 139,
+     "prompt_tokens": 1490,
+     "total_tokens": 1629
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -4411,7 +5840,45 @@
      "prompt_tokens": 1691,
      "total_tokens": 1799
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The claim states that Tesla, Inc. is building a giant production line at its Fremont factory. Reviewing the provided evidence excerpts, there is no mention of a giant production line being built at the Fremont factory. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 108,
+     "prompt_tokens": 1691,
+     "total_tokens": 1799
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "spec": {
+     "has_number": false,
+     "number_is_metric_value": false,
+     "metric": "other",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": null,
+     "from_value": null,
+     "value_text": "",
+     "unit": "other",
+     "qualifier": "exact"
+    },
+    "trace": [],
+    "computed": null,
+    "reason": "no specific number in the claim"
    },
    "retrieved": [
     {
@@ -4512,7 +5979,31 @@
      "prompt_tokens": 1765,
      "total_tokens": 1867
     },
-    "cached": false
+    "cached": true,
+    "decided_by": "judge"
+   },
+   "judge_verdict": {
+    "claim_type": "qualitative",
+    "reasoning": "The provided evidence excerpts only discuss legal proceedings, class actions, and derivative actions involving Tesla. There is no mention of CapEx or capital expenditures in any of the evidence snippets. Therefore, the claim is ungrounded.",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "verdict": "ungrounded",
+    "score": 0.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 102,
+     "prompt_tokens": 1765,
+     "total_tokens": 1867
+    },
+    "cached": true
+   },
+   "numeric_check": {
+    "status": "not_checkable",
+    "reason": "forward-looking (guidance cannot be checked against filed results)",
+    "trace": [],
+    "spec": null,
+    "computed": null
    },
    "retrieved": [
     {

@@ -46,9 +46,22 @@ def mmss(s):
 
 def show_evidence(result):
     v = result["verdict"]
-    st.markdown(f"{badge(v['verdict'])} &nbsp; score **{v['score']:.2f}** &nbsp; type *{v['claim_type']}*"
-                f" &nbsp; judge `{v.get('model', '')}`", unsafe_allow_html=True)
+    by = "arithmetic check (XBRL)" if v.get("decided_by") == "xbrl" else f"LLM judge `{v.get('model', '')}`"
+    st.markdown(f"{badge(v['verdict'])} &nbsp; decided by **{by}** &nbsp; type *{v['claim_type']}*",
+                unsafe_allow_html=True)
     st.caption(HELP[v["verdict"]])
+    nc = result.get("numeric_check")
+    if nc and nc["status"] in ("match", "mismatch"):
+        st.markdown("**Arithmetic check against XBRL facts**")
+        st.code("\n".join(nc["trace"]), language=None)
+        jv = result.get("judge_verdict")
+        if jv and jv["verdict"] != v["verdict"]:
+            st.warning(f"The LLM judge said **{jv['verdict']}**; the deterministic check overrides it.")
+        if jv:
+            v = jv  # show the judge's reasoning and evidence below for transparency
+            st.markdown("---\n*LLM judge's view (overridden):*" if jv["verdict"] != result["verdict"]["verdict"] else "")
+    elif nc and nc.get("reason"):
+        st.caption(f"Arithmetic check: not checkable ({nc['reason']}).")
     if not v.get("quote_found", True):
         st.warning("The judge's quote was not found verbatim in the evidence: treat this verdict with caution.")
     st.markdown("**Judge reasoning**")
@@ -128,6 +141,7 @@ def playback_tab():
 
 def _row_html(r, v):
     fl = " <i>(forward-looking)</i>" if r.get("forward_looking") else ""
+    fl += " <b>∑ XBRL</b>" if r["verdict"].get("decided_by") == "xbrl" else ""
     return (f"<div style='background:{BG[v]};border-left:5px solid {COLORS[v]};padding:6px 10px;"
             f"margin:4px 0;border-radius:4px'><code>{mmss(r['start'])}</code> {badge(v)} "
             f"{r['claim']}{fl}</div>")

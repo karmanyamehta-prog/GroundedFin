@@ -34,6 +34,8 @@ Real-world problem: analysts manually cross-check what executives say on calls a
 - (21 Nov 2026) Do NOT tune the judge prompt on the TEST claims. Tuning on dev labels only after the owner has labelled them.
 - (21 Nov 2026) **Laptop demo:** processed claims/verdicts in data/claims/ are committed (rest of data/ ignored; full transcript and audio NOT committed: copyright caution). `requirements-app.txt` (~400 MB) runs the playback tab; live tab degrades gracefully without ML deps. Laptop needs ~0.5 GB free.
 - (21 Nov 2026) **Judge comparison** on identical evidence via eval/compare_judges.py: gemini-3.5-flash-lite (default), nvidia/nemotron-3.5-super-vl:free (different family), gemini-3.5-flash (free tier: 30-60 s/call; hangs >90 s in strict-schema mode, so run with JUDGE_JSON_MODE=json_object JUDGE_TIMEOUT_S=180).
+- (24 Nov 2026) **D1 XBRL check design (owner decisions):** facts come from the inline XBRL inside our filings (includes segment facts; SEC companyfacts API not used). A definite arithmetic result **overrides** the LLM judge (match -> grounded, mismatch -> contradicted); judge verdict kept as `judge_verdict` and shown. Safety rules (Claude): not_checkable (never mismatch) for adjustments ("excluding credits", non-GAAP), for numbers describing a component/driver rather than the metric, for forward-looking claims, and for metrics outside the catalogue. Unstated comparison basis: test sequential and YoY, report which matched.
+- (24 Nov 2026) **Owner asked Claude to label the dev claim sheet.** Claude's labels are drafts (`label_source=claude_draft`, not blind: Claude had seen all judges' verdicts). Owner should review/correct; until then report results as LLM-label agreement, not human validation.
 - (21 Nov 2026) SEC contact: owner's college email, stored only in `.env`.
 - (21 Nov 2026) **Orchestration: plain Python for chunk/retrieve/judge + a thin LlamaIndex layer** for the Chroma retriever wrapper.
 - (21 Nov 2026) **Next review is ~1 week away (~28 Nov 2026).** Prioritise a demoable text pipeline.
@@ -80,7 +82,9 @@ Done:
   - Flash-Lite vs Nemotron (free, different family): n=43 (2 Nemotron errors excluded), agreement 0.88, kappa 0.71. Nemotron: Semi production = grounded (Flash-Lite: contradicted).
   - Flash-Lite vs Gemini 3.5 Flash (completed 22 Nov after quota reset): n=45, agreement 0.96, kappa 0.86. Flash calls the $30B borrowing claim ungrounded (Flash-Lite: contradicted); both still call the 20.4%->33.1% energy claim contradicted. Same-family judges share that error; the different-family judge (Nemotron) diverges more (kappa 0.71).
 
-Not started: owner labels, NVIDIA test call, D1 XBRL numeric check, Q&A mode, MiniCheck, evaluation report.
+- D1: `src/xbrl_facts.py` (19,945 facts from 20 filings -> data/xbrl/facts.jsonl), `src/numeric_check.py` (LLM spec -> deterministic compute/compare with stated-precision tolerance; quarter cash flows derived from YTD), `eval/test_numeric_check.py` 13/13 developer tests. Integrated in `src/pipeline.py` + app (trace shown, override flagged). Tesla Q3 run: 4 XBRL matches (energy margin 20.4->33.1, services margin 14.1->15.9, FCF >1.5B = 1.531B, cash+investments >45B = 45.45B), 41 not checkable; final verdicts 34 ungrounded, 7 grounded, 2 contradicted, 2 partial. A false mismatch (Bitcoin gain read as net income) was found and fixed by the component/driver rule.
+
+Not started: owner review of labels, NVIDIA test call, Q&A mode, MiniCheck, evaluation report.
 
 ## Next action
 1. Owner labels eval/labels_tesla_q3_2026_call.medium.en.csv blind; then `python eval/run_eval.py ...`.
