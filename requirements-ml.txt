@@ -8,3 +8,4 @@ llama-index-core           # thin orchestration layer (Chroma retriever wrapper)
 llama-index-vector-stores-chroma
 faster-whisper             # Whisper via CTranslate2 (no PyTorch needed); also needs ffmpeg on PATH
 streamlit
+matplotlib==3.11.2       # report figures (eval/make_report_assets.py)

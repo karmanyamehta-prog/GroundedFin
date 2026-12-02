@@ -72,10 +72,13 @@ Evaluation: `eval\retrieval_check.py`, `eval\test_numeric_check.py`, `eval\make_
 | `app/streamlit_app.py` | Dashboard |
 | `docs/LITERATURE_REVIEW.md` | 42 verified references |
 
-## Status and honest caveats (24 Nov 2026)
+## Status and honest caveats (2 Dec 2026)
 
-- The dev-call labels (`eval/labels_*.csv`) are **drafts written by an LLM** (`label_source=claude_draft`), not blind, and not yet reviewed by the author. Results against them measure agreement with an LLM's labels, not human validation.
-- Tesla dev call (45 claims), against those draft labels: the majority baseline (always "ungrounded") already scores ~0.67. See `CLAUDE.md` for the current numbers, with confidence intervals and non-majority accuracy.
-- The XBRL checker was built while looking at dev claims, so its gain on the dev call is optimistic. The NVIDIA test call is the real test.
-- The Tesla transcript was made with an earlier Whisper prompt that contained example numbers, which may have biased number transcription. This is fixed for new calls.
-- About 45 short verbatim sentences from the call are committed (claims/labels) for research purposes. The full transcript and audio are not committed.
+Results, with confidence intervals and all caveats, are in `docs/REPORT.md` (generated from the result files by `eval/make_report_assets.py`). In short:
+
+- The dev-call labels (`eval/labels_*.csv`) are **drafts written by an LLM** (`label_source=claude_draft`), not blind and not yet reviewed by the author. Results against them are agreement with an LLM's labels, not human validation.
+- Tesla dev call (45 claims): full system 0.84 accuracy (95% CI 0.73-0.93) against a 0.67 majority baseline (0.80 before two rules that were tuned on this same call).
+- Q&A benchmark (16 questions): 4/4 unanswerable questions declined; 6/12 answerable questions answered correctly (the rest declined after retrieval misses); the audit flagged 6/6 planted wrong figures with no false flags.
+- No held-out test call was run (prepared for NVIDIA Q2 FY2027; audio not available).
+- The Tesla transcript was made with an earlier Whisper prompt containing example numbers (fixed for new calls).
+- About 45 short verbatim sentences from the call are committed (claims/labels) for research purposes; the full transcript and audio are not.

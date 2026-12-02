@@ -47,18 +47,24 @@ def numbers(text):
         yield v, u
 
 
-def correct(answer, gold, unit):
+def correct(answer, gold, unit, distractors="", refused=None):
+    """Final review (2 Dec): a wrong-period figure within tolerance (q01: Q3 2025
+    revenue 28,095M vs gold 28,046M) was accepted, and traps were scored by a regex
+    over the whole answer. Now a figure counts only if it is closer to the gold than
+    to every listed distractor, and a trap passes only if no claims were made."""
     if unit == "refuse":
-        return bool(REFUSE.search(answer))
+        return bool(refused) if refused is not None else bool(REFUSE.search(answer))
     g = float(gold)
+    ds = [float(d) for d in str(distractors or "").split(";") if d.strip()]
     for v, u in numbers(answer):
         if unit == "percent":
             if u in ("%", "percent") and abs(v - g) <= 0.05 + 1e-9:
                 return True
         else:
             cands = [v * MULT[u]] if u in MULT else [v, v * 1e6, v * 1e9]
-            if any(abs(c - g) <= 0.005 * g for c in cands):
-                return True
+            for c in cands:
+                if abs(c - g) <= 0.005 * g and all(abs(c - g) < abs(c - d) for d in ds):
+                    return True
     return False
 
 
@@ -73,7 +79,7 @@ def main(limit=None):
             print(f"{r['qid']} ERROR {type(e).__name__}: {str(e)[:150]}")
             results.append({**r, "error": f"{type(e).__name__}: {str(e)[:200]}"})
             continue
-        ok = correct(out["answer"], r["gold_value"], r["gold_unit"])
+        ok = correct(out["answer"], r["gold_value"], r["gold_unit"], r.get("distractors", ""), out["refused"])
         rec = {**r, "answer": out["answer"], "correct": ok, "refused": out["refused"],
                "groundedness": out["groundedness"], "n_claims": len(out["claims"]), "flagged": len(out["flagged"]),
                "verdicts": [c["verdict"]["verdict"] for c in out["claims"]],

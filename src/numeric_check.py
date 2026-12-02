@@ -195,7 +195,18 @@ STOP = {"and", "the", "of", "total"}
 
 def _tokens(s):
     s = re.sub(r"([a-z])([A-Z])", r"\1 \2", s.split(":")[-1].replace("Member", ""))
-    return {t for t in re.findall(r"[a-z]+", s.lower()) if t not in STOP}
+    raw = re.findall(r"[a-z]+", s.lower())
+    merged, i = [], 0
+    while i < len(raw):  # "IPhone" splits into i + phone: join single letters to the next word
+        if len(raw[i]) == 1 and i + 1 < len(raw):
+            merged.append(raw[i] + raw[i + 1])
+            i += 2
+        else:
+            merged.append(raw[i])
+            i += 1
+    # crude singular form so "services" equals ServiceMember
+    return {t[:-1] if len(t) > 3 and t.endswith("s") and not t.endswith("ss") else t
+            for t in merged if t not in STOP}
 
 
 def resolve_member(ticker, segment):
@@ -373,9 +384,18 @@ BASIS_WORDS = re.compile(
     r"from (the )?(first|second|third|fourth) quarter|\bfrom q[1-4]\b|\bover q[1-4]\b", re.I)
 
 
-YEAR_WORDS = re.compile(r"full[- ]year|fiscal year|for the year|annual|\bfy ?(20)?\d\d\b", re.I)
+YEAR_WORDS = re.compile(r"full[- ]year|fiscal year|for the year|annual|\bfy ?(20)?\d\d\b|\bfiscal (20)?\d\d\b|"
+                        r"\b(in|for) (fiscal )?20\d\d\b|twelve months|12 months", re.I)
 QUARTER_WORDS = re.compile(r"quarter|\bq[1-4]\b|three months|three-month", re.I)
-FORWARD_WORDS = re.compile(r"\b(expects?|expected|expecting|will|guidance|outlook|forecasts?|plans? to|anticipates?|targets?)\b", re.I)
+FORWARD_WORDS = re.compile(r"\b(expects?|expected|expecting|will|guidance|outlook|forecasts?|plans? to|anticipates?|targets?|"
+                           r"projects?|projected|intends?|should|on track|aims? to|estimated|going to|next year)\b", re.I)
+SEQ_WORDS = re.compile(r"sequential|quarter[- ](on|over)[- ]quarter|\bq/?o/?q\b|last quarter|previous quarter|prior quarter", re.I)
+YOY_WORDS = re.compile(r"year[- ](on|over)[- ]year|\by/?o/?y\b|a year (ago|earlier)|last year|prior[- ]year|previous year|"
+                       r"same (quarter|period) (of|in|a|last)", re.I)
+DOWN_WORDS = re.compile(r"\b(declin\w*|decreas\w*|fell|fall\w*|dropp?\w*|down|lower|reduc\w*|contract\w*|shr[ai]nk\w*)\b", re.I)
+UP_WORDS = re.compile(r"\b(increas\w*|grew|grow\w*|rose|rise\w*|up|higher|improv\w*|expand\w*)\b", re.I)
+ABS_CHANGE = re.compile(r"\b(increas\w*|decreas\w*|grew|rose|fell|declin\w*|up|down)\s+(by\s+)?(approximately\s+|about\s+|nearly\s+)?\$", re.I)
+LOSS_WORDS = re.compile(r"\b(net|operating) loss\b|\bloss of\b", re.I)
 
 
 def verify_spec(claim, spec, fp=None):
@@ -395,6 +415,26 @@ def verify_spec(claim, spec, fp=None):
     if fp == "FY" and spec.get("period") == "current_quarter" and YEAR_WORDS.search(claim) and not QUARTER_WORDS.search(claim):
         spec = {**spec, "period": "fiscal_year"}
         guards.append("full-year wording with a 10-K scope; period set to fiscal_year")
+    # Final review (2 Dec): declines were compared as positive numbers.
+    if spec.get("direction", "none") == "none" and DOWN_WORDS.search(claim) and not UP_WORDS.search(claim):
+        spec = {**spec, "direction": "down"}
+        guards.append("decline wording in claim; direction set to down")
+    numeric = bool(spec.get("has_number")) and spec.get("value") is not None
+    # Final review (2 Dec): direction-only claims ignored a stated basis.
+    if not numeric and spec.get("direction", "none") != "none":
+        if SEQ_WORDS.search(claim) and not YOY_WORDS.search(claim):
+            spec = {**spec, "basis": "change_pct_sequential", "basis_explicit": True}
+            guards.append("sequential wording; basis set to sequential")
+        elif YOY_WORDS.search(claim) and not SEQ_WORDS.search(claim):
+            spec = {**spec, "basis": "change_pct_yoy", "basis_explicit": True}
+            guards.append("year-over-year wording; basis set to yoy")
+    if numeric and spec.get("basis") == "level" and ABS_CHANGE.search(claim):
+        spec = {**spec, "unsupported": "absolute change ('increased $X') cannot be expressed in the spec"}
+        guards.append("absolute change wording")
+    if (numeric and spec.get("basis") == "level" and LOSS_WORDS.search(claim) and spec.get("value", 0) > 0
+            and spec.get("metric") in ("net_income", "operating_income")):
+        spec = {**spec, "value": -spec["value"]}
+        guards.append("loss wording; claimed value made negative")
     if guards:
         spec = {**spec, "basis_guard": "; ".join(guards)}
     return spec
@@ -442,6 +482,8 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
         # Q&A benchmark finding (2 Dec): "expects capex in excess of $20B in 2026"
         # was compared with Q3 ACTUAL capex. Guidance is never checked against actuals.
         return stop("forward-looking statement (guidance cannot be checked against reported figures)")
+    if spec.get("unsupported"):
+        return stop(spec["unsupported"])
     if numeric and not spec.get("number_is_metric_value", True):
         return stop("the number describes a component/driver of the metric, not the metric itself")
     if spec["metric"] == "other":
@@ -459,11 +501,12 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
     if spec["metric"] == "free_cash_flow" and ticker not in FCF_TICKERS:
         return stop(f"{ticker} defines free cash flow differently from operating cash flow - capex")
 
-    member = None
+    member, approx_member = None, False
     if spec["segment"].strip():
         member, why = resolve_member(ticker, spec["segment"].strip())
         if member is None:
             return stop(why)
+        approx_member = "closest member" in why
         tr.append(why)
 
     end = _filing_end(ticker, fy, fp)
@@ -495,6 +538,9 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
             "same_quarter_last_year": year_ago_end(ticker, end), "year_to_date": end, "fiscal_year": end}
     if spec["period"] == "fiscal_year" and fp != "FY":
         return stop("full-year claim, but the scope's filing is a quarterly 10-Q")
+    multi_period = spec["period"] in ("year_to_date", "fiscal_year")
+    if basis.endswith("sequential") and (multi_period or spec["period"] == "previous_quarter"):
+        return stop("a sequential comparison is not defined for this period (YTD/full-year, or the previous quarter itself)")
     is_pct = spec["metric"] in PCT_METRICS
     to_claim_units = (lambda v: v) if (is_pct or spec["unit"] in ("percent", "usd_per_share") or directional) \
         else (lambda v: v / SCALE[spec["unit"]])
@@ -508,39 +554,61 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
     if cur is None:
         return stop("required facts not found for that period/segment")
 
+    def prev_val():
+        # Final review (2 Dec): YTD/full-year figures were compared with a single
+        # quarter. The comparison period must have the SAME length (prior-year YTD/FY).
+        if multi_period:
+            return val(ends["same_quarter_last_year"], ytd=True)
+        return val(ends["previous_quarter"] if basis.endswith("sequential") else ends["same_quarter_last_year"])
+
+    # Final review (2 Dec): "declined 56%" arrives as value 56. For a stated decline the
+    # computed change must be negative AND its magnitude is compared with the claimed
+    # number, so qualifiers keep their meaning ("down more than 70%" = magnitude > 70).
+    claimed = spec["value"]
+    decline = (numeric and basis.startswith("change_pct") and spec.get("direction") == "down"
+               and claimed is not None and claimed > 0)
+
+    def cmp_change(computed):
+        if not decline:
+            return compare(claimed, computed, spec["value_text"], spec["qualifier"])
+        ok, why = compare(claimed, -computed, spec["value_text"], spec["qualifier"])
+        return computed < 0 and ok, f"decline: computed {computed:+.2f}% < 0 and magnitude {why}"
+
     checks = []
     if basis.startswith("change_pct"):
-        prev_end = ends["previous_quarter"] if basis.endswith("sequential") else ends["same_quarter_last_year"]
-        prev = val(prev_end)
+        prev = prev_val()
         if prev is None or prev == 0:
             return stop("comparison-period facts not found")
         if directional:
             rel = (cur - prev) / abs(prev) * 100
+            pts = cur - prev
             want = spec["direction"]
-            ok = rel > 0 if want == "up" else rel < 0 if want == "down" else abs(rel) <= 2.0
-            tr.append(f"change = (cur - prev) / |prev| = {rel:+.2f}%")
+            if want == "flat":  # margins: within 0.5 points; amounts: within 2% relative
+                ok = abs(pts) <= 0.5 if is_pct else abs(rel) <= 2.0
+            else:
+                ok = rel > 0 if want == "up" else rel < 0
+            tr.append(f"change = (cur - prev) / |prev| = {rel:+.2f}%" + (f" ({pts:+.2f} points)" if is_pct else ""))
             res["computed"] = rel
             checks.append((ok, f"claimed direction '{want}' vs computed {rel:+.2f}%"
-                               + (" (flat = within +/-2%)" if want == "flat" else "")))
+                               + ((" (flat = within 0.5 points)" if is_pct else " (flat = within +/-2%)") if want == "flat" else "")))
         elif is_pct:
             # "margin up N%" is ambiguous (points or relative): accept either reading
             pts, rel = cur - prev, (cur - prev) / abs(prev) * 100
             tr.append(f"change = {pts:.2f} points, or {rel:.2f}% relative")
-            ok_p, why_p = compare(spec["value"], pts, spec["value_text"], spec["qualifier"])
-            ok_r, why_r = compare(spec["value"], rel, spec["value_text"], spec["qualifier"])
+            ok_p, why_p = cmp_change(pts)
+            ok_r, why_r = cmp_change(rel)
             res["computed"] = pts
             checks.append((ok_p or ok_r, f"points: {why_p} / relative: {why_r}"))
         else:
             growth = (cur - prev) / abs(prev) * 100
             tr.append(f"change = (cur - prev) / prev = {growth:.2f}%")
             res["computed"] = growth
-            checks.append(compare(spec["value"], growth, spec["value_text"], spec["qualifier"]))
+            checks.append(cmp_change(growth))
     else:
         res["computed"] = to_claim_units(cur)
-        checks.append(compare(spec["value"], res["computed"], spec["value_text"], spec["qualifier"]))
+        checks.append(compare(claimed, res["computed"], spec["value_text"], spec["qualifier"]))
         if basis.startswith("from_to") and spec["from_value"] is not None:
-            prev_end = ends["previous_quarter"] if basis.endswith("sequential") else ends["same_quarter_last_year"]
-            prev = val(prev_end)
+            prev = prev_val()
             if prev is None:
                 return stop("earlier-period facts not found")
             checks.append(compare(spec["from_value"], to_claim_units(prev),
@@ -548,6 +616,13 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
     for ok, why in checks:
         tr.append(("MATCH  " if ok else "DIFFER ") + why)
     res["status"] = "match" if all(ok for ok, _ in checks) else "mismatch"
+    if res["status"] == "mismatch" and approx_member:
+        # Final review (2 Dec): "Microsoft 365 Commercial cloud" resolved to a broader
+        # parent line and a filed fact was contradicted. Approximate segment matches may
+        # confirm, never contradict.
+        tr.append("segment matched only approximately: a mismatch is not trusted")
+        res["status"] = "not_checkable"
+        return stop("segment matched only approximately (closest member); mismatch not trusted")
     # Owner decision (2 Dec 2026): figures match but the claim adds wording the
     # figures cannot confirm ("all-time high") -> partial (Rule A), via combine().
     extra = (spec.get("unverifiable_qualifiers") or "").strip()

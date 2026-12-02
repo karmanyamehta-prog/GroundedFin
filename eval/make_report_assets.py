@@ -70,7 +70,7 @@ def metrics(gold, results, key):
 
 
 def fig_accuracy(rows, out):
-    names = [r["system"] for r in rows][::-1]
+    names = [f"{r['system']} (n={r['n']})" for r in rows][::-1]
     acc = [r["accuracy"] for r in rows][::-1]
     lo = [r["accuracy"] - r["ci95"][0] for r in rows][::-1]
     hi = [r["ci95"][1] - r["accuracy"] for r in rows][::-1]
@@ -79,7 +79,7 @@ def fig_accuracy(rows, out):
     fig, ax = plt.subplots(figsize=(8.2, 4.4), dpi=200)
     y = range(len(names))
     h = 0.34
-    ax.barh([i + h / 2 + 0.02 for i in y], acc, height=h, color=BLUE, label="Accuracy (all 45 claims)",
+    ax.barh([i + h / 2 + 0.02 for i in y], acc, height=h, color=BLUE, label="Accuracy (all claims)",
             xerr=[lo, hi], error_kw={"ecolor": TEXT2, "elinewidth": 1, "capsize": 3})
     ax.barh([i - h / 2 - 0.02 for i in y], nm, height=h, color=ORANGE, label="Accuracy on non-'ungrounded' labels")
     for i, (a, b) in enumerate(zip(acc, nm)):
@@ -96,7 +96,7 @@ def fig_accuracy(rows, out):
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_color(GRID)
     ax.legend(loc="upper center", bbox_to_anchor=(0.4, -0.16), ncol=2, fontsize=7.5, frameon=False)
-    ax.set_title("Claim verification on the Tesla Q3 2026 call vs. draft labels (n = 45)",
+    ax.set_title("Claim verification on the Tesla Q3 2026 call vs. draft labels",
                  fontsize=10, color=TEXT, loc="left")
     fig.tight_layout()
     fig.savefig(out)
@@ -165,6 +165,27 @@ def main():
         doc = json.load(open(path, encoding="utf-8"))
         res = {r["claim_id"]: r for r in doc["results"]}
         summary["claim_verification"].append({"system": name, **metrics(gold, res, key)})
+    # Before the 2 Dec rules (direction-only claims, qualifier -> partial) were added
+    # after inspecting dev errors: the committed verdicts at git commit f5d076f.
+    try:
+        old = subprocess.run(["git", "show", f"f5d076f:data/claims/{CALL}.verdicts.json"], capture_output=True,
+                             text=True, cwd=ROOT, check=True).stdout
+        old_res = {r["claim_id"]: r for r in json.loads(old)["results"]}
+        summary["before_dec2_rules"] = metrics(gold, old_res, "verdict")
+    except Exception as e:  # e.g. a shallow clone without that commit
+        summary["before_dec2_rules"] = {"error": f"{type(e).__name__}: {e}"}
+    jv = {}
+    for name, path, key in SYSTEMS[1:]:
+        doc = json.load(open(path, encoding="utf-8"))
+        jv[name] = {r["claim_id"]: r.get("judge_verdict", r["verdict"])["verdict"] for r in doc["results"]}
+    def agree(a, b):
+        pairs = [(jv[a][i], jv[b][i]) for i in jv[a] if i in jv[b] and "ERROR" not in (jv[a][i], jv[b][i])]
+        x, y2 = zip(*pairs)
+        return {"n": len(pairs), "agreement": round(sum(p == q for p, q in pairs) / len(pairs), 2),
+                "kappa": round(cohen_kappa_score(x, y2, labels=LABELS), 2)}
+    names = [n for n, _, _ in SYSTEMS[1:]]
+    summary["judge_agreement"] = {"flash_lite_vs_flash": agree(names[0], names[1]),
+                                  "flash_lite_vs_nemotron": agree(names[0], names[2])}
     main_doc = json.load(open(V + ".json", encoding="utf-8"))
     summary["xbrl"] = {
         "status": dict(Counter(r["numeric_check"]["status"] for r in main_doc["results"])),
@@ -176,7 +197,9 @@ def main():
     summary["qa"] = json.load(open(os.path.join(ROOT, "eval", "qa_results.json"), encoding="utf-8"))
     summary["qa_prefix"] = json.load(open(os.path.join(ROOT, "eval", "qa_results_prefix.json"), encoding="utf-8"))["summary"]
     summary["retrieval"] = json.load(open(os.path.join(ROOT, "eval", "retrieval_results.json"), encoding="utf-8"))
-    t = subprocess.run([sys.executable, "-W", "ignore", os.path.join(ROOT, "eval", "test_numeric_check.py")],
+    # deterministic tests only (no API key needed, reproducible); the end-to-end LLM
+    # tests are run separately: python eval/test_numeric_check.py
+    t = subprocess.run([sys.executable, "-W", "ignore", os.path.join(ROOT, "eval", "test_numeric_check.py"), "--no-llm"],
                        capture_output=True, text=True, cwd=ROOT)
     m = re.search(r"(\d+)/(\d+) as expected", t.stdout)
     summary["tests"] = {"passed": int(m.group(1)), "total": int(m.group(2))} if m else {"error": t.stdout[-300:] + t.stderr[-300:]}
@@ -187,8 +210,10 @@ def main():
     print(json.dumps({k: summary[k] for k in ("labels", "tests")}, indent=1))
 
 
-def _table(header, rows):
-    out = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+def _table(header, rows, widths=None):
+    # pandoc derives relative column widths from the dashes in the separator row
+    widths = widths or [1] * len(header)
+    out = ["| " + " | ".join(header) + " |", "|" + "|".join("-" * (4 * w) for w in widths) + "|"]
     out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
     return "\n".join(out)
 
@@ -199,21 +224,22 @@ def render_report(S):
         ["System", "n", "Accuracy (95% CI)", "Majority baseline", "Non-majority correct", "Macro-F1", "Cohen's κ"],
         [[r["system"], r["n"], f"{r['accuracy']:.2f} ({r['ci95'][0]:.2f}-{r['ci95'][1]:.2f})",
           f"{r['majority_baseline']:.2f}", f"{r['non_majority_correct']}/{r['non_majority_n']}",
-          f"{r['macro_f1_present']:.2f}", f"{r['kappa']:.2f}"] for r in cv])
+          f"{r['macro_f1_present']:.2f}", f"{r['kappa']:.2f}"] for r in cv], widths=[6, 1, 3, 2, 2, 2, 2])
     errs = [f"{r['system']}: {r['errors']} failed API calls excluded" for r in cv if r["errors"]]
     claim_table += ("\n\n" + "; ".join(errs) + "." if errs else "")
     claim_table += (f"\n\nLabels: {S['labels']['distribution']} (source: {S['labels']['label_source']}). "
                     "Macro-F1 is computed over the classes present in the labels.")
     xb = S["xbrl"]["decided"]
     xbrl_table = _table(["Claim (as rewritten)", "Check", "Final verdict", "LLM judge said"],
-                        [[d["claim"][:110], d["status"], d["final"], d["judge"]] for d in xb])
+                        [[d["claim"][:110], d["status"], d["final"], d["judge"]] for d in xb], widths=[7, 2, 2, 3])
     rr = S["retrieval"]
     retrieval_table = _table(["Filter", "Mode", "hit@1", "hit@5", "MRR@10"],
-                             [[r["filter"], r["mode"], f"{r['hit1']:.2f}", f"{r['hit5']:.2f}", f"{r['mrr10']:.2f}"]
-                              for r in rr["results"]])
+                             [[{"call scope (pipeline)": "call scope (pipeline)", "ticker+FY+quarter": "own filing only",
+                                "ticker only": "all company filings"}.get(r["filter"], r["filter"]), r["mode"], f"{r['hit1']:.2f}", f"{r['hit5']:.2f}", f"{r['mrr10']:.2f}"]
+                              for r in rr["results"]], widths=[6, 2, 1, 1, 1])
     retrieval_table += f"\n\nGold evidence reached the judge in the pipeline setting for {rr['judge_reach']}/{rr['n']} claims."
     q, qp = S["qa"]["summary"], S["qa_prefix"]
-    rows = [[x["qid"], x["ticker"], x["question"][:80], "yes" if x.get("correct") else ("error" if "error" in x else "no"),
+    rows = [[x["qid"], x["ticker"], x["question"][:70], "yes" if x.get("correct") else ("error" if "error" in x else "no"),
              x.get("groundedness", "-") if x.get("groundedness") is not None else "-",
              ", ".join(x.get("verdicts", [])) or ("declined" if x.get("refused") else "-")]
             for x in S["qa"]["results"]]
@@ -227,28 +253,46 @@ def render_report(S):
         ["Planted wrong figures flagged by the audit", g(q, "perturbed_wrong_figures_flagged"), "not run"],
         ["Answers citing excerpts not provided", q["answers_citing_ids_not_in_context"], qp["answers_citing_ids_not_in_context"]],
         ["Failed API calls", q["n_errors"], qp["n_errors"]],
-    ])
+    ], widths=[6, 2, 2])
     pt = S["qa"].get("perturbation_test") or []
     if pt:
         qa_table += "\n\nAudit sensitivity test (planted wrong figure, about 10% low):\n\n" + _table(
             ["ID", "Perturbed answer (start)", "Audited verdicts", "Decided by"],
             [[p["qid"], p["perturbed_answer"][:90], ", ".join(p["verdicts"]), ", ".join(str(b) for b in p["decided_by"])]
-             for p in pt]) + "\n\nPer question (after fix):\n\n" + _table(
-        ["ID", "Co.", "Question", "Correct", "Groundedness", "Audited claim verdicts"], rows)
+             for p in pt], widths=[1, 8, 3, 2]) + "\n\nPer question (after fix):\n\n" + _table(
+        ["ID", "Co.", "Question", "Correct", "Grounded.", "Audited claim verdicts"], rows, widths=[2, 2, 8, 2, 2, 4])
     tests = S["tests"]
-    tests_result = (f"{tests['passed']}/{tests['total']} pass" if "passed" in tests else "test run failed (see results_summary.json)")
+    tests_result = (f"{tests['passed']}/{tests['total']} deterministic cases pass" if "passed" in tests
+                    else "test run failed (see results_summary.json)")
+    fin, bef = cv[0], S["before_dec2_rules"]
+    ja = S["judge_agreement"]
+    hyb = {r["filter"]: r for r in rr["results"] if r["mode"] == "hybrid"}
+    cs, own = hyb["call scope (pipeline)"], hyb["ticker+FY+quarter"]
+    fills = {
+        "ABS_ACC": f"{fin['accuracy']:.2f}", "ABS_BASE": f"{fin['majority_baseline']:.2f}",
+        "ABS_ACC_BEFORE": f"{bef['accuracy']:.2f}" if "accuracy" in bef else "n/a",
+        "BEFORE_ROW": (f"{bef['accuracy']:.2f} ({bef['ci95'][0]:.2f}-{bef['ci95'][1]:.2f}), non-majority "
+                       f"{bef['non_majority_correct']}/{bef['non_majority_n']}, kappa {bef['kappa']:.2f}") if "accuracy" in bef else "n/a",
+        "AGREE_FF": f"{ja['flash_lite_vs_flash']['agreement']:.2f}", "KAPPA_FF": f"{ja['flash_lite_vs_flash']['kappa']:.2f}",
+        "AGREE_FN": f"{ja['flash_lite_vs_nemotron']['agreement']:.2f}", "KAPPA_FN": f"{ja['flash_lite_vs_nemotron']['kappa']:.2f}",
+        "RET_REACH": f"{rr['judge_reach']} of {rr['n']}", "RET_OWN_H1": f"{own['hit1']:.2f}",
+        "RET_CS_H1": f"{cs['hit1']:.2f}", "RET_CS_H5": f"{cs['hit5']:.2f}",
+        "QA_ACC": q["answer_accuracy"], "QA_TRAPS": q["trap_refusal"],
+        "QA_PERTURB": q.get("perturbed_wrong_figures_flagged", "n/a"), "QA_FALSEFLAG": q["correct_answers_with_a_flag"],
+    }
     tpl = open(os.path.join(ROOT, "docs", "report_template.md"), encoding="utf-8").read()
     for k, v in {"CLAIM_TABLE": claim_table, "XBRL_DECIDED": str(len(xb)), "XBRL_TABLE": xbrl_table,
-                 "RETRIEVAL_TABLE": retrieval_table, "QA_TABLE": qa_table, "TESTS_RESULT": tests_result}.items():
+                 "RETRIEVAL_TABLE": retrieval_table, "QA_TABLE": qa_table, "TESTS_RESULT": tests_result, **fills}.items():
         tpl = tpl.replace("{{" + k + "}}", v)
     left = re.findall(r"\{\{[A-Z_]+\}\}", tpl)
     assert not left, f"unfilled placeholders: {left}"
     md = os.path.join(ROOT, "docs", "REPORT.md")
-    open(md, "w", encoding="utf-8").write(
-        "<!-- GENERATED by eval/make_report_assets.py from docs/report_template.md: edit the template, not this file -->\n" + tpl)
+    head, sep, body = tpl.partition("\n---\n")  # keep the YAML title block first so pandoc reads it
+    note = "<!-- GENERATED by eval/make_report_assets.py from docs/report_template.md: edit the template, not this file -->\n"
+    open(md, "w", encoding="utf-8").write(head + sep + note + body if sep else note + tpl)
     if shutil.which("pandoc"):
         docx = os.path.join(ROOT, "docs", "REPORT.docx")
-        subprocess.run(["pandoc", md, "-o", docx, "--resource-path", os.path.join(ROOT, "docs"), "--toc"], check=True)
+        subprocess.run(["pandoc", md, "-o", docx, "--resource-path", os.path.join(ROOT, "docs")], check=True)
         office = shutil.which("soffice") or shutil.which("libreoffice")
         if office:
             subprocess.run([office, "--headless", "--convert-to", "pdf", "--outdir", os.path.join(ROOT, "docs"), docx],

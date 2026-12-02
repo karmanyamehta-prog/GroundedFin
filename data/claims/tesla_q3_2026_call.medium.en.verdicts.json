@@ -2779,9 +2779,11 @@
      "unit": "other",
      "qualifier": "exact",
      "direction": "up",
-     "unverifiable_qualifiers": ""
+     "unverifiable_qualifiers": "",
+     "basis_guard": "sequential wording; basis set to sequential"
     },
     "trace": [
+     "spec guard: sequential wording; basis set to sequential",
      "operating_expenses 2026-07-01..2026-09-30: 4,776,000,000 (OperatingExpenses, Tesla_Inc_10-Q_2026-10-22.htm)",
      "operating_expenses 2026-04-01..2026-06-30: 4,353,000,000 (OperatingExpenses, Tesla_Inc_10-Q_2026-07-23.htm)",
      "change = (cur - prev) / |prev| = +9.72%",
@@ -4290,8 +4292,8 @@
      "metric": "other",
      "segment": "",
      "adjustments": "",
-     "basis_explicit": false,
-     "basis": "level",
+     "basis_explicit": true,
+     "basis": "change_pct_yoy",
      "period": "current_quarter",
      "forward_looking": false,
      "value": null,
@@ -4301,9 +4303,12 @@
      "unit": "other",
      "qualifier": "exact",
      "direction": "up",
-     "unverifiable_qualifiers": ""
+     "unverifiable_qualifiers": "",
+     "basis_guard": "year-over-year wording; basis set to yoy"
     },
-    "trace": [],
+    "trace": [
+     "spec guard: year-over-year wording; basis set to yoy"
+    ],
     "computed": null,
     "reason": "metric not in the XBRL catalogue (e.g. deliveries, GWh, subscribers)"
    },

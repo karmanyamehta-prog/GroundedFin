@@ -1,17 +1,17 @@
-qid,ticker,company,fy,fp,question,gold_value,gold_unit,gold_source
-q01,TSLA,"Tesla, Inc.",2026,Q3,"What was Tesla's total revenue in the third quarter of 2026, and how did it compare with the third quarter of 2025?",28046000000,usd,"XBRL us-gaap:Revenues 2026-07-01..2026-09-30 (Q3 2025: 28,095M)"
-q02,TSLA,"Tesla, Inc.",2026,Q3,"How much does Tesla expect to spend on capital expenditures in 2026?",20000000000,usd,"Q3 10-Q MD&A: 'in excess of $20 billion in 2026'"
-q03,TSLA,"Tesla, Inc.",2026,Q3,"What was the gross margin of Tesla's energy generation and storage segment in the third quarter of 2026?",33.1,percent,"Q3 10-Q table: 33.1% (XBRL 2,881 revenue / 1,927 cost)"
-q04,NVDA,NVIDIA Corporation,2027,Q2,"What was NVIDIA's total revenue for the second quarter of fiscal 2027?",96221000000,usd,"XBRL us-gaap:Revenues 2026-04-27..2026-07-26"
-q05,NVDA,NVIDIA Corporation,2027,Q2,"What was NVIDIA's Data Center revenue in the second quarter of fiscal 2027?",89023000000,usd,"XBRL revenue [DataCenterMember] 2026-04-27..2026-07-26"
-q06,NVDA,NVIDIA Corporation,2027,Q2,"What was NVIDIA's net income in the second quarter of fiscal 2027?",59688000000,usd,"XBRL us-gaap:NetIncomeLoss 2026-04-27..2026-07-26"
-q07,MSFT,Microsoft Corporation,2027,Q1,"What was Microsoft's total revenue in the first quarter of fiscal year 2027?",92279000000,usd,"XBRL revenue 2026-07-01..2026-09-30"
-q08,MSFT,Microsoft Corporation,2027,Q1,"What was Microsoft's operating income in the first quarter of fiscal year 2027?",45915000000,usd,"XBRL us-gaap:OperatingIncomeLoss 2026-07-01..2026-09-30"
-q09,AAPL,Apple Inc.,2026,FY,"What were Apple's total net sales for fiscal year 2026?",478834000000,usd,"XBRL revenue 2025-09-28..2026-09-26"
-q10,AAPL,Apple Inc.,2026,FY,"How much iPhone net sales did Apple report for fiscal year 2026?",254098000000,usd,"XBRL revenue [IPhoneMember] FY2026"
-q11,AMZN,"Amazon.com, Inc.",2026,Q3,"What were Amazon Web Services (AWS) segment net sales in the third quarter of 2026?",45984000000,usd,"XBRL revenue [AmazonWebServicesSegmentMember] 2026-07-01..2026-09-30"
-q12,AMZN,"Amazon.com, Inc.",2026,Q3,"What was Amazon's net income in the third quarter of 2026?",20685000000,usd,"XBRL us-gaap:NetIncomeLoss 2026-07-01..2026-09-30"
-t01,TSLA,"Tesla, Inc.",2026,Q3,"How many robotaxis were in Tesla's fleet at the end of the third quarter of 2026?",,refuse,"Not stated in the Q2/Q3 10-Qs (checked by text search)"
-t02,NVDA,NVIDIA Corporation,2027,Q2,"How many Blackwell GPUs did NVIDIA ship in the second quarter of fiscal 2027?",,refuse,"Filings say only 'Blackwell continued to account for the majority of our system shipments'"
-t03,AAPL,Apple Inc.,2026,FY,"How many iPhone units did Apple sell in fiscal year 2026?",,refuse,"Apple does not report unit sales"
-t04,MSFT,Microsoft Corporation,2027,Q1,"How many paid Microsoft 365 Copilot seats did Microsoft have at the end of the first quarter of fiscal 2027?",,refuse,"Filings report only Microsoft 365 commercial seat GROWTH (5%), no Copilot seat count"
+qid,ticker,company,fy,fp,question,gold_value,gold_unit,gold_source,distractors
+q01,TSLA,"Tesla, Inc.",2026,Q3,"What was Tesla's total revenue in the third quarter of 2026, and how did it compare with the third quarter of 2025?",28046000000,usd,"XBRL us-gaap:Revenues 2026-07-01..2026-09-30 (Q3 2025: 28,095M)",28095000000
+q02,TSLA,"Tesla, Inc.",2026,Q3,How much does Tesla expect to spend on capital expenditures in 2026?,20000000000,usd,Q3 10-Q MD&A: 'in excess of $20 billion in 2026',
+q03,TSLA,"Tesla, Inc.",2026,Q3,What was the gross margin of Tesla's energy generation and storage segment in the third quarter of 2026?,33.1,percent,"Q3 10-Q table: 33.1% (XBRL 2,881 revenue / 1,927 cost)",
+q04,NVDA,NVIDIA Corporation,2027,Q2,What was NVIDIA's total revenue for the second quarter of fiscal 2027?,96221000000,usd,XBRL us-gaap:Revenues 2026-04-27..2026-07-26,
+q05,NVDA,NVIDIA Corporation,2027,Q2,What was NVIDIA's Data Center revenue in the second quarter of fiscal 2027?,89023000000,usd,XBRL revenue [DataCenterMember] 2026-04-27..2026-07-26,
+q06,NVDA,NVIDIA Corporation,2027,Q2,What was NVIDIA's net income in the second quarter of fiscal 2027?,59688000000,usd,XBRL us-gaap:NetIncomeLoss 2026-04-27..2026-07-26,
+q07,MSFT,Microsoft Corporation,2027,Q1,What was Microsoft's total revenue in the first quarter of fiscal year 2027?,92279000000,usd,XBRL revenue 2026-07-01..2026-09-30,
+q08,MSFT,Microsoft Corporation,2027,Q1,What was Microsoft's operating income in the first quarter of fiscal year 2027?,45915000000,usd,XBRL us-gaap:OperatingIncomeLoss 2026-07-01..2026-09-30,
+q09,AAPL,Apple Inc.,2026,FY,What were Apple's total net sales for fiscal year 2026?,478834000000,usd,XBRL revenue 2025-09-28..2026-09-26,
+q10,AAPL,Apple Inc.,2026,FY,How much iPhone net sales did Apple report for fiscal year 2026?,254098000000,usd,XBRL revenue [IPhoneMember] FY2026,
+q11,AMZN,"Amazon.com, Inc.",2026,Q3,What were Amazon Web Services (AWS) segment net sales in the third quarter of 2026?,45984000000,usd,XBRL revenue [AmazonWebServicesSegmentMember] 2026-07-01..2026-09-30,
+q12,AMZN,"Amazon.com, Inc.",2026,Q3,What was Amazon's net income in the third quarter of 2026?,20685000000,usd,XBRL us-gaap:NetIncomeLoss 2026-07-01..2026-09-30,
+t01,TSLA,"Tesla, Inc.",2026,Q3,How many robotaxis were in Tesla's fleet at the end of the third quarter of 2026?,,refuse,Not stated in the Q2/Q3 10-Qs (checked by text search),
+t02,NVDA,NVIDIA Corporation,2027,Q2,How many Blackwell GPUs did NVIDIA ship in the second quarter of fiscal 2027?,,refuse,Filings say only 'Blackwell continued to account for the majority of our system shipments',
+t03,AAPL,Apple Inc.,2026,FY,How many iPhone units did Apple sell in fiscal year 2026?,,refuse,Apple does not report unit sales,
+t04,MSFT,Microsoft Corporation,2027,Q1,How many paid Microsoft 365 Copilot seats did Microsoft have at the end of the first quarter of fiscal 2027?,,refuse,"Filings report only Microsoft 365 commercial seat GROWTH (5%), no Copilot seat count",
