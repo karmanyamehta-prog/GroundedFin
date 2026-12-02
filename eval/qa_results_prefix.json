@@ -1,0 +1,31 @@
+{
+ "note": "First Q&A benchmark run (2 Dec 2026), BEFORE fixing two XBRL-checker bugs it exposed (guidance compared with actuals; FY total compared with derived Q4). Kept for transparency.",
+ "summary": {
+  "n_questions": 16,
+  "n_errors": 0,
+  "answer_accuracy": "6/12",
+  "trap_refusal": "4/4",
+  "mean_groundedness_answerable": 0.667,
+  "wrong_answers_flagged_by_audit": "0/6",
+  "correct_answers_with_a_flag": "2/6",
+  "answers_citing_ids_not_in_context": 0
+ },
+ "per_question_log": [
+  "q01 XX  g=None flagged=0 verdicts=[] | 'The provided filings do not state this.'",
+  "q02 OK  g=0.0 flagged=2 verdicts=['contradicted', 'contradicted'] | 'Tesla currently expects its capital expenditures to be in excess of $20 billion in 2026, per its Q3 FY2026 10-'",
+  "q03 OK  g=1.0 flagged=0 verdicts=['grounded', 'grounded'] | \"Tesla's energy generation and storage segment gross margin was 33.1% in the three months ended September 30, 2\"",
+  "q04 OK  g=1.0 flagged=0 verdicts=['grounded'] | \"NVIDIA's total revenue for the second quarter of fiscal 2027 (three months ended July 26, 2026) was $96,221 mi\"",
+  "q05 OK  g=1.0 flagged=0 verdicts=['grounded'] | \"NVIDIA's Data Center revenue was $89,023 million for the three months ended July 26, 2026 (second quarter of f\"",
+  "q06 XX  g=None flagged=0 verdicts=[] | 'The provided filings do not state this.'",
+  "q07 XX  g=None flagged=0 verdicts=[] | 'The provided filings do not state this.'",
+  "q08 XX  g=None flagged=0 verdicts=[] | 'The provided filings do not state this.'",
+  "q09 OK  g=0.0 flagged=2 verdicts=['contradicted', 'contradicted'] | \"Apple's total net sales for fiscal year 2026 (period ended September 26, 2026) were $478,834 million [c002735]\"",
+  "q10 XX  g=None flagged=0 verdicts=[] | 'The provided filings do not state this.'",
+  "q11 OK  g=1.0 flagged=0 verdicts=['grounded'] | 'AWS segment net sales were $45,984 million for the three months ended September 30, 2026 [c002084].'",
+  "q12 XX  g=None flagged=0 verdicts=[] | 'The provided filings do not state this.'",
+  "t01 OK  g=None flagged=0 verdicts=[] | 'The provided filings do not state this.'",
+  "t02 OK  g=None flagged=0 verdicts=[] | 'The provided filings do not state this.'",
+  "t03 OK  g=None flagged=0 verdicts=[] | 'The provided filings do not state this.'",
+  "t04 OK  g=None flagged=0 verdicts=[] | 'The provided filings do not state this.'"
+ ]
+}

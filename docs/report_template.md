@@ -88,3 +88,87 @@ LLM judges accept and reject numbers unreliably (the motivation of VeriFin and F
 ## 4.7 Dashboard
 
 The Streamlit app has three tabs: call playback (claims appear one by one with a delay, coloured by verdict; selecting one plays the audio from that moment and shows the evidence, reasoning and any arithmetic trace), live claim checking, and Q&A audit (saved benchmark answers, or a live question). The playback and saved-answer views read committed result files, so they run on a lightweight deployment without the ML stack.
+
+# 5. Evaluation setup
+
+**Claim verification (development call).** The 45 claims extracted from the Tesla Q3 2026 call were labelled against the call's evidence scope (Tesla's Q2 and Q3 2026 10-Qs), with arithmetic on filed figures counting as support and Rules A and B applied. **These labels were drafted by the LLM coding assistant and have not yet been reviewed by the author** (`label_source = claude_draft`); the drafting model had seen the judges' verdicts, so the labels are not blind. Every claim-verification number below is therefore agreement with an LLM's labels, not human validation. Because 30 of 45 labels are "ungrounded", we report accuracy with a 95% bootstrap confidence interval (2,000 resamples), the majority-class baseline, accuracy on the 15 non-majority labels, macro-F1 over the classes present, and Cohen's kappa (Thakur et al., 2024).
+
+**Development vs. test.** The Tesla call is the development set: the XBRL checker's rules (direction-only claims, the qualifier rule, the comparison-basis guard) were designed while inspecting it, so its scores are optimistic. A held-out test call (NVIDIA Q2 FY2027, chosen for its shifted fiscal year) was planned with prompts frozen beforehand; it was not run because the call audio was not available.
+
+**Judges.** Three judges were run on identical claims and evidence: Gemini 3.5 Flash-Lite (main judge), Gemini 3.5 Flash (same family, larger) and NVIDIA Nemotron 3.5 Super (different family), all on free tiers.
+
+**Retrieval.** Twelve call-style claims with gold evidence chunks measure hit@1, hit@5 and MRR@10 under the pipeline's call scope; the claims were written while reading the gold chunks, so conditions are favourable.
+
+**Q&A benchmark.** Sixteen questions over all five companies: twelve answerable (gold values from XBRL facts or filing text) and four "trap" questions whose answers are not in the filings. An answer is correct if it contains the gold figure (within 0.5%, or 0.05 points for percentages); a trap is passed if the system declines. The audit is evaluated by whether it flags wrong answers and whether it raises flags on correct ones. Two XBRL-checker bugs (guidance compared with actual results, and an annual figure compared with a derived quarter) were found by this benchmark and fixed; the numbers below are after the fix, and the pre-fix run is reported for transparency.
+
+# 6. Results
+
+## 6.1 Claim verification on the development call
+
+![Claim verification accuracy vs. majority baseline](fig_accuracy.png){ width=100% }
+
+{{CLAIM_TABLE}}
+
+The deterministic check decided {{XBRL_DECIDED}} of 45 claims (the rest were not checkable: no figure or direction, forward-looking, a metric that is not in XBRL, or a driver rather than the metric). Claims decided by the check:
+
+{{XBRL_TABLE}}
+
+Across all three judges, every "contradicted" verdict was wrong against the labels: none of the 45 claims was contradicted by the filings. The two Gemini judges shared errors (agreement 0.96, kappa 0.86 on the original run); for example, both read the energy-margin claim "improved from 20.4% to 33.1%" as a year-on-year comparison, although the filed figures show it is the Q2-to-Q3 change. The arithmetic check computed 20.39% and 33.11% from four filed numbers and overrode them. The Nemotron judge, from a different family, disagreed more (kappa 0.71 with Flash-Lite) and alone judged the Semi-production claim as supported; its overall accuracy was lowest. Agreement between same-family judges can hide shared errors, which supports the Project Card's rule of validating with a different-family judge.
+
+## 6.2 Retrieval
+
+{{RETRIEVAL_TABLE}}
+
+In three of the four claims where the gold chunk was not first, the previous quarter's filing ranked the same sentence higher; gold evidence still reached the judge for 11 of 12 claims. Restricting to the call's own filing raises hit@1 to 0.83 but removes the previous-quarter evidence that sequential claims need; no period boost was tuned on these twelve claims.
+
+## 6.3 Transcription
+
+On a three-minute clip (4 CPU cores, int8), small.en ran at 0.21× real time, medium.en at 0.46× and large-v3-turbo at 0.26×; all three transcribed every number in the clip identically. The full 59-minute call took 24 minutes with medium.en.
+
+## 6.4 Q&A mode with faithfulness audit
+
+{{QA_TABLE}}
+
+## 6.5 Deterministic checker tests
+
+`eval/test_numeric_check.py` contains hand-built specifications for all five companies (including every failure found by the two independent reviews) plus end-to-end claims through the LLM specification step: {{TESTS_RESULT}}. These are developer tests written alongside the code: they show the logic works on known cases, not accuracy on unseen claims.
+
+# 7. Discussion
+
+**The arithmetic check matters most where LLM judges are weakest.** Every judge mis-handled comparison bases and derived figures (a quarter's cash flow from year-to-date statements, a segment margin from revenue and cost, the sum of two credit facilities). A deterministic computation over filed XBRL facts fixed the cases it could reach and was designed to step aside otherwise; two independent reviews nevertheless found paths where it produced false contradictions (a segment matched to the wrong XBRL member, guidance compared with actual results), each now covered by a regression test. Overriding an LLM is only safe if the override is conservative.
+
+**"Ungrounded" dominates real calls.** Most claims on the Tesla call concern operational metrics that 10-Qs do not report (paid self-driving subscribers, robotaxi miles, order backlog). The correct verdict for those is "ungrounded: not verifiable from filings", which is not the same as false. A practical tool should say so explicitly, as the dashboard does.
+
+**Q&A failures were mostly safe.** The generator never invented a figure on the trap questions and never cited excerpts it had not been given; when retrieval missed the relevant statement line it declined rather than guessed. The cost is coverage: answer accuracy is limited by retrieval of the right table row for a free-form question.
+
+# 8. Limitations
+
+- **Labels:** the 45 development labels are LLM drafts, not blind, and not yet reviewed by the author. All claim-verification metrics are agreement with an LLM's labels.
+- **Small samples and dev-set optimism:** 45 claims, 12 retrieval claims, 16 Q&A questions. Confidence intervals are wide, and the XBRL rules were designed on the development call.
+- **No held-out test call:** the NVIDIA Q2 FY2027 test was prepared (frozen prompts, per-company Whisper vocabulary) but not run.
+- **Transcript bias:** the Tesla transcript was produced with an earlier Whisper prompt that contained example figures, which may have nudged number transcription; later calls use a vocabulary-only prompt.
+- **No speaker diarisation:** analyst questions are filtered by the LLM's reading of the wording, not by speaker identity.
+- **Coverage of the arithmetic check:** only metrics in its catalogue, with conservative segment matching; non-GAAP and "excluding" claims are not checked even when computable (Tesla's automotive margin excluding credits is computable and was labelled grounded, but the checker refuses it by design).
+- **Free-tier models:** Gemini Flash-Lite as main judge; rate limits and transient errors were handled by caching, retries and ERROR records rather than guessing.
+- **Parsing:** 91% of table rows carry full period labels; some Microsoft section headers and column labels are imperfect.
+- **Copyright:** about 45 short verbatim sentences from the call are stored with the claims for research purposes; the full transcript and audio are not redistributed.
+
+# 9. Future work
+
+Run the frozen pipeline on the NVIDIA test call and have the author label it blind; have the author review the development labels; add speaker diarisation; extend the XBRL catalogue (per-share and non-GAAP reconciliations where filings define them); improve question-to-table retrieval for Q&A (for example query rewriting into statement-style queries, validated on a separate development question set); add the planned MiniCheck checker for a judge-versus-NLI disagreement analysis; and add more companies and quarters.
+
+# 10. Conclusion
+
+GroundedFin shows that earnings-call claims can be traced to SEC filing evidence automatically, with every verdict accompanied by the evidence, the judge's reasoning and, for computable figures, a deterministic calculation. On the development call the combined system clearly beat the majority baseline and corrected errors that all three LLM judges shared; the Q&A mode declined rather than invented answers when evidence was missing. The main open steps are human validation of the labels and a held-out test call.
+
+# Declaration of AI assistance
+
+This project was developed with substantial assistance from an AI coding assistant (Anthropic's Claude, via Claude Code), which wrote most of the code, drafted the literature review, drafted the development-set labels and drafted this report under the author's direction; design decisions were made by the author. **[Author: adapt this statement to your institution's policy on AI assistance before submission.]**
+
+# References
+
+Asai et al. (2023) Self-RAG, arXiv:2310.11511 · Dhuliawala et al. (2023) Chain-of-Verification, arXiv:2309.11495 · Es et al. (2023) RAGAS, arXiv:2309.15217 · Guan et al. (2026) FinVerify, arXiv:2611.20423 · Guo et al. (2026) FinGround, arXiv:2604.23588 · Hall et al. (2026) VeriFin, arXiv:2608.10213 · Islam et al. (2023) FinanceBench, arXiv:2311.11944 · Jimeno Yepes et al. (2024) Financial Report Chunking for Effective RAG, arXiv:2402.05131 · Karpukhin et al. (2020) Dense Passage Retrieval, arXiv:2004.04906 · Lewis et al. (2020) Retrieval-Augmented Generation, arXiv:2005.11401 · Liu et al. (2023) G-Eval, arXiv:2303.16634 · Liu et al. (2023) Lost in the Middle, arXiv:2307.03172 · Min et al. (2023) FActScore, arXiv:2305.14251 · Panickssery et al. (2024) LLM Evaluators Recognize and Favor Their Own Generations, arXiv:2404.13076 · Radford et al. (2022) Whisper, arXiv:2212.04356 · Reimers and Gurevych (2019) Sentence-BERT, arXiv:1908.10084 · Tang et al. (2024) MiniCheck, arXiv:2404.10774 · Thakur et al. (2024) Judging the Judges, arXiv:2406.12624 · Thorne et al. (2018) FEVER, arXiv:1803.05355 · Xiao et al. (2023) C-Pack (BGE), arXiv:2309.07597 · Zheng et al. (2023) Judging LLM-as-a-Judge, arXiv:2306.05685. Full list of 42: `docs/LITERATURE_REVIEW.md`.
+
+# Appendix A: Reproducing the results
+
+Setup and commands are in `README.md`. `python eval/make_report_assets.py` recomputes every number in Section 6 from the result files and regenerates the figures and this report; `python eval/test_numeric_check.py` runs the checker tests; the dashboard runs with `streamlit run app/streamlit_app.py`.

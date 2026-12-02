@@ -4,9 +4,15 @@ result files, and draw the report figures. Nothing in the report's results
 section is typed by hand.
 
 Outputs:
-  eval/results_summary.json        all metrics (claim verification, judges, XBRL, Q&A)
+  eval/results_summary.json        all metrics (claim verification, judges, XBRL, retrieval, Q&A, tests)
   docs/fig_accuracy.png            accuracy vs majority baseline, with 95% bootstrap CIs
   docs/fig_architecture.png        pipeline diagram
+  docs/REPORT.md                   docs/report_template.md with the results tables filled in
+  docs/REPORT.docx, docs/REPORT.pdf  (pandoc + LibreOffice, if installed)
+
+Inputs that must exist first: the verdict files, eval/qa_results.json (run_qa_eval.py),
+eval/retrieval_results.json (retrieval_check.py). The checker tests are run here
+(their LLM specs are cached after the first run).
 
 Usage: python eval/make_report_assets.py
 """
@@ -15,6 +21,10 @@ import csv
 import json
 import os
 import random
+import re
+import shutil
+import subprocess
+import sys
 from collections import Counter
 
 import matplotlib
@@ -162,13 +172,78 @@ def main():
                     for r in main_doc["results"] if r["verdict"].get("decided_by") == "xbrl"],
         "final_distribution": dict(Counter(r["verdict"]["verdict"] for r in main_doc["results"])),
     }
-    qa_path = os.path.join(ROOT, "eval", "qa_results.json")
-    if os.path.exists(qa_path):
-        summary["qa"] = json.load(open(qa_path, encoding="utf-8"))["summary"]
+    summary["qa"] = json.load(open(os.path.join(ROOT, "eval", "qa_results.json"), encoding="utf-8"))
+    summary["qa_prefix"] = json.load(open(os.path.join(ROOT, "eval", "qa_results_prefix.json"), encoding="utf-8"))["summary"]
+    summary["retrieval"] = json.load(open(os.path.join(ROOT, "eval", "retrieval_results.json"), encoding="utf-8"))
+    t = subprocess.run([sys.executable, "-W", "ignore", os.path.join(ROOT, "eval", "test_numeric_check.py")],
+                       capture_output=True, text=True, cwd=ROOT)
+    m = re.search(r"(\d+)/(\d+) as expected", t.stdout)
+    summary["tests"] = {"passed": int(m.group(1)), "total": int(m.group(2))} if m else {"error": t.stdout[-300:] + t.stderr[-300:]}
     json.dump(summary, open(os.path.join(ROOT, "eval", "results_summary.json"), "w", encoding="utf-8"), indent=1)
     fig_accuracy(summary["claim_verification"], os.path.join(ROOT, "docs", "fig_accuracy.png"))
     fig_architecture(os.path.join(ROOT, "docs", "fig_architecture.png"))
-    print(json.dumps(summary, indent=1)[:3000])
+    render_report(summary)
+    print(json.dumps({k: summary[k] for k in ("labels", "tests")}, indent=1))
+
+
+def _table(header, rows):
+    out = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return "\n".join(out)
+
+
+def render_report(S):
+    cv = S["claim_verification"]
+    claim_table = _table(
+        ["System", "n", "Accuracy (95% CI)", "Majority baseline", "Non-majority correct", "Macro-F1", "Cohen's κ"],
+        [[r["system"], r["n"], f"{r['accuracy']:.2f} ({r['ci95'][0]:.2f}-{r['ci95'][1]:.2f})",
+          f"{r['majority_baseline']:.2f}", f"{r['non_majority_correct']}/{r['non_majority_n']}",
+          f"{r['macro_f1_present']:.2f}", f"{r['kappa']:.2f}"] for r in cv])
+    errs = [f"{r['system']}: {r['errors']} failed API calls excluded" for r in cv if r["errors"]]
+    claim_table += ("\n\n" + "; ".join(errs) + "." if errs else "")
+    claim_table += (f"\n\nLabels: {S['labels']['distribution']} (source: {S['labels']['label_source']}). "
+                    "Macro-F1 is computed over the classes present in the labels.")
+    xb = S["xbrl"]["decided"]
+    xbrl_table = _table(["Claim (as rewritten)", "Check", "Final verdict", "LLM judge said"],
+                        [[d["claim"][:110], d["status"], d["final"], d["judge"]] for d in xb])
+    rr = S["retrieval"]
+    retrieval_table = _table(["Filter", "Mode", "hit@1", "hit@5", "MRR@10"],
+                             [[r["filter"], r["mode"], f"{r['hit1']:.2f}", f"{r['hit5']:.2f}", f"{r['mrr10']:.2f}"]
+                              for r in rr["results"]])
+    retrieval_table += f"\n\nGold evidence reached the judge in the pipeline setting for {rr['judge_reach']}/{rr['n']} claims."
+    q, qp = S["qa"]["summary"], S["qa_prefix"]
+    rows = [[x["qid"], x["ticker"], x["question"][:80], "yes" if x.get("correct") else ("error" if "error" in x else "no"),
+             x.get("groundedness", "-") if x.get("groundedness") is not None else "-",
+             ", ".join(x.get("verdicts", [])) or ("declined" if x.get("refused") else "-")]
+            for x in S["qa"]["results"]]
+    qa_table = _table(["Metric", "After fix", "Before fix"], [
+        ["Answer accuracy (answerable)", q["answer_accuracy"], qp["answer_accuracy"]],
+        ["Trap questions declined", q["trap_refusal"], qp["trap_refusal"]],
+        ["Mean groundedness of audited answers", q["mean_groundedness_answerable"], qp["mean_groundedness_answerable"]],
+        ["Wrong answers flagged by the audit", q["wrong_answers_flagged_by_audit"], qp["wrong_answers_flagged_by_audit"]],
+        ["Correct answers with a (false) flag", q["correct_answers_with_a_flag"], qp["correct_answers_with_a_flag"]],
+        ["Answers citing excerpts not provided", q["answers_citing_ids_not_in_context"], qp["answers_citing_ids_not_in_context"]],
+        ["Failed API calls", q["n_errors"], qp["n_errors"]],
+    ]) + "\n\nPer question (after fix):\n\n" + _table(
+        ["ID", "Co.", "Question", "Correct", "Groundedness", "Audited claim verdicts"], rows)
+    tests = S["tests"]
+    tests_result = (f"{tests['passed']}/{tests['total']} pass" if "passed" in tests else "test run failed (see results_summary.json)")
+    tpl = open(os.path.join(ROOT, "docs", "report_template.md"), encoding="utf-8").read()
+    for k, v in {"CLAIM_TABLE": claim_table, "XBRL_DECIDED": str(len(xb)), "XBRL_TABLE": xbrl_table,
+                 "RETRIEVAL_TABLE": retrieval_table, "QA_TABLE": qa_table, "TESTS_RESULT": tests_result}.items():
+        tpl = tpl.replace("{{" + k + "}}", v)
+    left = re.findall(r"\{\{[A-Z_]+\}\}", tpl)
+    assert not left, f"unfilled placeholders: {left}"
+    md = os.path.join(ROOT, "docs", "REPORT.md")
+    open(md, "w", encoding="utf-8").write(
+        "<!-- GENERATED by eval/make_report_assets.py from docs/report_template.md: edit the template, not this file -->\n" + tpl)
+    if shutil.which("pandoc"):
+        docx = os.path.join(ROOT, "docs", "REPORT.docx")
+        subprocess.run(["pandoc", md, "-o", docx, "--resource-path", os.path.join(ROOT, "docs"), "--toc"], check=True)
+        office = shutil.which("soffice") or shutil.which("libreoffice")
+        if office:
+            subprocess.run([office, "--headless", "--convert-to", "pdf", "--outdir", os.path.join(ROOT, "docs"), docx],
+                           check=True, capture_output=True)
 
 
 if __name__ == "__main__":

@@ -109,6 +109,10 @@ def main():
     for (fname, mode), (a, b, c) in results.items():
         print(f"{fname:24} {mode:8} {a:6.2f} {b:6.2f} {c:7.2f}")
     print(f"\nGold evidence reaches the judge (pipeline setting): {judge_reach}/{len(CLAIMS)}")
+    summary = {"n": len(CLAIMS), "judge_reach": judge_reach,
+               "results": [{"filter": f, "mode": m, "hit1": round(a, 3), "hit5": round(b, 3), "mrr10": round(c, 3)}
+                           for (f, m), (a, b, c) in results.items()]}
+    json.dump(summary, open(os.path.join(ROOT, "eval", "retrieval_results.json"), "w", encoding="utf-8"), indent=1)
 
     print("\nHybrid + call scope, per claim (rank of first gold chunk; top-1 hit):")
     for i, (claim, _, _) in enumerate(CLAIMS):
