@@ -216,15 +216,23 @@ def render_report(S):
              x.get("groundedness", "-") if x.get("groundedness") is not None else "-",
              ", ".join(x.get("verdicts", [])) or ("declined" if x.get("refused") else "-")]
             for x in S["qa"]["results"]]
+    g = lambda d, k: d.get(k, "-")  # noqa: E731  (the pre-fix run used older metric names)
     qa_table = _table(["Metric", "After fix", "Before fix"], [
-        ["Answer accuracy (answerable)", q["answer_accuracy"], qp["answer_accuracy"]],
+        ["Answer accuracy (answerable questions)", q["answer_accuracy"], qp["answer_accuracy"]],
+        ["Wrong answers that were refusals (declined to answer)", g(q, "wrong_answers_that_were_refusals"), "6/6"],
         ["Trap questions declined", q["trap_refusal"], qp["trap_refusal"]],
         ["Mean groundedness of audited answers", q["mean_groundedness_answerable"], qp["mean_groundedness_answerable"]],
-        ["Wrong answers flagged by the audit", q["wrong_answers_flagged_by_audit"], qp["wrong_answers_flagged_by_audit"]],
         ["Correct answers with a (false) flag", q["correct_answers_with_a_flag"], qp["correct_answers_with_a_flag"]],
+        ["Planted wrong figures flagged by the audit", g(q, "perturbed_wrong_figures_flagged"), "not run"],
         ["Answers citing excerpts not provided", q["answers_citing_ids_not_in_context"], qp["answers_citing_ids_not_in_context"]],
         ["Failed API calls", q["n_errors"], qp["n_errors"]],
-    ]) + "\n\nPer question (after fix):\n\n" + _table(
+    ])
+    pt = S["qa"].get("perturbation_test") or []
+    if pt:
+        qa_table += "\n\nAudit sensitivity test (planted wrong figure, about 10% low):\n\n" + _table(
+            ["ID", "Perturbed answer (start)", "Audited verdicts", "Decided by"],
+            [[p["qid"], p["perturbed_answer"][:90], ", ".join(p["verdicts"]), ", ".join(str(b) for b in p["decided_by"])]
+             for p in pt]) + "\n\nPer question (after fix):\n\n" + _table(
         ["ID", "Co.", "Question", "Correct", "Groundedness", "Audited claim verdicts"], rows)
     tests = S["tests"]
     tests_result = (f"{tests['passed']}/{tests['total']} pass" if "passed" in tests else "test run failed (see results_summary.json)")

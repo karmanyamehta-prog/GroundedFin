@@ -4,10 +4,12 @@
   "n_errors": 0,
   "answer_accuracy": "6/12",
   "trap_refusal": "4/4",
-  "mean_groundedness_answerable": 0.667,
-  "wrong_answers_flagged_by_audit": "0/6",
-  "correct_answers_with_a_flag": "2/6",
-  "answers_citing_ids_not_in_context": 0
+  "mean_groundedness_answerable": 1.0,
+  "wrong_answers_that_were_refusals": "6/6",
+  "wrong_figure_answers_flagged_by_audit": "0/0",
+  "correct_answers_with_a_flag": "0/6",
+  "answers_citing_ids_not_in_context": 0,
+  "perturbed_wrong_figures_flagged": "6/6"
  },
  "results": [
   {
@@ -42,12 +44,12 @@
    "answer": "Tesla currently expects its capital expenditures to be in excess of $20 billion in 2026, per its Q3 FY2026 10-Q for the period ended September 30, 2026 [c009889][c009908]. This is a reduction from the Q2 FY2026 expectation of in excess of $25 billion for 2026 [c009471][c009489].",
    "correct": true,
    "refused": false,
-   "groundedness": 0.0,
+   "groundedness": 1.0,
    "n_claims": 2,
-   "flagged": 2,
+   "flagged": 0,
    "verdicts": [
-    "contradicted",
-    "contradicted"
+    "grounded",
+    "grounded"
    ],
    "citations_invalid": []
   },
@@ -185,12 +187,12 @@
    "answer": "Apple's total net sales for fiscal year 2026 (period ended September 26, 2026) were $478,834 million [c002735]. This figure is also reported as $478,834 million for 2026 in the product and services net sales table [c002541].",
    "correct": true,
    "refused": false,
-   "groundedness": 0.0,
+   "groundedness": 1.0,
    "n_claims": 2,
-   "flagged": 2,
+   "flagged": 0,
    "verdicts": [
-    "contradicted",
-    "contradicted"
+    "grounded",
+    "grounded"
    ],
    "citations_invalid": []
   },
@@ -328,6 +330,101 @@
    "flagged": 0,
    "verdicts": [],
    "citations_invalid": []
+  }
+ ],
+ "perturbation_test": [
+  {
+   "qid": "q02",
+   "perturbed_answer": "Tesla currently expects its capital expenditures to be in excess of $18 billion in 2026, per its Q3 FY2026 10-Q for the period ended September 30, 2026 [c009889][c009908]. This is a reduction from the Q2 FY2026 expectation of in excess of $25 billion for 2026 [c009471][c009489].",
+   "claims": [
+    "Tesla, Inc. expects its capital expenditures to be in excess of $18 billion in 2026, per its Q3 FY2026 10-Q for the period ended September 30, 2026.",
+    "Tesla, Inc. previously expected its capital expenditures to be in excess of $25 billion in 2026, per its Q2 FY2026 expectation."
+   ],
+   "verdicts": [
+    "contradicted",
+    "grounded"
+   ],
+   "decided_by": [
+    "judge",
+    "judge"
+   ],
+   "flagged": true
+  },
+  {
+   "qid": "q03",
+   "perturbed_answer": "Tesla's energy generation and storage segment gross margin was 29.8% in the three months ended September 30, 2026 [c010203], up from 31.4% in the same period of 2025 [c009897].",
+   "claims": [
+    "Tesla, Inc.'s energy generation and storage segment gross margin was 29.8% in the three months ended September 30, 2026",
+    "Tesla, Inc.'s energy generation and storage segment gross margin was 31.4% in the three months ended September 30, 2025"
+   ],
+   "verdicts": [
+    "contradicted",
+    "grounded"
+   ],
+   "decided_by": [
+    "xbrl",
+    "xbrl"
+   ],
+   "flagged": true
+  },
+  {
+   "qid": "q04",
+   "perturbed_answer": "NVIDIA's total revenue for the second quarter of fiscal 2027 (three months ended July 26, 2026) was $86,599 million. [c008080]",
+   "claims": [
+    "NVIDIA Corporation's total revenue for the second quarter of fiscal 2027, being the three months ended July 26, 2026, was $86,599 million."
+   ],
+   "verdicts": [
+    "contradicted"
+   ],
+   "decided_by": [
+    "xbrl"
+   ],
+   "flagged": true
+  },
+  {
+   "qid": "q05",
+   "perturbed_answer": "NVIDIA's Data Center revenue was $80,121 million for the three months ended July 26, 2026 (second quarter of fiscal 2027). [c008076]",
+   "claims": [
+    "NVIDIA's Data Center revenue was $80,121 million for the three months ended July 26, 2026."
+   ],
+   "verdicts": [
+    "contradicted"
+   ],
+   "decided_by": [
+    "xbrl"
+   ],
+   "flagged": true
+  },
+  {
+   "qid": "q09",
+   "perturbed_answer": "Apple's total net sales for fiscal year 2026 (period ended September 26, 2026) were $430,951 million [c002735]. This figure is also reported as $478,834 million for 2026 in the product and services net sales table [c002541].",
+   "claims": [
+    "Apple Inc.'s total net sales for fiscal year 2026 for the period ended September 26, 2026, were $430,951 million.",
+    "Apple Inc.'s total net sales for fiscal year 2026 are also reported as $478,834 million in the product and services net sales table."
+   ],
+   "verdicts": [
+    "contradicted",
+    "grounded"
+   ],
+   "decided_by": [
+    "xbrl",
+    "xbrl"
+   ],
+   "flagged": true
+  },
+  {
+   "qid": "q11",
+   "perturbed_answer": "AWS segment net sales were $41,386 million for the three months ended September 30, 2026 [c002084].",
+   "claims": [
+    "AWS segment net sales were $41,386 million for Amazon.com, Inc. for the three months ended September 30, 2026."
+   ],
+   "verdicts": [
+    "contradicted"
+   ],
+   "decided_by": [
+    "judge"
+   ],
+   "flagged": true
   }
  ]
 }

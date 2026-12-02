@@ -128,7 +128,7 @@
      "prompt_tokens": 2003,
      "total_tokens": 2220
     },
-    "cached": false
+    "cached": true
    },
    "numeric_check": {
     "status": "match",
@@ -141,6 +141,7 @@
      "basis_explicit": false,
      "basis": "level",
      "period": "current_quarter",
+     "forward_looking": false,
      "value": 96221,
      "from_value": null,
      "value_text": "96,221",

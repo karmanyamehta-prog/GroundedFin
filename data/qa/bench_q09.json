@@ -87,15 +87,15 @@
     }
    ],
    "verdict": {
-    "verdict": "contradicted",
-    "score": 0.0,
+    "verdict": "grounded",
+    "score": 1.0,
     "claim_type": "numeric",
     "decided_by": "xbrl",
     "model": "xbrl-arithmetic",
     "evidence_id": null,
     "evidence_quote": "",
     "quote_found": true,
-    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures differ from the computed values. LLM judge said: grounded."
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures match the computed values. LLM judge said: grounded."
    },
    "judge_verdict": {
     "claim_type": "numeric",
@@ -111,10 +111,10 @@
      "prompt_tokens": 1175,
      "total_tokens": 1392
     },
-    "cached": false
+    "cached": true
    },
    "numeric_check": {
-    "status": "mismatch",
+    "status": "match",
     "spec": {
      "has_number": true,
      "number_is_metric_value": true,
@@ -123,7 +123,8 @@
      "adjustments": "",
      "basis_explicit": false,
      "basis": "level",
-     "period": "current_quarter",
+     "period": "fiscal_year",
+     "forward_looking": false,
      "value": 478834,
      "from_value": null,
      "value_text": "478,834",
@@ -134,10 +135,10 @@
      "unverifiable_qualifiers": ""
     },
     "trace": [
-     "revenue quarter to 2026-09-26 = 363-day 478,834,000,000 - 272-day to 2026-06-27 364,357,000,000 = 114,477,000,000 (RevenueFromContractWithCustomerExcludingAssessedTax)",
-     "DIFFER |114,477 - 478,834| <= 0.5?"
+     "revenue 2025-09-28..2026-09-26: 478,834,000,000 (RevenueFromContractWithCustomerExcludingAssessedTax, Apple_Inc_10-K_2026-11-03.htm)",
+     "MATCH  |478,834 - 478,834| <= 0.5?"
     ],
-    "computed": 114477.0,
+    "computed": 478834.0,
     "reason": ""
    }
   },
@@ -182,15 +183,15 @@
     }
    ],
    "verdict": {
-    "verdict": "contradicted",
-    "score": 0.0,
+    "verdict": "grounded",
+    "score": 1.0,
     "claim_type": "numeric",
     "decided_by": "xbrl",
     "model": "xbrl-arithmetic",
     "evidence_id": null,
     "evidence_quote": "",
     "quote_found": true,
-    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures differ from the computed values. LLM judge said: grounded."
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures match the computed values. LLM judge said: grounded."
    },
    "judge_verdict": {
     "claim_type": "numeric",
@@ -206,10 +207,10 @@
      "prompt_tokens": 1982,
      "total_tokens": 2161
     },
-    "cached": false
+    "cached": true
    },
    "numeric_check": {
-    "status": "mismatch",
+    "status": "match",
     "spec": {
      "has_number": true,
      "number_is_metric_value": true,
@@ -218,7 +219,8 @@
      "adjustments": "",
      "basis_explicit": false,
      "basis": "level",
-     "period": "current_quarter",
+     "period": "fiscal_year",
+     "forward_looking": false,
      "value": 478834,
      "from_value": null,
      "value_text": "478,834",
@@ -229,17 +231,14 @@
      "unverifiable_qualifiers": ""
     },
     "trace": [
-     "revenue quarter to 2026-09-26 = 363-day 478,834,000,000 - 272-day to 2026-06-27 364,357,000,000 = 114,477,000,000 (RevenueFromContractWithCustomerExcludingAssessedTax)",
-     "DIFFER |114,477 - 478,834| <= 0.5?"
+     "revenue 2025-09-28..2026-09-26: 478,834,000,000 (RevenueFromContractWithCustomerExcludingAssessedTax, Apple_Inc_10-K_2026-11-03.htm)",
+     "MATCH  |478,834 - 478,834| <= 0.5?"
     ],
-    "computed": 114477.0,
+    "computed": 478834.0,
     "reason": ""
    }
   }
  ],
- "groundedness": 0.0,
- "flagged": [
-  "Apple's total net sales for fiscal year 2026 for the period ended September 26, 2026, were $478,834 million",
-  "Apple's total net sales for 2026 in the product and services net sales table were $478,834 million"
- ]
+ "groundedness": 1.0,
+ "flagged": []
 }

@@ -108,7 +108,7 @@
      "prompt_tokens": 2481,
      "total_tokens": 2686
     },
-    "cached": false,
+    "cached": true,
     "decided_by": "judge"
    },
    "judge_verdict": {
@@ -125,7 +125,7 @@
      "prompt_tokens": 2481,
      "total_tokens": 2686
     },
-    "cached": false
+    "cached": true
    },
    "numeric_check": {
     "status": "not_checkable",
@@ -138,6 +138,7 @@
      "basis_explicit": false,
      "basis": "level",
      "period": "current_quarter",
+     "forward_looking": false,
      "value": 45984,
      "from_value": null,
      "value_text": "45,984",

@@ -107,15 +107,21 @@
     }
    ],
    "verdict": {
-    "verdict": "contradicted",
-    "score": 0.0,
     "claim_type": "numeric",
-    "decided_by": "xbrl",
-    "model": "xbrl-arithmetic",
-    "evidence_id": null,
-    "evidence_quote": "",
+    "reasoning": "The claim states that Tesla expects capital expenditures to be in excess of $20 billion in 2026 per the Q3 FY2026 10-Q for the period ended September 30, 2026. Evidence c009889 states: 'We currently expect our capital expenditures to be in excess of $20 billion in 2026...'. This perfectly matches the claim in value, subject, period, and source.",
+    "evidence_id": "c009889",
+    "evidence_quote": "We currently expect our capital expenditures to be in excess of $20 billion in 2026, driven by our SI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated SI-enabled assets and our retail, service and charging footprint.",
+    "verdict": "grounded",
+    "score": 1.0,
     "quote_found": true,
-    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures differ from the computed values. LLM judge said: grounded."
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 239,
+     "prompt_tokens": 1622,
+     "total_tokens": 1861
+    },
+    "cached": true,
+    "decided_by": "judge"
    },
    "judge_verdict": {
     "claim_type": "numeric",
@@ -131,10 +137,10 @@
      "prompt_tokens": 1622,
      "total_tokens": 1861
     },
-    "cached": false
+    "cached": true
    },
    "numeric_check": {
-    "status": "mismatch",
+    "status": "not_checkable",
     "spec": {
      "has_number": true,
      "number_is_metric_value": true,
@@ -143,7 +149,8 @@
      "adjustments": "",
      "basis_explicit": false,
      "basis": "level",
-     "period": "current_quarter",
+     "period": "fiscal_year",
+     "forward_looking": true,
      "value": 20,
      "from_value": null,
      "value_text": "20",
@@ -153,12 +160,9 @@
      "direction": "none",
      "unverifiable_qualifiers": ""
     },
-    "trace": [
-     "capex quarter to 2026-09-30 = 272-day 13,014,000,000 - 180-day to 2026-06-30 8,282,000,000 = 4,732,000,000 (PaymentsToAcquirePropertyPlantAndEquipment)",
-     "DIFFER computed 4.732 >= claimed 20?"
-    ],
-    "computed": 4.732,
-    "reason": ""
+    "trace": [],
+    "computed": null,
+    "reason": "forward-looking statement (guidance cannot be checked against reported figures)"
    }
   },
   {
@@ -202,15 +206,21 @@
     }
    ],
    "verdict": {
-    "verdict": "contradicted",
-    "score": 0.0,
     "claim_type": "numeric",
-    "decided_by": "xbrl",
-    "model": "xbrl-arithmetic",
-    "evidence_id": null,
-    "evidence_quote": "",
+    "reasoning": "The claim states that Tesla's expectation of capital expenditures in excess of $20 billion in 2026 (from Q3 FY2026, evidence c009889: \"We currently expect our capital expenditures to be in excess of $20 billion in 2026\") is a reduction from the Q2 FY2026 expectation of in excess of $25 billion for 2026 (from Q2 FY2026, evidence c009471: \"We currently expect our capital expenditures to be in excess of $25 billion in 2026\"). Both parts of the claim are directly supported by the respective evidence excerpts.",
+    "evidence_id": "c009889",
+    "evidence_quote": "We currently expect our capital expenditures to be in excess of $20 billion in 2026, driven by our SI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated SI-enabled assets and our retail, service and charging footprint.",
+    "verdict": "grounded",
+    "score": 1.0,
     "quote_found": true,
-    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures differ from the computed values. LLM judge said: grounded."
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 288,
+     "prompt_tokens": 1595,
+     "total_tokens": 1883
+    },
+    "cached": true,
+    "decided_by": "judge"
    },
    "judge_verdict": {
     "claim_type": "numeric",
@@ -226,50 +236,35 @@
      "prompt_tokens": 1595,
      "total_tokens": 1883
     },
-    "cached": false
+    "cached": true
    },
    "numeric_check": {
-    "status": "mismatch",
+    "status": "not_checkable",
     "spec": {
      "has_number": true,
      "number_is_metric_value": true,
      "metric": "capex",
      "segment": "",
      "adjustments": "",
-     "basis_explicit": false,
-     "basis": "from_to_sequential",
-     "period": "current_quarter",
+     "basis_explicit": true,
+     "basis": "level",
+     "period": "fiscal_year",
+     "forward_looking": true,
      "value": 20,
-     "from_value": 25,
+     "from_value": null,
      "value_text": "20",
-     "from_value_text": "25",
+     "from_value_text": "",
      "unit": "usd_billions",
      "qualifier": "more_than",
      "direction": "down",
-     "unverifiable_qualifiers": "",
-     "basis_guard": "no basis words in claim; treated as not stated"
+     "unverifiable_qualifiers": ""
     },
-    "trace": [
-     "spec guard: no basis words in claim; treated as not stated",
-     "basis not stated; numbers match neither a sequential nor a yoy comparison",
-     "capex quarter to 2026-09-30 = 272-day 13,014,000,000 - 180-day to 2026-06-30 8,282,000,000 = 4,732,000,000 (PaymentsToAcquirePropertyPlantAndEquipment)",
-     "capex quarter to 2026-06-30 = 180-day 8,282,000,000 - 89-day to 2026-03-31 2,493,000,000 = 5,789,000,000 (PaymentsToAcquirePropertyPlantAndEquipment)",
-     "DIFFER computed 4.732 >= claimed 20?",
-     "DIFFER |5.789 - 25| <= 0.5?",
-     "-- yoy reading --",
-     "capex quarter to 2026-09-30 = 272-day 13,014,000,000 - 180-day to 2026-06-30 8,282,000,000 = 4,732,000,000 (PaymentsToAcquirePropertyPlantAndEquipment)",
-     "capex quarter to 2025-09-30 = 272-day 6,134,000,000 - 180-day to 2025-06-30 3,886,000,000 = 2,248,000,000 (PaymentsToAcquirePropertyPlantAndEquipment)",
-     "DIFFER computed 4.732 >= claimed 20?",
-     "DIFFER |2.248 - 25| <= 0.5?"
-    ],
-    "computed": 4.732,
-    "reason": ""
+    "trace": [],
+    "computed": null,
+    "reason": "forward-looking statement (guidance cannot be checked against reported figures)"
    }
   }
  ],
- "groundedness": 0.0,
- "flagged": [
-  "Tesla, Inc. expects its capital expenditures to be in excess of $20 billion in 2026, per its Q3 FY2026 10-Q for the period ended September 30, 2026.",
-  "Tesla, Inc.'s expectation of capital expenditures in excess of $20 billion in 2026 is a reduction from the Q2 FY2026 expectation of in excess of $25 billion for 2026."
- ]
+ "groundedness": 1.0,
+ "flagged": []
 }

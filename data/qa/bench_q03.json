@@ -129,7 +129,7 @@
      "prompt_tokens": 2706,
      "total_tokens": 2913
     },
-    "cached": false
+    "cached": true
    },
    "numeric_check": {
     "status": "match",
@@ -142,9 +142,10 @@
      "basis_explicit": false,
      "basis": "level",
      "period": "current_quarter",
+     "forward_looking": false,
      "value": 33.1,
      "from_value": null,
-     "value_text": "33.1%",
+     "value_text": "33.1",
      "from_value_text": "",
      "unit": "percent",
      "qualifier": "exact",
@@ -227,7 +228,7 @@
      "prompt_tokens": 3349,
      "total_tokens": 3627
     },
-    "cached": false
+    "cached": true
    },
    "numeric_check": {
     "status": "match",
@@ -240,6 +241,7 @@
      "basis_explicit": false,
      "basis": "level",
      "period": "same_quarter_last_year",
+     "forward_looking": false,
      "value": 31.4,
      "from_value": null,
      "value_text": "31.4%",
