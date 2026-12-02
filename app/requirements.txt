@@ -1,0 +1,3 @@
+# Streamlit Community Cloud installs this file (entrypoint directory first).
+# Enough for the playback and saved-answer views, which read the committed results in data/.
+streamlit==1.67.0

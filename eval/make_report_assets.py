@@ -1,0 +1,175 @@
+"""
+make_report_assets.py - compute every number used in docs/REPORT.md from the
+result files, and draw the report figures. Nothing in the report's results
+section is typed by hand.
+
+Outputs:
+  eval/results_summary.json        all metrics (claim verification, judges, XBRL, Q&A)
+  docs/fig_accuracy.png            accuracy vs majority baseline, with 95% bootstrap CIs
+  docs/fig_architecture.png        pipeline diagram
+
+Usage: python eval/make_report_assets.py
+"""
+
+import csv
+import json
+import os
+import random
+from collections import Counter
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import FancyBboxPatch  # noqa: E402
+from sklearn.metrics import cohen_kappa_score, f1_score  # noqa: E402
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+LABELS = ["grounded", "partial", "ungrounded", "contradicted"]
+CALL = "tesla_q3_2026_call.medium.en"
+V = os.path.join(ROOT, "data", "claims", f"{CALL}.verdicts")
+SYSTEMS = [  # (display name, file, key)
+    ("Flash-Lite judge + XBRL check (final)", V + ".json", "verdict"),
+    ("Flash-Lite judge alone", V + ".json", "judge_verdict"),
+    ("Gemini Flash judge alone", V + ".gemini-gemini-3.5-flash.json", "judge_verdict"),
+    ("Nemotron judge alone", V + ".nvidia-nemotron-3.5-super-vl-free.json", "judge_verdict"),
+]
+# reference palette (dataviz skill, light mode): series-1 blue, series-2 orange; text inks
+BLUE, ORANGE, TEXT, TEXT2, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e5e5e5"
+
+
+def metrics(gold, results, key):
+    pairs = [(gold[i]["gold_verdict"], results[i].get(key, results[i]["verdict"])["verdict"])
+             for i in gold if i in results]
+    errors = sum(p == "ERROR" for _, p in pairs)
+    pairs = [(g, p) for g, p in pairs if p != "ERROR"]
+    y, p = zip(*pairs)
+    hit = [a == b for a, b in pairs]
+    rng = random.Random(0)
+    boots = sorted(sum(rng.choice(hit) for _ in hit) / len(hit) for _ in range(2000))
+    maj, maj_n = Counter(y).most_common(1)[0]
+    minority = [h for h, g in zip(hit, y) if g != maj]
+    present = [l for l in LABELS if l in y]
+    return {"n": len(pairs), "errors": errors, "accuracy": round(sum(hit) / len(hit), 3),
+            "ci95": [round(boots[50], 3), round(boots[1949], 3)],
+            "majority_baseline": round(maj_n / len(y), 3), "majority_class": maj,
+            "non_majority_correct": sum(minority), "non_majority_n": len(minority),
+            "macro_f1_present": round(f1_score(y, p, labels=present, average="macro", zero_division=0), 3),
+            "kappa": round(cohen_kappa_score(y, p, labels=LABELS), 3),
+            "predicted": dict(Counter(p))}
+
+
+def fig_accuracy(rows, out):
+    names = [r["system"] for r in rows][::-1]
+    acc = [r["accuracy"] for r in rows][::-1]
+    lo = [r["accuracy"] - r["ci95"][0] for r in rows][::-1]
+    hi = [r["ci95"][1] - r["accuracy"] for r in rows][::-1]
+    nm = [r["non_majority_correct"] / r["non_majority_n"] for r in rows][::-1]
+    base = rows[0]["majority_baseline"]
+    fig, ax = plt.subplots(figsize=(8.2, 3.9), dpi=200)
+    y = range(len(names))
+    h = 0.34
+    ax.barh([i + h / 2 + 0.02 for i in y], acc, height=h, color=BLUE, label="Accuracy (all 45 claims)",
+            xerr=[lo, hi], error_kw={"ecolor": TEXT2, "elinewidth": 1, "capsize": 3})
+    ax.barh([i - h / 2 - 0.02 for i in y], nm, height=h, color=ORANGE, label="Accuracy on non-'ungrounded' labels")
+    for i, (a, b) in enumerate(zip(acc, nm)):
+        ax.text(a + hi[i] + 0.015, i + h / 2 + 0.02, f"{a:.2f}", va="center", fontsize=8, color=TEXT)
+        ax.text(b + 0.015, i - h / 2 - 0.02, f"{b:.2f}", va="center", fontsize=8, color=TEXT)
+    ax.axvline(base, color=TEXT2, lw=1, ls="--")
+    ax.text(base, len(names) - 0.35, f"always 'ungrounded' = {base:.2f}", fontsize=7.5, color=TEXT2, ha="center")
+    ax.set_yticks(list(y), names, fontsize=8.5, color=TEXT)
+    ax.set_xlim(0, 1.08)
+    ax.set_xlabel("share of claims where the verdict equals the label", fontsize=8.5, color=TEXT2)
+    ax.tick_params(axis="x", labelsize=8, colors=TEXT2)
+    ax.grid(axis="x", color=GRID, lw=0.6)
+    ax.set_axisbelow(True)
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    ax.spines["bottom"].set_color(GRID)
+    ax.legend(loc="lower right", fontsize=7.5, frameon=False)
+    ax.set_title("Claim verification on the Tesla Q3 2026 call vs. draft labels (n = 45)",
+                 fontsize=10, color=TEXT, loc="left")
+    fig.tight_layout()
+    fig.savefig(out)
+    plt.close(fig)
+
+
+def fig_architecture(out):
+    fig, ax = plt.subplots(figsize=(10, 4.2), dpi=200)
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 4.2)
+    ax.axis("off")
+    FILL = {"filing": "#e3effc", "audio": "#fff1d6", "core": "#e0f5ee", "check": "#fde7e7", "ui": "#efebfc"}
+
+    def box(x, y, w, t, kind, h=0.62):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08",
+                                    fc=FILL[kind], ec="#9a9a9a", lw=0.8))
+        ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=7.4, color=TEXT)
+
+    def arrow(x1, y1, x2, y2):
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops={"arrowstyle": "->", "color": "#7a7a7a", "lw": 0.9})
+
+    # filing pipeline (top)
+    box(0.1, 3.3, 1.5, "SEC EDGAR\n10-K / 10-Q (20)", "filing")
+    box(1.9, 3.3, 1.7, "parse: sections,\ntables, fiscal periods", "filing")
+    box(3.9, 3.3, 1.6, "chunks + table-row\nsentences", "filing")
+    box(5.8, 3.3, 1.8, "BM25 + bge-small\n(Chroma, LlamaIndex)", "filing")
+    box(1.9, 2.35, 1.7, "inline XBRL facts\n(19,945, incl. segments)", "filing")
+    for a, b in [((1.6, 3.61), (1.9, 3.61)), ((3.6, 3.61), (3.9, 3.61)), ((5.5, 3.61), (5.8, 3.61))]:
+        arrow(*a, *b)
+    arrow(0.85, 3.3, 1.9, 2.66)
+    # audio pipeline (bottom)
+    box(0.1, 0.4, 1.5, "earnings-call\naudio", "audio")
+    box(1.9, 0.4, 1.7, "faster-whisper\nmedium.en", "audio")
+    box(3.9, 0.4, 1.6, "claims: filter +\nLLM rewrite", "audio")
+    box(3.9, 1.35, 1.6, "Q&A: question ->\nanswer -> claims", "audio")
+    arrow(1.6, 0.71, 1.9, 0.71)
+    arrow(3.6, 0.71, 3.9, 0.71)
+    # core
+    box(5.8, 1.85, 1.8, "hybrid retrieval (RRF)\ncall scope: this + prev filing", "core", h=0.7)
+    box(7.9, 2.55, 1.9, "LLM judge (Gemini)\nverdict + quote check", "check")
+    box(7.9, 1.25, 1.9, "XBRL arithmetic check\n(match -> overrides)", "check")
+    box(7.9, 0.1, 1.9, "Streamlit dashboard\nplayback · check · Q&A", "ui")
+    arrow(6.7, 3.3, 6.7, 2.55)
+    arrow(5.5, 0.71, 5.8, 2.0)
+    arrow(5.5, 1.66, 5.8, 2.1)
+    arrow(7.6, 2.35, 7.9, 2.86)
+    arrow(3.6, 2.66, 7.9, 1.62)
+    arrow(5.5, 0.6, 7.9, 1.45)
+    arrow(8.85, 2.55, 8.85, 1.87)
+    arrow(8.85, 1.25, 8.85, 0.72)
+    ax.text(0.1, 4.05, "GroundedFin pipeline", fontsize=10, color=TEXT)
+    fig.tight_layout()
+    fig.savefig(out)
+    plt.close(fig)
+
+
+def main():
+    lab = list(csv.DictReader(open(os.path.join(ROOT, "eval", f"labels_{CALL}.csv"), encoding="utf-8")))
+    gold = {r["claim_id"]: r for r in lab if r["gold_verdict"].strip()}
+    summary = {"labels": {"n": len(gold), "distribution": dict(Counter(r["gold_verdict"] for r in gold.values())),
+                          "label_source": dict(Counter(r.get("label_source") or "owner" for r in gold.values()))},
+               "claim_verification": []}
+    for name, path, key in SYSTEMS:
+        doc = json.load(open(path, encoding="utf-8"))
+        res = {r["claim_id"]: r for r in doc["results"]}
+        summary["claim_verification"].append({"system": name, **metrics(gold, res, key)})
+    main_doc = json.load(open(V + ".json", encoding="utf-8"))
+    summary["xbrl"] = {
+        "status": dict(Counter(r["numeric_check"]["status"] for r in main_doc["results"])),
+        "decided": [{"claim": r["claim"], "status": r["numeric_check"]["status"], "final": r["verdict"]["verdict"],
+                     "judge": r["judge_verdict"]["verdict"]}
+                    for r in main_doc["results"] if r["verdict"].get("decided_by") == "xbrl"],
+        "final_distribution": dict(Counter(r["verdict"]["verdict"] for r in main_doc["results"])),
+    }
+    qa_path = os.path.join(ROOT, "eval", "qa_results.json")
+    if os.path.exists(qa_path):
+        summary["qa"] = json.load(open(qa_path, encoding="utf-8"))["summary"]
+    json.dump(summary, open(os.path.join(ROOT, "eval", "results_summary.json"), "w", encoding="utf-8"), indent=1)
+    fig_accuracy(summary["claim_verification"], os.path.join(ROOT, "docs", "fig_accuracy.png"))
+    fig_architecture(os.path.join(ROOT, "docs", "fig_architecture.png"))
+    print(json.dumps(summary, indent=1)[:3000])
+
+
+if __name__ == "__main__":
+    main()

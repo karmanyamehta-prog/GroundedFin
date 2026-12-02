@@ -134,7 +134,7 @@ def _cache_path(model, messages):
     return os.path.join(CACHE_DIR, f"{key}.json")
 
 
-def _call_api(model, messages, max_retries=5, schema=None, schema_name="verdict", max_tokens=1200):
+def _call_api(model, messages, max_retries=5, schema=None, schema_name="verdict", max_tokens=1200, plain=False):
     provider, model_id = _provider(model)
     cfg = PROVIDERS[provider]
     api_key = os.environ.get(cfg["key_env"])
@@ -160,6 +160,8 @@ def _call_api(model, messages, max_retries=5, schema=None, schema_name="verdict"
     # 30-60 s with plain JSON mode; the verdict is validated after parsing anyway.
     if os.environ.get("JUDGE_JSON_MODE") == "json_object":
         body["response_format"] = {"type": "json_object"}
+    if plain:  # free-text generation (Q&A answers)
+        body.pop("response_format", None)
     timeout_s = float(os.environ.get("JUDGE_TIMEOUT_S", "90"))
     headers = {"Authorization": f"Bearer {api_key}"}
     for attempt in range(max_retries):

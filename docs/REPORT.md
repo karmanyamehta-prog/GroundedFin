@@ -1,0 +1,90 @@
+---
+title: "GroundedFin: Faithfulness-Audited RAG for Earnings-Call Claim Verification Against SEC Filings"
+subtitle: "Final-Year Project Report (Track B: Applied Generative AI)"
+author: "Karmanya Mehta"
+date: "December 2026"
+---
+
+# Abstract
+
+Executives make verbal claims on earnings calls that analysts must cross-check against what the company filed with the U.S. Securities and Exchange Commission (SEC). Large language models (LLMs) can help, but they also produce fluent claims that the source text does not support. GroundedFin is a retrieval-augmented generation (RAG) system that (1) transcribes an earnings call, extracts self-contained factual claims and checks each against the company's 10-K/10-Q filings, and (2) answers natural-language questions over the filings and audits every claim in its own answer. Each claim receives a verdict (grounded, partial, ungrounded or contradicted), the cited filing evidence and a reasoning trace. The system combines hybrid retrieval (BM25 and dense embeddings with reciprocal rank fusion), an LLM judge with a strict JSON schema, and a deterministic arithmetic checker over the filings' inline XBRL data that overrides the LLM when it can compute the answer. Everything runs on free-tier APIs and a CPU. On a 45-claim development call (Tesla Q3 2026) scored against draft labels, the full system reached 0.80 accuracy against a 0.67 majority baseline, and the arithmetic checker corrected LLM errors that all three tested judges shared. The labels are LLM-drafted pending the author's review, and the held-out test call has not yet been run; both limitations are stated wherever results appear.
+
+# 1. Introduction
+
+## 1.1 Problem
+
+Public companies hold quarterly earnings calls in which executives describe results, often with rounded figures, selective comparisons ("up sequentially") and superlatives ("record quarter"). The legally reviewed record is the company's SEC filing (10-Q quarterly, 10-K annual). Equity analysts, journalists and compliance reviewers cross-check the two by hand, which is slow and error-prone. LLM assistants could speed this up, but in finance an ungrounded number or a figure attributed to the wrong period can mislead investors or breach disclosure expectations. The project therefore asks two questions:
+
+1. Can a claim spoken on a call be automatically matched to filing evidence and judged, with an auditable trace?
+2. When an LLM answers questions over the same filings, can each statement in its answer be audited the same way?
+
+## 1.2 Objectives
+
+- Ingest SEC filings for five companies (Apple, Microsoft, Tesla, NVIDIA, Amazon) with structure preserved (sections, tables, fiscal periods).
+- Transcribe an earnings call and turn it into self-contained, checkable claims.
+- Retrieve the right filing evidence for each claim and judge faithfulness, with the verdict, evidence quote and reasoning.
+- Verify numeric claims deterministically where possible instead of trusting an LLM's arithmetic.
+- Provide a Q&A mode with a per-claim transparency report.
+- Validate the judge against labelled claims, compare at least one alternative judge, and report results honestly.
+- Deliver a dashboard (Streamlit) with simulated live call playback.
+
+## 1.3 Scope and constraints
+
+Budget was zero: all LLM calls use free tiers (Google AI Studio Gemini; OpenRouter free models). Development ran on a 4-core CPU without a GPU. "Live" playback is simulated from a pre-recorded call. The labelled evaluation covers one development call (45 claims); a held-out test call (NVIDIA Q2 FY2027) is prepared but was not run (no audio was available at the time of writing).
+
+# 2. Related work
+
+A full review with 42 verified references is in `docs/LITERATURE_REVIEW.md`. The project combines three research lines.
+
+**Retrieval-augmented generation.** RAG (Lewis et al., 2020) conditions generation on retrieved passages; dense passage retrieval (Karpukhin et al., 2020) and sentence embeddings (Reimers and Gurevych, 2019; BGE, Xiao et al., 2023) replaced purely lexical retrieval for semantic matching, while exact tokens such as numbers still favour BM25. LLMs use information in the middle of long contexts poorly (Liu et al., 2023), so the judge receives few, well-ranked passages.
+
+**Fact verification and faithfulness.** FEVER (Thorne et al., 2018) defined the SUPPORTED / REFUTED / NOT ENOUGH INFO labels that map onto our grounded / contradicted / ungrounded; "partial" is our extension. NLI-based checkers (SummaC, AlignScore, MiniCheck) and LLM-as-judge (Zheng et al., 2023; G-Eval, Liu et al., 2023) are the two families of checkers. LLM judges show position, verbosity and self-preference biases (Panickssery et al., 2024); Thakur et al. (2024) recommend reporting Cohen's kappa, not only agreement. FActScore (Min et al., 2023) decomposes long text into atomic claims; RAGAS (Es et al., 2023) uses the same idea to score RAG faithfulness.
+
+**Financial documents.** FinQA and TAT-QA show that financial questions need tables plus text and arithmetic; FinanceBench (Islam et al., 2023) shows that retrieval over 10-Ks is hard. Element-based chunking of SEC reports (Jimeno Yepes et al., 2024) beats fixed windows. Recent work verifies LLM-generated numeric claims against filed XBRL facts with deterministic validators (VeriFin, 2026; FinVerify, 2026) and decomposes financial answers into typed atomic claims (FinGround, 2026).
+
+**Gap and positioning.** Existing work verifies LLM-generated answers against filings. We found no system that verifies what executives say on earnings calls against what they filed. GroundedFin addresses that, and reuses the same machinery for an LLM Q&A audit mode.
+
+# 3. Data
+
+| Source | Content | Size |
+|---|---|---|
+| SEC EDGAR | One 10-K and three 10-Qs per company (AAPL, MSFT, TSLA, NVDA, AMZN), fetched 21 Nov 2026 | 20 filings |
+| Parsed filings | Text blocks with Part/Item, 768 financial tables with units and column periods | 10,215 retrieval units (3,755 text chunks, 6,460 table-row sentences) |
+| Inline XBRL | Every tagged number with concept, period, unit and segment | 19,945 facts |
+| Earnings call | Tesla Q3 2026 call audio (owner-provided) | 59 minutes |
+| Labels | 45 claims from the call, labelled against the Q2/Q3 10-Qs | 11 grounded, 4 partial, 30 ungrounded |
+| Q&A benchmark | 12 answerable questions (gold from XBRL/filing text) + 4 unanswerable "trap" questions, all five companies | 16 questions |
+
+Inspecting the real filings changed the design. Fiscal calendars differ (NVIDIA's fiscal 2027 Q2 ended 26 July 2026; Microsoft was already in fiscal 2027), so every chunk carries the company's fiscal label and the period-end date taken from the filing's own XBRL metadata. Section headings appear as plain text, inside one-row tables (Amazon) or as repeated running page headers (Microsoft). Tables split "$", "%" and ")" into separate cells, state units in a separate line, and mix row widths (Tesla's cost table has eight-value rows with change columns and four-value margin rows).
+
+# 4. System design
+
+![GroundedFin pipeline](fig_architecture.png){ width=100% }
+
+## 4.1 Filing ingestion and chunking
+
+`parse_filing.py` walks the HTML in document order, lets every Part/Item heading update the current section (which handles tables of contents, Amazon's in-table headings and Microsoft's running headers), and rebuilds tables with merged symbol cells, units and per-row column labels; 91% of table rows carry a period label for every value. `chunk.py` produces two kinds of retrieval unit, each prefixed with a context header (company, form, fiscal period, period end, section): paragraph chunks of up to about 1,200 characters that never cross a section boundary, and one self-contained sentence per table row. A retrieved table row is replaced by its whole parent table before judging (parent-document retrieval).
+
+## 4.2 Hybrid retrieval
+
+Each chunk is embedded with BAAI/bge-small-en-v1.5 (with the BGE query instruction on queries only) into ChromaDB, accessed through LlamaIndex's Chroma vector store, and indexed with BM25. Rankings are fused with reciprocal rank fusion (k = 60). Retrieval is filtered to the company and a call scope: the call's own filing plus the previous one, so sequential (quarter-on-quarter) claims are checkable.
+
+## 4.3 Transcription and claim extraction
+
+faster-whisper runs the Whisper medium.en model with int8 on CPU (59 minutes of audio in 24 minutes). A three-minute clip comparison of three model sizes found identical numbers but fewer misleading word errors with medium.en (large-v3-turbo wrote "tariff-free funds" for "tariff refunds", the filing's own phrase). `claims.py` joins Whisper segments into sentences with timestamps, keeps sentences with numbers or financial terms, and asks the LLM to rewrite each into one to three self-contained claims that name the company, metric, period and comparison basis, keeping every number exactly as spoken. Analysts' questions and forward-looking statements are flagged. The original sentence and timestamps are kept for auditing.
+
+## 4.4 LLM judge
+
+`judge.py` sends the claim and up to four evidence items to the judge at temperature 0 with a strict JSON schema: claim type, reasoning (written before the verdict, after G-Eval), evidence id, a verbatim evidence quote, verdict and score. The code checks that the quote really appears in the evidence, caches every call on disk, paces requests for free-tier limits and records failed calls as ERROR rather than guessing. The labelling rules are written into the prompt: a claim broader than its evidence (for example "zero debt" against "no long-term debt") is partial (Rule A); the right figure attributed to the wrong period, unit or comparison basis is contradicted (Rule B).
+
+## 4.5 Deterministic XBRL arithmetic check
+
+LLM judges accept and reject numbers unreliably (the motivation of VeriFin and FinVerify). `numeric_check.py` splits the work: the LLM only converts a claim into a structured specification (metric, segment, comparison basis, claimed values, unit, qualifier, direction); plain Python then finds the XBRL facts for the right period and segment, computes the metric (for example a segment gross margin from revenue and cost of revenue, a quarter's cash flow from year-to-date figures, free cash flow as operating cash flow minus capital expenditure), and compares within the precision the claim was stated with ("18.1%" means ±0.05 points). A definite match overrides the judge (grounded, or partial if the claim adds wording the figures cannot confirm, such as "all-time high"); a definite mismatch overrides it to contradicted; anything uncertain is "not checkable" and the judge decides. Uncertainty is defined conservatively: undefined adjustments ("excluding credits", non-GAAP), numbers that describe a driver rather than the metric, units that do not fit the metric, segments that do not resolve to exactly one XBRL member, forward-looking statements, and company-specific definitions (free cash flow is only checked where the company defines it as operating cash flow minus capex). When a claim does not say which comparison it means, both the sequential and year-on-year readings are computed; it is contradicted only if both were computable and both differ. A deterministic guard removes an LLM's claim that the basis was stated when the claim contains no basis words. Claims that assert only a direction ("operating expenses increased sequentially") are checked by the sign of the computed change.
+
+## 4.6 Q&A mode with transparency report
+
+`qa.py` retrieves evidence for a question, asks a generator from a different model family than the auditor (NVIDIA Nemotron, free tier) to answer using only the excerpts with citations, splits the answer into atomic claims (FActScore-style, with Gemini), and audits each claim with exactly the call-claim pipeline. The report lists each claim with its verdict and evidence and a groundedness score, (grounded + ½·partial) / claims, in the spirit of RAGAS faithfulness.
+
+## 4.7 Dashboard
+
+The Streamlit app has three tabs: call playback (claims appear one by one with a delay, coloured by verdict; selecting one plays the audio from that moment and shows the evidence, reasoning and any arithmetic trace), live claim checking, and Q&A audit (saved benchmark answers, or a live question). The playback and saved-answer views read committed result files, so they run on a lightweight deployment without the ML stack.

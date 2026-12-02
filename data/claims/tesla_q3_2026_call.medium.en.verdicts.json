@@ -90,7 +90,7 @@
    "numeric_check": {
     "status": "not_checkable",
     "spec": {
-     "has_number": true,
+     "has_number": false,
      "number_is_metric_value": false,
      "metric": "other",
      "segment": "",
@@ -98,16 +98,18 @@
      "basis_explicit": false,
      "basis": "level",
      "period": "current_quarter",
-     "value": 3,
+     "value": null,
      "from_value": null,
-     "value_text": "3",
+     "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "approximately"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
-    "reason": "the number describes a component/driver of the metric, not the metric itself"
+    "reason": "no specific number or direction in the claim"
    },
    "retrieved": [
     {
@@ -243,11 +245,13 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
-    "reason": "no specific number in the claim"
+    "reason": "no specific number or direction in the claim"
    },
    "retrieved": [
     {
@@ -373,17 +377,19 @@
      "has_number": true,
      "number_is_metric_value": false,
      "metric": "other",
-     "segment": "Cybocab",
+     "segment": "Cybertruck",
      "adjustments": "",
      "basis_explicit": false,
      "basis": "level",
      "period": "current_quarter",
-     "value": 10.0,
+     "value": 10,
      "from_value": null,
      "value_text": "10",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "approximately"
+     "qualifier": "approximately",
+     "direction": "up",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
@@ -523,11 +529,13 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
-    "reason": "no specific number in the claim"
+    "reason": "no specific number or direction in the claim"
    },
    "retrieved": [
     {
@@ -658,12 +666,14 @@
      "basis_explicit": false,
      "basis": "level",
      "period": "current_quarter",
-     "value": 1.0,
+     "value": 1,
      "from_value": null,
      "value_text": "million",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
@@ -1168,7 +1178,7 @@
      "has_number": false,
      "number_is_metric_value": false,
      "metric": "other",
-     "segment": "",
+     "segment": "Energy",
      "adjustments": "",
      "basis_explicit": false,
      "basis": "level",
@@ -1178,11 +1188,13 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
-    "reason": "no specific number in the claim"
+    "reason": "no specific number or direction in the claim"
    },
    "retrieved": [
     {
@@ -1306,11 +1318,11 @@
     "status": "not_checkable",
     "spec": {
      "has_number": true,
-     "number_is_metric_value": false,
+     "number_is_metric_value": true,
      "metric": "other",
      "segment": "vehicle",
      "adjustments": "",
-     "basis_explicit": false,
+     "basis_explicit": true,
      "basis": "level",
      "period": "current_quarter",
      "value": 480000,
@@ -1318,11 +1330,13 @@
      "value_text": "480K",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "more_than"
+     "qualifier": "more_than",
+     "direction": "none",
+     "unverifiable_qualifiers": "first time"
     },
     "trace": [],
     "computed": null,
-    "reason": "the number describes a component/driver of the metric, not the metric itself"
+    "reason": "metric not in the XBRL catalogue (e.g. deliveries, GWh, subscribers)"
    },
    "retrieved": [
     {
@@ -1458,11 +1472,13 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "up",
+     "unverifiable_qualifiers": "highest backlog in four years"
     },
     "trace": [],
     "computed": null,
-    "reason": "no specific number in the claim"
+    "reason": "metric not in the XBRL catalogue (e.g. deliveries, GWh, subscribers)"
    },
    "retrieved": [
     {
@@ -1590,7 +1606,7 @@
      "metric": "other",
      "segment": "Model Y",
      "adjustments": "",
-     "basis_explicit": true,
+     "basis_explicit": false,
      "basis": "level",
      "period": "current_quarter",
      "value": null,
@@ -1598,11 +1614,13 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": "record"
     },
     "trace": [],
     "computed": null,
-    "reason": "no specific number in the claim"
+    "reason": "no specific number or direction in the claim"
    },
    "retrieved": [
     {
@@ -1728,9 +1746,9 @@
      "has_number": false,
      "number_is_metric_value": false,
      "metric": "other",
-     "segment": "",
+     "segment": "vehicles",
      "adjustments": "",
-     "basis_explicit": false,
+     "basis_explicit": true,
      "basis": "level",
      "period": "current_quarter",
      "value": null,
@@ -1738,11 +1756,13 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": "record"
     },
     "trace": [],
     "computed": null,
-    "reason": "no specific number in the claim"
+    "reason": "no specific number or direction in the claim"
    },
    "retrieved": [
     {
@@ -1870,17 +1890,22 @@
      "metric": "other",
      "segment": "North America",
      "adjustments": "",
-     "basis_explicit": true,
+     "basis_explicit": false,
      "basis": "change_pct_sequential",
      "period": "current_quarter",
-     "value": 20,
+     "value": 20.0,
      "from_value": null,
      "value_text": "20",
      "from_value_text": "",
      "unit": "percent",
-     "qualifier": "approximately"
+     "qualifier": "approximately",
+     "direction": "up",
+     "unverifiable_qualifiers": "",
+     "basis_guard": "no basis words in claim; treated as not stated"
     },
-    "trace": [],
+    "trace": [
+     "spec guard: no basis words in claim; treated as not stated"
+    ],
     "computed": null,
     "reason": "the number describes a component/driver of the metric, not the metric itself"
    },
@@ -2004,10 +2029,27 @@
    },
    "numeric_check": {
     "status": "not_checkable",
-    "reason": "spec step failed: RuntimeError",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "other",
+     "segment": "FSD",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 1.7,
+     "from_value": null,
+     "value_text": "1.7",
+     "from_value_text": "",
+     "unit": "other",
+     "qualifier": "more_than",
+     "direction": "up",
+     "unverifiable_qualifiers": ""
+    },
     "trace": [],
-    "spec": null,
-    "computed": null
+    "computed": null,
+    "reason": "metric not in the XBRL catalogue (e.g. deliveries, GWh, subscribers)"
    },
    "retrieved": [
     {
@@ -2129,10 +2171,27 @@
    },
    "numeric_check": {
     "status": "not_checkable",
-    "reason": "spec step failed: RuntimeError",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "gross_margin",
+     "segment": "Automotive",
+     "adjustments": "excluding credits",
+     "basis_explicit": true,
+     "basis": "from_to_sequential",
+     "period": "current_quarter",
+     "value": 18.1,
+     "from_value": 16.3,
+     "value_text": "18.1%",
+     "from_value_text": "16.3%",
+     "unit": "percent",
+     "qualifier": "exact",
+     "direction": "up",
+     "unverifiable_qualifiers": ""
+    },
     "trace": [],
-    "spec": null,
-    "computed": null
+    "computed": null,
+    "reason": "claim uses an adjustment the filing does not define: 'excluding credits'"
    },
    "retrieved": [
     {
@@ -2268,7 +2327,9 @@
      "value_text": "13.7",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": "second best quarter"
     },
     "trace": [],
     "computed": null,
@@ -2402,9 +2463,13 @@
      "value_text": "33.1%",
      "from_value_text": "20.4%",
      "unit": "percent",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "up",
+     "unverifiable_qualifiers": "",
+     "basis_guard": "no basis words in claim; treated as not stated"
     },
     "trace": [
+     "spec guard: no basis words in claim; treated as not stated",
      "basis not stated in claim; numbers match a sequential comparison",
      "segment 'energy' -> EnergyGenerationAndStorageMember (closest member containing all words; 4 candidates)",
      "revenue[EnergyGenerationAndStorageMember] 2026-07-01..2026-09-30: 2,881,000,000 (RevenueFromContractWithCustomerExcludingAssessedTax, Tesla_Inc_10-Q_2026-10-22.htm)",
@@ -2505,15 +2570,15 @@
     }
    ],
    "verdict": {
-    "verdict": "grounded",
-    "score": 1.0,
+    "verdict": "partial",
+    "score": 0.5,
     "claim_type": "numeric",
     "decided_by": "xbrl",
     "model": "xbrl-arithmetic",
     "evidence_id": null,
     "evidence_quote": "",
     "quote_found": true,
-    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures match the computed values. LLM judge said: ungrounded."
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures match the computed values, but 'all-time high' cannot be confirmed from the figures (partial, Rule A). LLM judge said: ungrounded."
    },
    "judge_verdict": {
     "claim_type": "numeric",
@@ -2547,7 +2612,9 @@
      "value_text": "15.9%",
      "from_value_text": "14.1%",
      "unit": "percent",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "up",
+     "unverifiable_qualifiers": "all-time high"
     },
     "trace": [
      "segment 'services and other' -> ServicesAndOtherMember",
@@ -2558,10 +2625,12 @@
      "cost_of_revenue[ServicesAndOtherMember] 2026-04-01..2026-06-30: 3,933,000,000 (CostOfRevenue, Tesla_Inc_10-Q_2026-07-23.htm)",
      "gross margin = 648,000,000 / 4,581,000,000 = 14.15%",
      "MATCH  |15.9392 - 15.9| <= 0.05?",
-     "MATCH  |14.1454 - 14.1| <= 0.05?"
+     "MATCH  |14.1454 - 14.1| <= 0.05?",
+     "NOTE   figures match, but 'all-time high' cannot be confirmed from the filed figures -> partial"
     ],
     "computed": 15.939196525515744,
-    "reason": ""
+    "reason": "",
+    "unverified_qualifier": "all-time high"
    },
    "retrieved": [
     {
@@ -2649,21 +2718,15 @@
     }
    ],
    "verdict": {
-    "claim_type": "qualitative",
-    "reasoning": "The claim states that Tesla's operating expenses increased sequentially in Q3 2026. Sequential (QoQ) comparison means comparing Q3 2026 to Q2 2026. The provided evidence gives year-over-year (YoY) comparisons (Q3 2026 versus Q3 2025) for R&D and SG&A expenses, and Q2 2026 filings, but does not provide sequential data or total operating expense figures for Q3 2026 compared to Q2 2026. Therefore, the evidence neither supports nor contradicts the claim.",
+    "verdict": "grounded",
+    "score": 1.0,
+    "claim_type": "numeric",
+    "decided_by": "xbrl",
+    "model": "xbrl-arithmetic",
     "evidence_id": null,
     "evidence_quote": "",
-    "verdict": "ungrounded",
-    "score": 0.0,
     "quote_found": true,
-    "model": "gemini/gemini-3.5-flash-lite",
-    "usage": {
-     "completion_tokens": 193,
-     "prompt_tokens": 1931,
-     "total_tokens": 2124
-    },
-    "cached": true,
-    "decided_by": "judge"
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures match the computed values. LLM judge said: ungrounded."
    },
    "judge_verdict": {
     "claim_type": "qualitative",
@@ -2682,14 +2745,14 @@
     "cached": true
    },
    "numeric_check": {
-    "status": "not_checkable",
+    "status": "match",
     "spec": {
      "has_number": false,
      "number_is_metric_value": false,
      "metric": "operating_expenses",
      "segment": "",
      "adjustments": "",
-     "basis_explicit": true,
+     "basis_explicit": false,
      "basis": "change_pct_sequential",
      "period": "current_quarter",
      "value": null,
@@ -2697,11 +2760,19 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "up",
+     "unverifiable_qualifiers": ""
     },
-    "trace": [],
-    "computed": null,
-    "reason": "no specific number in the claim"
+    "trace": [
+     "basis not stated in claim; numbers match a sequential comparison",
+     "operating_expenses 2026-07-01..2026-09-30: 4,776,000,000 (OperatingExpenses, Tesla_Inc_10-Q_2026-10-22.htm)",
+     "operating_expenses 2026-04-01..2026-06-30: 4,353,000,000 (OperatingExpenses, Tesla_Inc_10-Q_2026-07-23.htm)",
+     "change = (cur - prev) / |prev| = +9.72%",
+     "MATCH  claimed direction 'up' vs computed +9.72%"
+    ],
+    "computed": 9.717436250861475,
+    "reason": ""
    },
    "retrieved": [
     {
@@ -2832,12 +2903,14 @@
      "basis_explicit": false,
      "basis": "level",
      "period": "current_quarter",
-     "value": 142.0,
+     "value": 142,
      "from_value": null,
      "value_text": "142",
      "from_value_text": "",
      "unit": "usd_millions",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "down",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
@@ -2977,7 +3050,9 @@
      "value_text": "290 million",
      "from_value_text": "",
      "unit": "usd_millions",
-     "qualifier": "approximately"
+     "qualifier": "approximately",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
@@ -3111,7 +3186,9 @@
      "value_text": "1.5",
      "from_value_text": "",
      "unit": "usd_billions",
-     "qualifier": "more_than"
+     "qualifier": "more_than",
+     "direction": "up",
+     "unverifiable_qualifiers": ""
     },
     "trace": [
      "operating_cash_flow quarter to 2026-09-30 = 272-day 14,897,000,000 - 180-day to 2026-06-30 8,634,000,000 = 6,263,000,000 (NetCashProvidedByUsedInOperatingActivities)",
@@ -3250,7 +3327,9 @@
      "value_text": "45",
      "from_value_text": "",
      "unit": "usd_billions",
-     "qualifier": "more_than"
+     "qualifier": "more_than",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [
      "cash ..2026-09-30: 17,853,000,000 (CashAndCashEquivalentsAtCarryingValue, Tesla_Inc_10-Q_2026-10-22.htm)",
@@ -3520,7 +3599,9 @@
      "value_text": "30",
      "from_value_text": "",
      "unit": "usd_billions",
-     "qualifier": "more_than"
+     "qualifier": "more_than",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
@@ -3775,7 +3856,7 @@
      "has_number": false,
      "number_is_metric_value": false,
      "metric": "other",
-     "segment": "CyberCab",
+     "segment": "",
      "adjustments": "",
      "basis_explicit": false,
      "basis": "level",
@@ -3785,11 +3866,13 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
-    "reason": "no specific number in the claim"
+    "reason": "no specific number or direction in the claim"
    },
    "retrieved": [
     {
@@ -4050,11 +4133,13 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "up",
+     "unverifiable_qualifiers": "record"
     },
     "trace": [],
     "computed": null,
-    "reason": "no specific number in the claim"
+    "reason": "metric not in the XBRL catalogue (e.g. deliveries, GWh, subscribers)"
    },
    "retrieved": [
     {
@@ -4190,11 +4275,13 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "up",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
-    "reason": "no specific number in the claim"
+    "reason": "metric not in the XBRL catalogue (e.g. deliveries, GWh, subscribers)"
    },
    "retrieved": [
     {
@@ -4455,7 +4542,9 @@
      "value_text": "50",
      "from_value_text": "",
      "unit": "percent",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "down",
+     "unverifiable_qualifiers": "ever built"
     },
     "trace": [],
     "computed": null,
@@ -5595,7 +5684,9 @@
      "value_text": "75",
      "from_value_text": "",
      "unit": "percent",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
@@ -5725,7 +5816,7 @@
      "has_number": false,
      "number_is_metric_value": false,
      "metric": "other",
-     "segment": "",
+     "segment": "Optimus",
      "adjustments": "",
      "basis_explicit": false,
      "basis": "level",
@@ -5735,11 +5826,13 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
-    "reason": "no specific number in the claim"
+    "reason": "no specific number or direction in the claim"
    },
    "retrieved": [
     {
@@ -5875,11 +5968,13 @@
      "value_text": "",
      "from_value_text": "",
      "unit": "other",
-     "qualifier": "exact"
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
     },
     "trace": [],
     "computed": null,
-    "reason": "no specific number in the claim"
+    "reason": "no specific number or direction in the claim"
    },
    "retrieved": [
     {

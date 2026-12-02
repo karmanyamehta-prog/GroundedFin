@@ -195,10 +195,74 @@ def check_tab():
         show_evidence({"verdict": v, "judge_verdict": jv, "numeric_check": nc, "evidence": ev})
 
 
+# ------------------------------------------------------------------ tab 3
+def show_qa(r):
+    st.markdown(f"**Q:** {r['question']}")
+    st.markdown(f"**Answer** (generator `{r['generator']}`):")
+    st.info(r["answer"])
+    if r.get("citations_invalid"):
+        st.warning(f"The answer cites excerpt ids that were not provided to it: {r['citations_invalid']}")
+    if r["refused"]:
+        st.success("The generator declined to answer from these filings (no claims to audit).")
+        return
+    g = r["groundedness"]
+    st.markdown(f"**Faithfulness audit** (auditor `{r['auditor']}`): groundedness "
+                f"**{g if g is not None else '-'}** = (grounded + ½·partial) / claims · flagged **{len(r['flagged'])}**")
+    for i, a in enumerate(r["claims"]):
+        v = a["verdict"]["verdict"]
+        st.markdown(_row_html({"start": 0, "claim": a["claim"], "verdict": a["verdict"]}, v).replace("<code>00:00</code> ", ""),
+                    unsafe_allow_html=True)
+        with st.expander(f"Evidence and reasoning for claim {i + 1}"):
+            show_evidence(a)
+
+
+def qa_tab():
+    st.caption("Question -> answer from the filings (generator) -> answer split into claims -> each claim audited "
+               "(judge + XBRL check). Generator and auditor are from different model families.")
+    files = sorted(glob.glob(os.path.join(ROOT, "data", "qa", "bench_*.json")))
+    mode = st.radio("Mode", ["Saved benchmark answers", "Ask a new question (live)"], horizontal=True)
+    if mode.startswith("Saved"):
+        if not files:
+            st.info("No saved Q&A results. Run eval/run_qa_eval.py.")
+            return
+        docs = [json.load(open(f, encoding="utf-8")) for f in files]
+        i = st.selectbox("Question", range(len(docs)),
+                         format_func=lambda k: f"{docs[k]['ticker']} · {docs[k]['question'][:90]}")
+        show_qa(docs[i])
+        return
+    try:
+        from qa import answer_and_audit
+        from retrieve import _resources
+        chunks = _resources()[0]
+    except Exception as e:
+        st.info("Live Q&A needs the ML packages, the indexes and API keys. Saved answers work without them.")
+        st.caption(f"Reason: {type(e).__name__}: {str(e)[:200]}")
+        return
+    periods = sorted({(c["ticker"], c["company"], c["fiscal_year"], c["fiscal_period"]) for c in chunks.values()})
+    tickers = sorted({p[0] for p in periods})
+    c1, c2 = st.columns(2)
+    t = c1.selectbox("Company", tickers, key="qa_t")
+    opts = [p for p in periods if p[0] == t]
+    _, company, fy, fp = c2.selectbox("Period", opts, index=len(opts) - 1, key="qa_p",
+                                      format_func=lambda x: f"{x[3]} FY{x[2]}")
+    q = st.text_input("Question", "What was total revenue this quarter, and how did it compare with a year ago?")
+    if st.button("Answer and audit") and q.strip():
+        try:
+            with st.spinner("Retrieving, answering, splitting into claims and auditing each claim..."):
+                r = answer_and_audit(q, t, company, fy, fp)
+        except (Exception, SystemExit) as e:
+            st.error(f"Failed: {type(e).__name__}: {str(e)[:300]}")
+            return
+        show_qa(r)
+
+
 st.title("GroundedFin")
-st.caption("Earnings-call claims checked against SEC filings: retrieval-augmented, LLM-judged, auditable.")
-t1, t2 = st.tabs(["Call playback", "Check a claim"])
+st.caption("Earnings-call claims and LLM answers checked against SEC filings: retrieval-augmented, "
+           "LLM-judged, arithmetic-verified, auditable.")
+t1, t2, t3 = st.tabs(["Call playback", "Check a claim", "Ask the filings (Q&A audit)"])
 with t1:
     playback_tab()
 with t2:
     check_tab()
+with t3:
+    qa_tab()
