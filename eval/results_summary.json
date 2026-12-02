@@ -7,7 +7,15 @@
    "grounded": 11
   },
   "label_source": {
-   "claude_draft": 45
+   "llm_two_annotators": 45
+  },
+  "inter_annotator": {
+   "n": 45,
+   "agreement": 0.98,
+   "kappa": 0.96,
+   "disagreements": [
+    "67.0"
+   ]
   }
  },
  "claim_verification": [

@@ -76,7 +76,7 @@ Evaluation: `eval\retrieval_check.py`, `eval\test_numeric_check.py`, `eval\make_
 
 Results, with confidence intervals and all caveats, are in `docs/REPORT.md` (generated from the result files by `eval/make_report_assets.py`). In short:
 
-- The dev-call labels (`eval/labels_*.csv`) are **drafts written by an LLM** (`label_source=claude_draft`), not blind and not yet reviewed by the author. Results against them are agreement with an LLM's labels, not human validation.
+- The dev-call labels (`eval/labels_*.csv`) come from **two independent LLM annotators** (one blind), with disagreements resolved by re-checking the filings; they are not human-validated, so results are agreement with LLM labels.
 - Tesla dev call (45 claims): full system 0.84 accuracy (95% CI 0.73-0.93) against a 0.67 majority baseline (0.80 before two rules that were tuned on this same call).
 - Q&A benchmark (16 questions): 4/4 unanswerable questions declined; 6/12 answerable questions answered correctly (the rest declined after retrieval misses); the audit flagged 6/6 planted wrong figures with no false flags.
 - No held-out test call was run (prepared for NVIDIA Q2 FY2027; audio not available).

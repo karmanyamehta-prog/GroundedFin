@@ -1,0 +1,46 @@
+claim_id,gold_verdict,gold_type,gold_evidence,notes
+2.0,ungrounded,temporal,,No statement in the Q2 or Q3 2026 10-Q addresses this. Release time is not a filing disclosure.
+19.0,partial,temporal,"Q3 10-Q MD&A: ""In the third quarter of 2026, we continued to progress towards these objectives through the launches of Cybercab and the Tesla Semi""; also ""public Megachargers in preparation for the production and ramp of Tesla Semi"".","Q3 Semi launch supported, but the filing says ""launch"", not ""began production"". The same sentence calls Cybercab a Q3 launch, while the Q2 10-Q says Cybercab production began in H1, so ""launch"" does not mean production start."
+31.0,ungrounded,numeric,,"The 10x fleet growth is not reported. Only the timing premise fits: ""the rollout of Cybercab in September 2026"" (Q3 10-Q)."
+36.0,ungrounded,qualitative,,"Neither 10-Q mentions an Optimus high-volume line or Fremont. Only ""make preparations and investments in large-scale production"" of Optimus."
+39.0,ungrounded,numeric,,No statement in the Q2 or Q3 2026 10-Q addresses this. No Fremont or million-unit Optimus line in either 10-Q.
+40.0,ungrounded,numeric,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q.
+47.0,ungrounded,temporal,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q.
+52.0,ungrounded,temporal,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q.
+66.0,grounded,temporal,"Q3 10-Q: ""In the third quarter of 2026, we shipped the first Megapack with LFP cells manufactured at Gigafactory Nevada, further advancing our efforts to localize supply chains.""",Cells made at Gigafactory Nevada = in-house LFP.
+67.0,partial,numeric,"Q3 10-Q: ""delivered approximately 1.32 million consumer vehicles through the third quarter"". Q2 10-Q: ""delivered approximately 838 thousand consumer vehicles through the second quarter"". Q3 = 1,320K - 838K = about 482K.","Q3 above 480K is consistent (about 482K; both inputs are rounded). Q2 deliveries need Q1, which is outside scope, and ""first time"" cannot be verified (Rule A)."
+68.0,ungrounded,numeric,,No statement in the Q2 or Q3 2026 10-Q addresses this. Backlog is not disclosed.
+71.0,ungrounded,qualitative,,No statement in the Q2 or Q3 2026 10-Q addresses this. No per-market delivery records.
+73.0,ungrounded,qualitative,,No statement in the Q2 or Q3 2026 10-Q addresses this. No per-country delivery records.
+75.0,ungrounded,numeric,,"No statement in the Q2 or Q3 2026 10-Q addresses this. FSD attach rate is not disclosed; only ""higher revenue from FSD (Supervised) subscriptions""."
+76.0,ungrounded,numeric,,No statement in the Q2 or Q3 2026 10-Q addresses this. FSD customer count and subscription share are not disclosed.
+78.0,grounded,numeric,"XBRL: auto sales + leasing (excludes regulatory credits). Q2: rev 20,006+364=20,370, cost 16,866+187=17,053, margin 16.3%. Q3: rev 20,094+353=20,447, cost 16,570+184=16,754, margin 18.1%.",Exact match. Total automotive incl. credits is 16.9% to 18.5% (Q2/Q3 10-Q). Auto sales alone (no leasing) is 15.7% to 17.5%.
+81.0,partial,numeric,"Q3 10-Q: ""we deployed 36.0 GWh of energy storage products through the third quarter""; Q2 10-Q: ""deployed 22.3 GWh ... through the second quarter"". Q3 = 36.0 - 22.3 = 13.7 GWh.","13.7 GWh matches exactly. ""Second best quarter"" cannot be verified (Rule A)."
+82.0,grounded,numeric,"Q2 10-Q: ""Gross margin for energy generation and storage decreased from 30.3% to 20.4% in the three months ended June 30, 2026"". Q3 10-Q: ""...increased from 31.4% to 33.1% in the three months ended September 30, 2026"". XBRL: Q2 (3,139-2,499)/3,139=20.4%; Q3 (2,881-1,927)/2,881=33.1%.","Sequential basis (Q2 to Q3) matches. The Q3 10-Q itself compares YoY (31.4%), but the claim has no period error."
+85.0,partial,numeric,"XBRL services and other: Q2 (4,581-3,933)/4,581=14.1%; Q3 (4,605-3,871)/4,605=15.9%.","Figures match exactly. ""All-time high"" cannot be verified (Rule A)."
+92.0,grounded,qualitative,"XBRL OperatingExpenses: Q2 2026 $4,353M; Q3 2026 $4,776M (R&D 2,371 to 2,761; SG&A 1,982 to 2,015).",Increase of $423M sequentially.
+95.0,grounded,numeric,"Q3 10-Q Note 2(1): ""For the three months and nine months ended September 30, 2026, we recorded a $142 million loss and $863 million gain, respectively, on our SpaceX equity investment.""","MD&A ties other income changes to ""mark-to-market adjustments on our SpaceX equity investment""."
+95.1,grounded,numeric,"Cash flow statement ""Digital assets unrealized loss (gain)"": 6M 2026 = 334 loss (Q2 10-Q), 9M 2026 = 46 loss (Q3 10-Q). Q3 = 46 - 334 = -288, a gain of $288M. Balance sheet digital assets: 674 (Jun 30) to 962 (Sep 30) = +288.","About $290M matches. ""Bitcoin"": Note 2 says digital assets are mostly 11,509 Bitcoin."
+97.0,grounded,numeric,"XBRL: OCF 9M 14,897 - 6M 8,634 = 6,263; capex (PaymentsToAcquirePPE) 9M 13,014 - 6M 8,282 = 4,732; Q3 FCF = 1,531.","$1.53B, which is ""over 1.5 billion"". FCF is not stated in the filing; computed from the cash flow statement."
+97.1,grounded,numeric,"Q3 10-Q: ""We ended the third quarter of 2026 with $45.45 billion in cash and cash equivalents and short-term investments"".",
+98.0,partial,numeric,"Q3 10-Q: ""we currently expect our capital expenditures to be in excess of $20 billion in 2026"". Q2 10-Q: ""in excess of $25 billion in 2026"".","The revision (from >$25B to >$20B) is supported. The filing says ""in excess of"" while the claim says ""approximately"" (qualifier dropped, Rule A). Borderline grounded."
+99.0,grounded,numeric,"Q3 10-Q: ""in September 2026, we entered into three credit agreements providing aggregate commitments of $30 billion""; ""As of September 30, 2026, we had $30.00 billion of unused committed amounts under our senior unsecured credit facilities.""",
+104.0,ungrounded,qualitative,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q. Only 2026 capex guidance is given; there is no multi-year outlook.
+115.0,grounded,temporal,"Q3 10-Q: ""In the third quarter of 2026, we continued to progress towards these objectives through the launches of Cybercab and the Tesla Semi""; ""including the rollout of Cybercab in September 2026"".",
+130.0,ungrounded,numeric,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q.
+217.0,ungrounded,qualitative,,"No statement in the Q2 or Q3 2026 10-Q addresses this. Q3 production (~482K) is derivable, but ""record rates"" cannot be verified from the two in-scope filings."
+220.0,ungrounded,qualitative,,"Only generic text: ""maximizing production rate and efficiency at our Gigafactories"". No statement about strategic investments to raise factory rates over the last year."
+221.0,ungrounded,temporal,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q.
+266.0,ungrounded,numeric,,No statement in the Q2 or Q3 2026 10-Q addresses this.
+292.0,ungrounded,temporal,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q. Robotaxi hours are not disclosed.
+299.0,ungrounded,temporal,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q.
+315.0,ungrounded,numeric,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q. Terafab is not mentioned in either 10-Q.
+315.1,ungrounded,numeric,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q. Terafab is not mentioned.
+319.0,ungrounded,temporal,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q. Terafab is not mentioned.
+350.0,ungrounded,qualitative,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q.
+361.0,ungrounded,numeric,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q.
+365.0,ungrounded,numeric,,Forward-looking; no matching guidance in the Q2 or Q3 2026 10-Q.
+382.0,ungrounded,numeric,,No statement in the Q2 or Q3 2026 10-Q addresses this. FSD attach rate is not disclosed.
+389.0,ungrounded,qualitative,,"Filing only says it aims to ""advance the development of Optimus ... as we make preparations and investments in large-scale production"". Hands and training progress are not addressed. Arguably partial, at most."
+390.0,ungrounded,qualitative,,No Fremont production line (Optimus or otherwise) is described in either 10-Q.
+401.0,grounded,qualitative,"Capex guidance cut from ""in excess of $25 billion in 2026"" (Q2 10-Q) to ""in excess of $20 billion in 2026"" (Q3 10-Q).","Marked forward-looking, but the filings state the lowered expectation. ""A little"" is subjective. Could be argued partial."

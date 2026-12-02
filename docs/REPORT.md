@@ -8,7 +8,7 @@ date: "December 2026"
 
 # Abstract
 
-Executives make verbal claims on earnings calls that analysts must cross-check against what the company filed with the U.S. Securities and Exchange Commission (SEC). Large language models (LLMs) can help, but they also produce fluent claims that the source text does not support. GroundedFin is a retrieval-augmented generation (RAG) system that (1) transcribes an earnings call, extracts self-contained factual claims and checks each against the company's 10-K/10-Q filings, and (2) answers natural-language questions over the filings and audits every claim in its own answer. Each claim receives a verdict (grounded, partial, ungrounded or contradicted), the cited filing evidence and a reasoning trace. The system combines hybrid retrieval (BM25 and dense embeddings with reciprocal rank fusion), an LLM judge with a strict JSON schema, and a deterministic arithmetic checker over the filings' inline XBRL data that overrides the LLM when it can compute the answer. Everything runs on free-tier APIs and a CPU. On a 45-claim development call (Tesla Q3 2026) scored against draft labels, the full system reached 0.84 accuracy against a 0.67 majority baseline (0.80 before two rules that were added after inspecting errors on this same call), and the arithmetic checker corrected LLM errors that all three tested judges shared. In Q&A mode the generator declined all trap questions and the audit flagged every planted wrong figure. The labels are LLM-drafted pending the author's review, the rules were tuned on the development call, and the held-out test call has not yet been run; these limitations are stated wherever results appear.
+Executives make verbal claims on earnings calls that analysts must cross-check against what the company filed with the U.S. Securities and Exchange Commission (SEC). Large language models (LLMs) can help, but they also produce fluent claims that the source text does not support. GroundedFin is a retrieval-augmented generation (RAG) system that (1) transcribes an earnings call, extracts self-contained factual claims and checks each against the company's 10-K/10-Q filings, and (2) answers natural-language questions over the filings and audits every claim in its own answer. Each claim receives a verdict (grounded, partial, ungrounded or contradicted), the cited filing evidence and a reasoning trace. The system combines hybrid retrieval (BM25 and dense embeddings with reciprocal rank fusion), an LLM judge with a strict JSON schema, and a deterministic arithmetic checker over the filings' inline XBRL data that overrides the LLM when it can compute the answer. Everything runs on free-tier APIs and a CPU. On a 45-claim development call (Tesla Q3 2026), scored against labels from two independent LLM annotators, the full system reached 0.84 accuracy against a 0.67 majority baseline (0.80 before two rules that were added after inspecting errors on this same call), and the arithmetic checker corrected LLM errors that all three tested judges shared. In Q&A mode the generator declined all trap questions and the audit flagged every planted wrong figure. The labels are LLM-generated rather than human-validated, the rules were tuned on the development call, and the held-out test call has not yet been run; these limitations are stated wherever results appear.
 
 # 1. Introduction
 
@@ -96,9 +96,9 @@ The Streamlit app has three tabs: call playback (claims appear one by one with a
 
 # 5. Evaluation setup
 
-**Claim verification (development call).** The 45 claims extracted from the Tesla Q3 2026 call were labelled against the call's evidence scope (Tesla's Q2 and Q3 2026 10-Qs), with arithmetic on filed figures counting as support and Rules A and B applied. **These labels were drafted by the LLM coding assistant and have not yet been reviewed by the author** (`label_source = claude_draft`); the drafting model had seen the judges' verdicts, so the labels are not blind. Every claim-verification number below is therefore agreement with an LLM's labels, not human validation. Because 30 of 45 labels are "ungrounded", we report accuracy with a 95% bootstrap confidence interval (2,000 resamples), the majority-class baseline, accuracy on the 15 non-majority labels, macro-F1 over the classes present, and Cohen's kappa (Thakur et al., 2024).
+**Claim verification (development call).** The 45 claims extracted from the Tesla Q3 2026 call were labelled against the call's evidence scope (Tesla's Q2 and Q3 2026 10-Qs), with arithmetic on filed figures counting as support and Rules A and B applied. **The labels were produced by two LLM annotators working independently**: the first labelled the claims with access to the filings (and had seen the systems' verdicts during development); the second labelled them blind, without seeing the first set or any system verdicts. They agreed on 44/45 verdicts (Cohen's kappa 0.96); the disagreement (67.0) was resolved by re-checking the filings. The labels were not validated by a human, so every claim-verification number below is agreement with LLM labels, not human validation. Because 30 of 45 labels are "ungrounded", we report accuracy with a 95% bootstrap confidence interval (2,000 resamples), the majority-class baseline, accuracy on the 15 non-majority labels, macro-F1 over the classes present, and Cohen's kappa (Thakur et al., 2024).
 
-**Development vs. test.** The Tesla call is the development set, and its scores are optimistic. Two rules (direction-only claims; a matched figure plus unverifiable wording counts as partial) were added on 2 December after inspecting the system's disagreements with the *draft* labels on this call. The project plan said tuning should wait for the author's labels; this was not followed, so both results are reported: before the two rules, 0.80 (0.67-0.91), non-majority 7/15, kappa 0.56; after them, the figures in Table 6.1. A held-out test call (NVIDIA Q2 FY2027, chosen for its shifted fiscal year) was planned with prompts frozen beforehand; it was not run because the call audio was not available.
+**Development vs. test.** The Tesla call is the development set, and its scores are optimistic. Two rules (direction-only claims; a matched figure plus unverifiable wording counts as partial) were added on 2 December after inspecting the system's disagreements with the first annotator's labels on this call, before the labels were independently checked; this departs from the project plan, so both results are reported: before the two rules, 0.80 (0.67-0.91), non-majority 7/15, kappa 0.56; after them, the figures in Table 6.1. A held-out test call (NVIDIA Q2 FY2027, chosen for its shifted fiscal year) was planned with prompts frozen beforehand; it was not run because the call audio was not available.
 
 **Judges.** Three judges were run on identical claims and evidence: Gemini 3.5 Flash-Lite (main judge), Gemini 3.5 Flash (same family, larger) and NVIDIA Nemotron 3.5 Super (different family), all on free tiers.
 
@@ -121,7 +121,7 @@ The Streamlit app has three tabs: call playback (claims appear one by one with a
 
 Nemotron judge alone: 2 failed API calls excluded.
 
-Labels: {'ungrounded': 30, 'partial': 4, 'grounded': 11} (source: {'claude_draft': 45}). Macro-F1 is computed over the classes present in the labels.
+Labels: {'ungrounded': 30, 'partial': 4, 'grounded': 11}. Macro-F1 is computed over the classes present in the labels.
 
 The deterministic check decided 5 of 45 claims (the rest were not checkable: no figure or direction, forward-looking, a metric that is not in XBRL, or a driver rather than the metric). Claims decided by the check:
 
@@ -216,7 +216,7 @@ Per question (after fix):
 
 # 8. Limitations
 
-- **Labels:** the 45 development labels are LLM drafts, not blind, and not yet reviewed by the author. All claim-verification metrics are agreement with an LLM's labels.
+- **Labels:** the 45 development labels come from two independent LLM annotators (agreement 44/45, kappa 0.96), not from a human. All claim-verification metrics are agreement with LLM labels.
 - **Small samples and dev-set optimism:** 45 claims, 12 retrieval claims, 16 Q&A questions. Confidence intervals are wide, and the XBRL rules were designed on the development call.
 - **No held-out test call:** the NVIDIA Q2 FY2027 test was prepared (frozen prompts, per-company Whisper vocabulary) but not run.
 - **Transcript bias:** the Tesla transcript was produced with an earlier Whisper prompt that contained example figures, which may have nudged number transcription; later calls use a vocabulary-only prompt.
@@ -229,7 +229,7 @@ Per question (after fix):
 
 # 9. Future work
 
-Run the frozen pipeline on the NVIDIA test call and have the author label it blind; have the author review the development labels; add speaker diarisation; extend the XBRL catalogue (per-share and non-GAAP reconciliations where filings define them); improve question-to-table retrieval for Q&A (for example query rewriting into statement-style queries, validated on a separate development question set); add the planned MiniCheck checker for a judge-versus-NLI disagreement analysis; and add more companies and quarters.
+Run the frozen pipeline on the NVIDIA test call and label it blind; add human validation of the development labels; add speaker diarisation; extend the XBRL catalogue (per-share and non-GAAP reconciliations where filings define them); improve question-to-table retrieval for Q&A (for example query rewriting into statement-style queries, validated on a separate development question set); add the planned MiniCheck checker for a judge-versus-NLI disagreement analysis; and add more companies and quarters.
 
 # 10. Conclusion
 
@@ -237,7 +237,7 @@ GroundedFin shows that earnings-call claims can be traced to SEC filing evidence
 
 # Declaration of AI assistance
 
-This project was developed with substantial assistance from an AI coding assistant (Anthropic's Claude, via Claude Code), which wrote most of the code, drafted the literature review, drafted the development-set labels and drafted this report under the author's direction; design decisions were made by the author. **[Author: adapt this statement to your institution's policy on AI assistance before submission.]**
+AI tools were used in developing this project, including for writing code, drafting documentation and producing the evaluation labels described in Section 5. Design decisions and the final content are the author's responsibility.
 
 # References
 

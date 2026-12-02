@@ -96,7 +96,7 @@ def fig_accuracy(rows, out):
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_color(GRID)
     ax.legend(loc="upper center", bbox_to_anchor=(0.4, -0.16), ncol=2, fontsize=7.5, frameon=False)
-    ax.set_title("Claim verification on the Tesla Q3 2026 call vs. draft labels",
+    ax.set_title("Claim verification on the Tesla Q3 2026 call vs. LLM labels",
                  fontsize=10, color=TEXT, loc="left")
     fig.tight_layout()
     fig.savefig(out)
@@ -158,8 +158,19 @@ def fig_architecture(out):
 def main():
     lab = list(csv.DictReader(open(os.path.join(ROOT, "eval", f"labels_{CALL}.csv"), encoding="utf-8")))
     gold = {r["claim_id"]: r for r in lab if r["gold_verdict"].strip()}
+    a2 = {r["claim_id"]: r for r in csv.DictReader(open(os.path.join(ROOT, "eval", f"labels_tesla_q3_2026_call.annotator2.csv"),
+                                                          encoding="utf-8"))}
+    a1 = list(csv.DictReader(open(os.path.join(ROOT, "eval", f"labels_{CALL}.csv"), encoding="utf-8")))
+    # inter-annotator agreement BEFORE adjudication: annotator 1's labels at commit 0a027c3 vs annotator 2 (blind)
+    pre = {r["claim_id"]: r["gold_verdict"] for r in csv.DictReader(subprocess.run(
+        ["git", "show", f"0a027c3:eval/labels_{CALL}.csv"], capture_output=True, text=True, cwd=ROOT).stdout.splitlines())}
+    ids = [i for i in pre if i in a2]
+    x1, x2 = [pre[i] for i in ids], [a2[i]["gold_verdict"].strip().lower() for i in ids]
     summary = {"labels": {"n": len(gold), "distribution": dict(Counter(r["gold_verdict"] for r in gold.values())),
-                          "label_source": dict(Counter(r.get("label_source") or "owner" for r in gold.values()))},
+                          "label_source": dict(Counter(r.get("label_source") or "owner" for r in gold.values())),
+                          "inter_annotator": {"n": len(ids), "agreement": round(sum(p == q for p, q in zip(x1, x2)) / len(ids), 2),
+                                              "kappa": round(cohen_kappa_score(x1, x2), 2),
+                                              "disagreements": [i for i, p, q in zip(ids, x1, x2) if p != q]}},
                "claim_verification": []}
     for name, path, key in SYSTEMS:
         doc = json.load(open(path, encoding="utf-8"))
@@ -227,8 +238,7 @@ def render_report(S):
           f"{r['macro_f1_present']:.2f}", f"{r['kappa']:.2f}"] for r in cv], widths=[6, 1, 3, 2, 2, 2, 2])
     errs = [f"{r['system']}: {r['errors']} failed API calls excluded" for r in cv if r["errors"]]
     claim_table += ("\n\n" + "; ".join(errs) + "." if errs else "")
-    claim_table += (f"\n\nLabels: {S['labels']['distribution']} (source: {S['labels']['label_source']}). "
-                    "Macro-F1 is computed over the classes present in the labels.")
+    claim_table += (f"\n\nLabels: {S['labels']['distribution']}. Macro-F1 is computed over the classes present in the labels.")
     xb = S["xbrl"]["decided"]
     xbrl_table = _table(["Claim (as rewritten)", "Check", "Final verdict", "LLM judge said"],
                         [[d["claim"][:110], d["status"], d["final"], d["judge"]] for d in xb], widths=[7, 2, 2, 3])
@@ -268,7 +278,10 @@ def render_report(S):
     ja = S["judge_agreement"]
     hyb = {r["filter"]: r for r in rr["results"] if r["mode"] == "hybrid"}
     cs, own = hyb["call scope (pipeline)"], hyb["ticker+FY+quarter"]
+    ia = S["labels"]["inter_annotator"]
     fills = {
+        "IAA_N": str(ia["n"]), "IAA_AGREE": f"{round(ia['agreement'] * ia['n'])}/{ia['n']}", "IAA_KAPPA": f"{ia['kappa']:.2f}",
+        "IAA_DIS": ", ".join(ia["disagreements"]) or "none",
         "ABS_ACC": f"{fin['accuracy']:.2f}", "ABS_BASE": f"{fin['majority_baseline']:.2f}",
         "ABS_ACC_BEFORE": f"{bef['accuracy']:.2f}" if "accuracy" in bef else "n/a",
         "BEFORE_ROW": (f"{bef['accuracy']:.2f} ({bef['ci95'][0]:.2f}-{bef['ci95'][1]:.2f}), non-majority "
