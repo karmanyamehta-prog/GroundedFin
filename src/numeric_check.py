@@ -81,9 +81,12 @@ SPEC_SCHEMA = {
         "unit": {"type": "string", "enum": ["percent", "usd", "usd_thousands", "usd_millions",
                                             "usd_billions", "usd_per_share", "other"]},
         "qualifier": {"type": "string", "enum": ["exact", "approximately", "more_than", "less_than", "nearly"]},
+        "direction": {"type": "string", "enum": ["up", "down", "flat", "none"]},
+        "unverifiable_qualifiers": {"type": "string"},
     },
     "required": ["has_number", "number_is_metric_value", "metric", "segment", "adjustments", "basis_explicit", "basis", "period", "value",
-                 "from_value", "value_text", "from_value_text", "unit", "qualifier"],
+                 "from_value", "value_text", "from_value_text", "unit", "qualifier",
+                 "direction", "unverifiable_qualifiers"],
     "additionalProperties": False,
 }
 
@@ -111,6 +114,11 @@ named period); false if it just says "from X to Y" or "grew N%" without saying v
 - value: the main claimed number as written (12.5 for "12.5%", 7 for "7 billion", 640 for "640 million"). \
 value_text: the exact text of that number. from_value: X in "from X to Y", else null; from_value_text: its \
 exact text ("" if none).
+- direction: the direction of change the claim asserts ("increased", "grew", "rose" -> up; "decreased", \
+"declined", "fell" -> down; "flat", "unchanged", "stable" -> flat), else none. Fill it even if there is no number.
+- unverifiable_qualifiers: any extra assertion beyond the number/direction that the company's own figures for \
+these periods cannot confirm, e.g. "record", "all-time high", "highest in years", "third best", "first time", \
+"industry-leading"; else "".
 - unit: unit of value. qualifier: approximately ("about", "roughly", "~"), more_than ("over", "more than", \
 "above"), less_than ("under", "below", "less than"), nearly ("nearly", "almost", "just under"), else exact."""
 
@@ -353,8 +361,28 @@ def claim_spec(claim, ticker, fy, fp, model=DEFAULT_MODEL):
     return spec
 
 
+BASIS_WORDS = re.compile(
+    r"sequential|quarter[- ]on[- ]quarter|quarter[- ]over[- ]quarter|\bq/?o/?q\b|year[- ]over[- ]year|"
+    r"year[- ]on[- ]year|\by/?o/?y\b|versus|\bvs\.?\b|compared|prior[- ](year|quarter|period)|"
+    r"last (year|quarter)|a year (ago|earlier)|previous (year|quarter)|same (quarter|period)|"
+    r"from (the )?(first|second|third|fourth) quarter|\bfrom q[1-4]\b|\bover q[1-4]\b", re.I)
+
+
+def verify_spec(claim, spec):
+    """Deterministic guard on the LLM spec: the model may say the comparison basis
+    is stated when the claim has no basis words (seen on 2 Dec: 'improved from
+    20.4% to 33.1%' read as year-over-year). Only DOWNGRADES to 'not stated'."""
+    if spec.get("basis_explicit") and spec.get("basis", "level") != "level" and not BASIS_WORDS.search(claim):
+        return {**spec, "basis_explicit": False, "basis_guard": "no basis words in claim; treated as not stated"}
+    return spec
+
+
 def check(claim, ticker, fy, fp, model=DEFAULT_MODEL):
-    return _check_with_spec(claim, ticker, fy, fp, claim_spec(claim, ticker, fy, fp, model))
+    spec = verify_spec(claim, claim_spec(claim, ticker, fy, fp, model))
+    res = _check_with_spec(claim, ticker, fy, fp, spec)
+    if spec.get("basis_guard"):
+        res["trace"].insert(0, "spec guard: " + spec["basis_guard"])
+    return res
 
 
 PCT_METRICS = {"gross_margin", "operating_margin"}
@@ -381,16 +409,26 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
         res["reason"] = reason
         return res
 
-    if not spec["has_number"] or spec["value"] is None:
-        return stop("no specific number in the claim")
-    if not spec.get("number_is_metric_value", True):
+    numeric = bool(spec["has_number"]) and spec["value"] is not None
+    # Owner decision (2 Dec 2026): direction-only claims ("operating expenses
+    # increased sequentially") are checked by the SIGN of the computed change.
+    directional = not numeric and spec.get("direction", "none") in ("up", "down", "flat")
+    if not numeric and not directional:
+        return stop("no specific number or direction in the claim")
+    if numeric and not spec.get("number_is_metric_value", True):
         return stop("the number describes a component/driver of the metric, not the metric itself")
     if spec["metric"] == "other":
         return stop("metric not in the XBRL catalogue (e.g. deliveries, GWh, subscribers)")
     if spec["adjustments"].strip():
         return stop(f"claim uses an adjustment the filing does not define: '{spec['adjustments']}'")
-    if spec["unit"] == "other" or not _unit_fits(spec):
+    if numeric and (spec["unit"] == "other" or not _unit_fits(spec)):
         return stop(f"unit '{spec['unit']}' does not fit metric '{spec['metric']}' with basis '{spec['basis']}'")
+    if directional and not spec["basis"].startswith("change_pct"):
+        # a direction is a change: which comparison, if not stated, is tested both ways below
+        spec = {**spec, "basis": "change_pct_" + (spec["basis"].rsplit("_", 1)[-1]
+                                                   if spec["basis"].startswith("from_to") else "sequential"),
+                "basis_explicit": spec["basis"].startswith("from_to") and spec.get("basis_explicit", False)}
+        res["spec"] = spec
     if spec["metric"] == "free_cash_flow" and ticker not in FCF_TICKERS:
         return stop(f"{ticker} defines free cash flow differently from operating cash flow - capex")
 
@@ -429,7 +467,7 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
     ends = {"current_quarter": end, "previous_quarter": previous_quarter_end(ticker, end),
             "same_quarter_last_year": year_ago_end(ticker, end), "year_to_date": end}
     is_pct = spec["metric"] in PCT_METRICS
-    to_claim_units = (lambda v: v) if (is_pct or spec["unit"] in ("percent", "usd_per_share")) \
+    to_claim_units = (lambda v: v) if (is_pct or spec["unit"] in ("percent", "usd_per_share") or directional) \
         else (lambda v: v / SCALE[spec["unit"]])
 
     def val(e, ytd=False):
@@ -447,7 +485,15 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
         prev = val(prev_end)
         if prev is None or prev == 0:
             return stop("comparison-period facts not found")
-        if is_pct:
+        if directional:
+            rel = (cur - prev) / abs(prev) * 100
+            want = spec["direction"]
+            ok = rel > 0 if want == "up" else rel < 0 if want == "down" else abs(rel) <= 2.0
+            tr.append(f"change = (cur - prev) / |prev| = {rel:+.2f}%")
+            res["computed"] = rel
+            checks.append((ok, f"claimed direction '{want}' vs computed {rel:+.2f}%"
+                               + (" (flat = within +/-2%)" if want == "flat" else "")))
+        elif is_pct:
             # "margin up N%" is ambiguous (points or relative): accept either reading
             pts, rel = cur - prev, (cur - prev) / abs(prev) * 100
             tr.append(f"change = {pts:.2f} points, or {rel:.2f}% relative")
@@ -473,6 +519,12 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
     for ok, why in checks:
         tr.append(("MATCH  " if ok else "DIFFER ") + why)
     res["status"] = "match" if all(ok for ok, _ in checks) else "mismatch"
+    # Owner decision (2 Dec 2026): figures match but the claim adds wording the
+    # figures cannot confirm ("all-time high") -> partial (Rule A), via combine().
+    extra = (spec.get("unverifiable_qualifiers") or "").strip()
+    if res["status"] == "match" and extra:
+        res["unverified_qualifier"] = extra
+        tr.append(f"NOTE   figures match, but '{extra}' cannot be confirmed from the filed figures -> partial")
     return res
 
 

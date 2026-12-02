@@ -16,11 +16,11 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from numeric_check import _check_with_spec, check  # noqa: E402
+from numeric_check import _check_with_spec, check, verify_spec  # noqa: E402
 
 BASE = {"has_number": True, "number_is_metric_value": True, "segment": "", "adjustments": "",
         "basis_explicit": True, "basis": "level", "period": "current_quarter", "from_value": None,
-        "from_value_text": "", "qualifier": "exact"}
+        "from_value_text": "", "qualifier": "exact", "direction": "none", "unverifiable_qualifiers": ""}
 
 
 def spec(metric, value, unit, **kw):
@@ -75,6 +75,28 @@ SPEC_CASES = [
     ("NVDA Q2 FY2027 revenue +106% sequential (false)", "NVDA", "2027", "Q2",
      spec("revenue", 106, "percent", basis="change_pct_sequential"), "mismatch"),
     ("MSFT Q1 FY2027 revenue 92.3B", "MSFT", "2027", "Q1", spec("revenue", 92.3, "usd_billions"), "match"),
+    # owner decision 2 Dec: direction-only claims (no number)
+    ("TSLA opex increased sequentially (4,353M -> 4,776M)", "TSLA", "2026", "Q3",
+     spec("operating_expenses", None, "other", has_number=False, direction="up", basis="change_pct_sequential"), "match"),
+    ("TSLA opex decreased sequentially (false)", "TSLA", "2026", "Q3",
+     spec("operating_expenses", None, "other", has_number=False, direction="down", basis="change_pct_sequential"), "mismatch"),
+    ("TSLA revenue flat year over year (28,046M vs 28,095M)", "TSLA", "2026", "Q3",
+     spec("revenue", None, "other", has_number=False, direction="flat", basis="change_pct_yoy"), "match"),
+    ("TSLA net income rose, basis unstated (fell both ways: 1,373M yoy; Q2 higher)", "TSLA", "2026", "Q3",
+     spec("net_income", None, "other", has_number=False, direction="up", basis="level", basis_explicit=False), "DIRECTION_NI"),
+    ("no number and no direction -> not checkable", "TSLA", "2026", "Q3",
+     spec("revenue", None, "other", has_number=False), "not_checkable"),
+    # owner decision 2 Dec: figures match + unverifiable wording -> partial
+    ("TSLA services margin 14.1->15.9 'all-time high' -> match + partial", "TSLA", "2026", "Q3",
+     spec("gross_margin", 15.9, "percent", segment="services and other", basis="from_to_sequential",
+          from_value=14.1, from_value_text="14.1", unverifiable_qualifiers="all-time high"), "match+partial"),
+]
+
+GUARD_CASES = [  # verify_spec: downgrade an LLM's "basis stated" only when no basis words exist
+    ("Tesla's energy gross margins improved from 20.4% to 33.1% in Q3 2026.", True, False),
+    ("Tesla's energy gross margin improved year over year from 20.4% to 33.1%.", True, True),
+    ("Revenue grew 12% sequentially.", True, True),
+    ("Revenue grew 12% versus last year.", True, True),
 ]
 
 LLM_CASES = [
@@ -88,6 +110,8 @@ LLM_CASES = [
     ("Tesla's energy gross margin improved year over year from 20.4% to 33.1% in Q3 2026.", "mismatch"),
     ("Tesla's net income was 887 million dollars in Q3 2026.", "mismatch"),
     ("Tesla's automotive margins excluding credits increased sequentially from 16.3% to 18.1% in Q3 2026.", "not_checkable"),
+    ("Tesla's operating expenses increased sequentially in Q3 2026.", "match"),
+    ("Tesla's services and other margins improved sequentially from 14.1% to 15.9% in Q3 2026, an all-time high.", "match+partial"),
     ("Tesla deployed 13.7 GWh of energy storage in Q3 2026.", "not_checkable"),
     ("Tesla's net income was offset by a Bitcoin mark-to-market gain of approximately 290 million in Q3 2026.", "not_checkable"),
 ]
@@ -108,14 +132,28 @@ if __name__ == "__main__":
             v = amzn_ytd_expected()
             sp = {**sp, "value": round(v, 1), "value_text": f"{v:.1f}"}
             exp = "match"
-        got = _check_with_spec("", t, fy, fp, sp)["status"]
+        if exp == "DIRECTION_NI":  # expected outcome derived from the facts, not hard-coded
+            from numeric_check import metric_value
+            q3 = metric_value("TSLA", "net_income", "2026-09-30", None, [])
+            q2 = metric_value("TSLA", "net_income", "2026-06-30", None, [])
+            y = metric_value("TSLA", "net_income", "2025-09-30", None, [])
+            exp = "match" if (q3 > q2 or q3 > y) else "mismatch"
+        r = _check_with_spec("", t, fy, fp, sp)
+        got = r["status"] + ("+partial" if r.get("unverified_qualifier") else "")
         total += 1
         ok += got == exp
         print(f"  {'OK ' if got == exp else 'XX '} {got:13} (expected {exp:13}) {desc}")
+    print("Part 1b: spec guard")
+    for claim, llm_says, expected in GUARD_CASES:
+        got = verify_spec(claim, {"basis": "change_pct_yoy", "basis_explicit": llm_says})["basis_explicit"]
+        total += 1
+        ok += got == expected
+        print(f"  {'OK ' if got == expected else 'XX '} basis_explicit={got!s:5} (expected {expected!s:5}) {claim[:70]}")
     if "--no-llm" not in sys.argv:
         print("Part 2: end-to-end with the LLM spec step (Tesla dev claims)")
         for claim, exp in LLM_CASES:
-            got = check(claim, "TSLA", "2026", "Q3")["status"]
+            r = check(claim, "TSLA", "2026", "Q3")
+            got = r["status"] + ("+partial" if r.get("unverified_qualifier") else "")
             total += 1
             ok += got == exp
             print(f"  {'OK ' if got == exp else 'XX '} {got:13} (expected {exp:13}) {claim[:75]}")

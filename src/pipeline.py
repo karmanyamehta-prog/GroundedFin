@@ -25,12 +25,15 @@ def combine(judge_v, nc):
     if nc["status"] not in ("match", "mismatch"):
         return {**judge_v, "decided_by": "judge"}  # may be ERROR: shown as such, excluded from eval
     ok = nc["status"] == "match"
-    return {"verdict": "grounded" if ok else "contradicted", "score": 1.0 if ok else 0.0,
+    extra = nc.get("unverified_qualifier")
+    verdict = ("partial" if extra else "grounded") if ok else "contradicted"
+    return {"verdict": verdict, "score": (0.5 if extra else 1.0) if ok else 0.0,
             "claim_type": "numeric", "decided_by": "xbrl", "model": "xbrl-arithmetic",
             "evidence_id": None, "evidence_quote": "", "quote_found": True,
             "reasoning": ("Deterministic check against XBRL facts in the filings: "
-                          + ("the claimed figures match the computed values." if ok
-                             else "the claimed figures differ from the computed values.")
+                          + (("the claimed figures match the computed values" +
+                              (f", but '{extra}' cannot be confirmed from the figures (partial, Rule A)." if extra else "."))
+                             if ok else "the claimed figures differ from the computed values.")
                           + " LLM judge said: " + judge_v["verdict"] + ".")}
 
 
