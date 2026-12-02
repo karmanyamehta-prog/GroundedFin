@@ -4,6 +4,10 @@ Checks what executives say on earnings calls against what the company filed with
 
 **Pipeline:** call audio → Whisper transcript → self-contained claims → hybrid retrieval over 10-K/10-Q filings → LLM judge → deterministic XBRL arithmetic check → Streamlit dashboard with simulated live playback.
 
+**Q&A mode:** question → answer from the filings (generator: NVIDIA Nemotron) → answer split into atomic claims → each claim audited with the same pipeline (auditor: Gemini, a different model family) → transparency report with a groundedness score.
+
+Full write-up: [`docs/REPORT.md`](docs/REPORT.md) (also `docs/REPORT.pdf` / `.docx`).
+
 Verdicts: **grounded** (the filing supports it), **partial** (part supported, or the claim says more than the filing), **ungrounded** (the filings neither confirm nor refute it, which is *not* the same as false), **contradicted** (the filing states something incompatible, including the right figure for the wrong period).
 
 Companies: AAPL, MSFT, TSLA, NVDA, AMZN (one 10-K + three 10-Qs each). Development call: Tesla Q3 2026. Held-out test call: NVIDIA Q2 FY2027 (not yet run).
@@ -27,6 +31,14 @@ Fill in `.env`: `SEC_USER_AGENT` (your name and email; SEC requires it) and `GEM
 
 Tested versions: `requirements-lock.txt` (Linux, Python 3.13). Not yet tested on Windows/Python 3.10.
 
+## Deploy the dashboard (Streamlit Community Cloud, free)
+
+The playback and saved Q&A views read the committed results in `data/claims/` and `data/qa/`, so the cloud app needs only Streamlit (`app/requirements.txt`).
+
+1. Sign in at share.streamlit.io with the GitHub account that owns this repository.
+2. **Create app**, then choose repository `karmanyamehta-prog/GroundedFin`, branch `main`, main file `app/streamlit_app.py`.
+3. Deploy. The "Check a claim" and live Q&A tabs show a notice that they need the full ML install; this is expected on the free cloud tier. The audio player appears only where `data/audio/` exists (audio is not committed).
+
 ## Run
 
 ```bat
@@ -38,9 +50,10 @@ python src\xbrl_facts.py
 python src\transcribe.py data\audio\CALL.mp3 --ticker TSLA
 python src\claims.py data\transcripts\CALL.medium.en.json --ticker TSLA --company "Tesla, Inc." --fy 2026 --fp Q3
 python src\pipeline.py data\claims\CALL.medium.en.json
+python src\qa.py "What was revenue this quarter?" --ticker NVDA --fy 2027 --fp Q2
 streamlit run app\streamlit_app.py
 ```
-Evaluation: `eval\retrieval_check.py`, `eval\test_numeric_check.py`, `eval\make_label_sheet.py`, `eval\run_eval.py`, `eval\compare_judges.py`.
+Evaluation: `eval\retrieval_check.py`, `eval\test_numeric_check.py`, `eval\make_label_sheet.py`, `eval\run_eval.py`, `eval\compare_judges.py`, `eval\run_qa_eval.py`, and `eval\make_report_assets.py` (recomputes every number and figure in the report).
 
 ## Layout
 
@@ -55,6 +68,7 @@ Evaluation: `eval\retrieval_check.py`, `eval\test_numeric_check.py`, `eval\make_
 | `src/judge.py` | LLM judge (Gemini free tier / OpenRouter), strict JSON, quote check, cache |
 | `src/xbrl_facts.py`, `src/numeric_check.py` | Deterministic arithmetic over inline-XBRL facts; overrides the judge when it can decide |
 | `src/pipeline.py` | End-to-end run per call |
+| `src/qa.py` | Q&A mode: answer, split into claims, audit each, transparency report |
 | `app/streamlit_app.py` | Dashboard |
 | `docs/LITERATURE_REVIEW.md` | 42 verified references |
 
