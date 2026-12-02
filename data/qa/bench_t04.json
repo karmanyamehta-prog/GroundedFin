@@ -1,0 +1,66 @@
+{
+ "question": "How many paid Microsoft 365 Copilot seats did Microsoft have at the end of the first quarter of fiscal 2027?",
+ "ticker": "MSFT",
+ "fiscal_year": "2027",
+ "fiscal_period": "Q1",
+ "scope": [
+  "MICROSOFT_CORP_10-K_2026-07-29.htm",
+  "MICROSOFT_CORP_10-Q_2026-10-28.htm"
+ ],
+ "generator": "nvidia/nemotron-3.5-super-vl:free",
+ "auditor": "gemini/gemini-3.5-flash-lite",
+ "answer": "The provided filings do not state this.",
+ "context": [
+  {
+   "id": "c003769",
+   "ticker": "MSFT",
+   "form": "10-K",
+   "fiscal_period": "FY FY2026",
+   "period_end": "June 30, 2026",
+   "section": "Item 7",
+   "text": "[MSFT 10-K | FY2026 annual | period ended June 30, 2026 | Part II, Item 7] SEGMENT RESULTS OF OPERATIONS Reportable Segments Fiscal Year 2026 Compared with Fiscal Year 2025 Productivity and Business Processes Revenue increased $19.2 billion or 16%. Microsoft 365 Commercial products and cloud services revenue increased $14.2 billion or 16%. Microsoft 365 Commercial cloud revenue grew 17% with growth in revenue per user driven by Microsoft 365 Copilot and Microsoft 365 E5. Microsoft 365 Commercial seats grew 6% driven by small and medium businesses and frontline worker offerings. Microsoft 365 Commercial products revenue grew 13% driven by growth in the Windows Commercial on-premises components of Microsoft 365 suite sales, as well as an increase in Office 2024 transactional purchasing. Microsoft 365 Consumer products and cloud services revenue increased $1.8 billion or 24%. Microsoft 365 Consumer cloud revenue grew 28% driven by growth in revenue per user and Microsoft 365 Consumer subscriber growth of 7%. LinkedIn revenue increased $2.0 billion or 11% with growth across all lines of business. Dynamics products and cloud services revenue increased $1.2 billion or 15% driven by growth in Dynamics 365."
+  },
+  {
+   "id": "c005602",
+   "ticker": "MSFT",
+   "form": "10-Q",
+   "fiscal_period": "Q1 FY2027",
+   "period_end": "September 30, 2026",
+   "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+   "text": "[MSFT 10-Q | Q1 FY2027 | period ended September 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] We generate revenue by offering a wide range of cloud-based solutions, content, and other services to people and businesses; licensing and supporting an array of software products; delivering relevant online advertising to a global audience; and designing and selling devices. Our most significant expenses are related to compensating employees; supporting and investing in our cloud-based services, including datacenter operations; designing, manufacturing, marketing, and selling our other products and services; and income taxes. Highlights from the first quarter of fiscal year 2027 compared with the first quarter of fiscal year 2026 included: Commercial remaining performance obligation increased 73% to $677 billion. Microsoft Cloud revenue increased 30% to $63.9 billion. Azure revenue increased 48%. Microsoft 365 commercial cloud revenue increased 17%. Microsoft 365 consumer cloud revenue increased 17%. Industry solutions cloud revenue increased 10%. Search and advertising revenue excluding traffic acquisition costs increased 12%. XBOX content and services revenue decreased 2%. Windows OEM and devices revenue decreased 22%."
+  },
+  {
+   "id": "c005613",
+   "ticker": "MSFT",
+   "form": "10-Q",
+   "fiscal_period": "Q1 FY2027",
+   "period_end": "September 30, 2026",
+   "section": "Item 2",
+   "text": "[MSFT 10-Q | Q1 FY2027 | period ended September 30, 2026 | Part I, Item 2] Microsoft 365 cloud revenue increased $4.1 billion or 17% driven by Microsoft 365 commercial cloud. Microsoft 365 commercial cloud revenue increased 17% driven by higher revenue per user, reflecting continued upsell to premium seat offerings, including Microsoft 365 Copilot, E5, and E7, as well as increased consumption of usage-based services, primarily in GitHub Copilot. Microsoft 365 commercial seats grew 5% driven by installed base expansion across all customer segments, primarily small and medium business and frontline worker offerings. Microsoft 365 consumer cloud revenue increased 17% driven by growth in revenue per user and Microsoft 365 consumer subscriber growth of 7%. Productivity and server licensing revenue decreased $271 million or 3% driven by a decrease in transactional purchasing as we lap the benefit from product launches in the prior year, offset in part by a greater mix of contracts that carry higher in-period revenue recognition. Industry solutions revenue increased $443 million or 9% driven by growth in Industry solutions cloud. Industry solutions cloud revenue increased 10% with growth in Dynamics 365 and LinkedIn Talent Solutions."
+  },
+  {
+   "id": "c003771",
+   "ticker": "MSFT",
+   "form": "10-K",
+   "fiscal_period": "FY FY2026",
+   "period_end": "June 30, 2026",
+   "section": "Item 7",
+   "text": "[MSFT 10-K | FY2026 annual | period ended June 30, 2026 | Part II, Item 7] Operating income increased $14.1 billion or 20%. Cost of revenue increased $2.6 billion or 12% driven by investments in AI infrastructure to support Microsoft 365 Copilot seat and usage growth. Gross margin increased $16.6 billion or 17% driven by growth in Microsoft 365 Commercial cloud. Gross margin percentage increased slightly primarily driven by efficiency gains in Microsoft 365 Commercial cloud, offset in part by continued investments in AI infrastructure and growing AI product usage. Operating expenses increased $2.5 billion or 9% driven by continued investments in research and development compute capacity, AI talent, and data to support product development that benefits the entire portfolio, as well as investments in commercial sales and higher Copilot advertising expenses. Revenue, gross margin, and operating income included a favorable foreign currency impact of 2%, 3%, and 3%, respectively. Intelligent Cloud Revenue increased $31.5 billion or 30%."
+  },
+  {
+   "id": "c005610",
+   "ticker": "MSFT",
+   "form": "10-Q",
+   "fiscal_period": "Q1 FY2027",
+   "period_end": "September 30, 2026",
+   "section": "Item 2",
+   "text": "[MSFT 10-Q | Q1 FY2027 | period ended September 30, 2026 | Part I, Item 2] In the first quarter of fiscal year 2027, we made updates to our metrics in connection with the segment changes described above. These changes align our metrics with how we manage and monitor certain businesses. The changes include updating the Azure, Microsoft 365 commercial cloud, and the Search and advertising revenue growth metrics for the movement of certain components, as well as the creation of the Industry solutions cloud revenue growth metric, which combines revenue from Dynamics 365 together with revenue from LinkedIn Talent Solutions, LinkedIn Sales Solutions, and Healthcare and Life Sciences cloud. Other changes include updating the Microsoft 365 commercial seat growth metric to include paid GitHub seats. Agents and Infra Metrics related to our Agents and Infra segment assess the performance of our core businesses within this segment. The metrics primarily reflect growth across our commercial and cloud services. Devices and Consumer Metrics related to our Devices and Consumer segment assess the performance of our key consumer businesses. SUMMARY RESULTS OF OPERATIONS"
+  }
+ ],
+ "citations_valid": [],
+ "citations_invalid": [],
+ "refused": true,
+ "claims": [],
+ "groundedness": null,
+ "flagged": []
+}

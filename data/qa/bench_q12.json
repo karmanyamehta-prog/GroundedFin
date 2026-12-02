@@ -1,0 +1,66 @@
+{
+ "question": "What was Amazon's net income in the third quarter of 2026?",
+ "ticker": "AMZN",
+ "fiscal_year": "2026",
+ "fiscal_period": "Q3",
+ "scope": [
+  "AMAZON_COM_INC_10-Q_2026-07-31.htm",
+  "AMAZON_COM_INC_10-Q_2026-10-30.htm"
+ ],
+ "generator": "nvidia/nemotron-3.5-super-vl:free",
+ "auditor": "gemini/gemini-3.5-flash-lite",
+ "answer": "The provided filings do not state this.",
+ "context": [
+  {
+   "id": "c001286",
+   "ticker": "AMZN",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2026",
+   "period_end": "June 30, 2026",
+   "section": "Item 2",
+   "text": "[AMZN 10-Q | Q2 FY2026 | period ended June 30, 2026 | Part I, Item 2] We provided guidance on July 30, 2026, in our earnings release furnished on Form 8-K as set forth below. These forward-looking statements reflect Amazon.com’s expectations as of July 30, 2026, and are subject to substantial uncertainty. Our results are inherently unpredictable and may be materially affected by many factors, such as fluctuations in foreign exchange rates and energy prices, changes in global economic and geopolitical conditions, tariff and trade policies, resource and supply volatility, including for memory chips, and customer demand and spending (including the impact of recessionary fears), inflation, interest rates, regional labor market constraints, world events, the rate of growth of the internet, online commerce, cloud services, and new and emerging technologies, as well as those outlined in Item 1A of Part II, “Risk Factors.” Third Quarter 2026 Guidance"
+  },
+  {
+   "id": "c001778",
+   "ticker": "AMZN",
+   "form": "10-Q",
+   "fiscal_period": "Q3 FY2026",
+   "period_end": "September 30, 2026",
+   "section": "Item 2",
+   "text": "[AMZN 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 2] We provided guidance on October 29, 2026, in our earnings release furnished on Form 8-K as set forth below. These forward-looking statements reflect Amazon.com’s expectations as of October 29, 2026, and are subject to substantial uncertainty. Our results are inherently unpredictable and may be materially affected by many factors, such as fluctuations in foreign exchange rates and energy prices, changes in global economic and geopolitical conditions, tariff and trade policies, resource and supply volatility, including for memory chips, and customer demand and spending (including the impact of recessionary fears), inflation, interest rates, regional labor market constraints, world events, the rate of growth of the internet, online commerce, cloud services, and new and emerging technologies, as well as those outlined in Item 1A of Part II, “Risk Factors.” Fourth Quarter 2026 Guidance"
+  },
+  {
+   "id": "c001287",
+   "ticker": "AMZN",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2026",
+   "period_end": "June 30, 2026",
+   "section": "Item 2",
+   "text": "[AMZN 10-Q | Q2 FY2026 | period ended June 30, 2026 | Part I, Item 2] •Net sales are expected to be between $197.0 billion and $202.0 billion, or to grow between 9% and 12% compared with third quarter 2025. Excluding the impact of Prime Day in both 2025 and 2026, third quarter 2026 year-over-year growth would be nearly 400 basis points higher. This guidance anticipates an unfavorable impact of approximately 80 basis points from foreign exchange rates. •Operating income is expected to be between $22.5 billion and $26.5 billion, compared with $17.4 billion in third quarter 2025. •This guidance assumes, among other things, no impact from energy derivative contract remeasurements, and that no additional business acquisitions, restructurings, or legal settlements are concluded."
+  },
+  {
+   "id": "c001677",
+   "ticker": "AMZN",
+   "form": "10-Q",
+   "fiscal_period": "Q3 FY2026",
+   "period_end": "September 30, 2026",
+   "section": "Item 1",
+   "text": "[AMZN 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 1] Included in “Other assets” on our consolidated balance sheets are the total capitalized costs of video, which is primarily released content, and music, which as of December 31, 2025 and September 30, 2026 were $21.3 billion and $22.5 billion. Total video and music expense was $5.5 billion and $5.9 billion in Q3 2025 and Q3 2026, and $15.7 billion and $18.8 billion for the nine months ended September 30, 2025 and 2026. Unearned Revenue Unearned revenue is recorded when payments are received or due in advance of performing our service obligations and is recognized over the service period. Unearned revenue primarily relates to prepayments of AWS services and Amazon Prime memberships. Our total unearned revenue as of December 31, 2025 was $25.0 billion, of which $18.1 billion was recognized as revenue during the nine months ended September 30, 2026. Included in “Other long-term liabilities” on our consolidated balance sheets was $4.4 billion and $6.5 billion of unearned revenue as of December 31, 2025 and September 30, 2026."
+  },
+  {
+   "id": "c001664",
+   "ticker": "AMZN",
+   "form": "10-Q",
+   "fiscal_period": "Q3 FY2026",
+   "period_end": "September 30, 2026",
+   "section": "Item 1",
+   "text": "[AMZN 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 1] AMAZON.COM, INC. CONSOLIDATED STATEMENTS OF CASH FLOWS (in millions) (unaudited) See accompanying notes to consolidated financial statements. AMAZON.COM, INC. CONSOLIDATED STATEMENTS OF OPERATIONS (in millions, except per share data) (unaudited) See accompanying notes to consolidated financial statements. AMAZON.COM, INC. CONSOLIDATED STATEMENTS OF COMPREHENSIVE INCOME (in millions) (unaudited) See accompanying notes to consolidated financial statements. AMAZON.COM, INC. CONSOLIDATED BALANCE SHEETS (in millions, except per share data) See accompanying notes to consolidated financial statements. AMAZON.COM, INC. NOTES TO CONSOLIDATED FINANCIAL STATEMENTS (unaudited) Note 1 — ACCOUNTING POLICIES AND SUPPLEMENTAL DISCLOSURES Unaudited Interim Financial Information"
+  }
+ ],
+ "citations_valid": [],
+ "citations_invalid": [],
+ "refused": true,
+ "claims": [],
+ "groundedness": null,
+ "flagged": []
+}

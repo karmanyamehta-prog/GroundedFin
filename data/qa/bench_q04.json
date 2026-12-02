@@ -1,0 +1,164 @@
+{
+ "question": "What was NVIDIA's total revenue for the second quarter of fiscal 2027?",
+ "ticker": "NVDA",
+ "fiscal_year": "2027",
+ "fiscal_period": "Q2",
+ "scope": [
+  "NVIDIA_CORP_10-Q_2026-05-20.htm",
+  "NVIDIA_CORP_10-Q_2026-08-26.htm"
+ ],
+ "generator": "nvidia/nemotron-3.5-super-vl:free",
+ "auditor": "gemini/gemini-3.5-flash-lite",
+ "answer": "NVIDIA's total revenue for the second quarter of fiscal 2027 (three months ended July 26, 2026) was $96,221 million. [c008080]",
+ "context": [
+  {
+   "id": "c007722",
+   "ticker": "NVDA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2027",
+   "period_end": "July 26, 2026",
+   "section": "Item 1. Financial Statements (Unaudited)",
+   "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 1. Financial Statements (Unaudited)] Depreciation and amortization expense attributable to our Compute & Networking segment was $642 million and $383 million for the second quarter, and $1.2 billion and $684 million for the first half, of fiscal years 2027 and 2026, respectively. Depreciation and amortization expense attributable to our Graphics segment was $204 million and $148 million for the second quarter, and $399 million and $252 million for the first half, of fiscal years 2027 and 2026, respectively. Acquisition-related intangible amortization expense is not allocated to either Compute & Networking or Graphics for purposes of making operating decisions or assessing financial performance. NVIDIA Corporation and Subsidiaries Notes to Condensed Consolidated Financial Statements (Continued) (Unaudited) Reconciliation of segment operating income to consolidated income before income tax for the second quarter and first half of fiscal years 2027 and 2026 was as follows: Revenue by geographic region is designated based on the location of the headquarters of direct customers. The end customer and shipping location may be different from our direct customers’ headquarters location."
+  },
+  {
+   "id": "c007748",
+   "ticker": "NVDA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2027",
+   "period_end": "July 26, 2026",
+   "section": "Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+   "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations] Graphics revenue – The year-over-year increase in the second quarter and first half of fiscal year 2027 was driven by sales of our Blackwell architecture. Reportable segment operating income – The year-over-year increase in Compute & Networking segment operating income in the second quarter of fiscal year 2027 was driven by the growth in revenue. The year-over-year increase in Compute & Networking segment operating income in the first half of fiscal year 2027 was driven by the growth in revenue and the non-recurrence of a $4.5 billion charge associated with H20 excess inventory and purchase obligations in the first quarter of fiscal year 2026. The year-over-year increase in Graphics segment operating income in the second quarter and first half of fiscal year 2027 was driven by the growth in revenue. Concentration of Revenue"
+  },
+  {
+   "id": "c008080",
+   "ticker": "NVDA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2027",
+   "period_end": "July 26, 2026",
+   "section": "Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+   "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations]\nTable: Second Quarter of Fiscal Year 2027 Summary\nUnits: in millions\nNote: ($in millions)\nNote: Three Months Ended Quarter-over-Quarter Change Year-over-Year Change\nNote: Jul 26, 2026 Apr 26, 2026 Jul 27, 2025\n| Line item | col1 | col2 | col3 | col4 | col5 |\n|---|---|---|---|---|---|\n| Revenue by Market Platform (1) (2) |  |  |  |  |  |\n| Data Center | $89,023 | $75,246 | $41,096 | 18% | 117% |\n| Hyperscale | 48,710 | 43,050 | 24,168 | 13% | 102% |\n| AI Clouds, Industrial, & Enterprise | 40,313 | 32,196 | 16,928 | 25% | 138% |\n| Edge Computing | 7,198 | 6,369 | 5,647 | 13% | 27% |\n| Total revenue | $96,221 | $81,615 | $46,743 | 18% | 106% |"
+  },
+  {
+   "id": "c007694",
+   "ticker": "NVDA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2027",
+   "period_end": "July 26, 2026",
+   "section": "Item 1. Financial Statements (Unaudited)",
+   "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 1. Financial Statements (Unaudited)] (1) We recognized inventory provisions of $784 million and $886 million for the second quarter, and $1.6 billion and $3.2 billion for the first half, of fiscal years 2027 and 2026, respectively, in Cost of revenue. Property and Equipment: Property, equipment, and intangible assets acquired but not paid for in the first half of fiscal years 2027 and 2026 were $1.2 billion and $1.1 billion, respectively. (1) Included customer advances and unearned revenue primarily related to hardware and software support, and license and development arrangements. The balance as of July 26, 2026, and January 25, 2026, included $2.8 billion and $160 million of customer advances, respectively. NVIDIA Corporation and Subsidiaries Notes to Condensed Consolidated Financial Statements (Continued) (Unaudited) (2) We recognized $201 million and $137 million for the second quarter, and $501 million and $3.1 billion for the first half, of fiscal years 2027 and 2026, respectively, in Cost of revenue. (3) Related to the Groq, Inc. non-exclusive license agreement. (1) Primarily comprised of unrecognized tax benefits and related interest and penalties."
+  },
+  {
+   "id": "c007724",
+   "ticker": "NVDA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2027",
+   "period_end": "July 26, 2026",
+   "section": "Item 1. Financial Statements (Unaudited)",
+   "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 1. Financial Statements (Unaudited)] For the second quarter of fiscal year 2027, one direct customer represented 16% of total revenue, which was primarily attributable to the Compute & Networking segment. For the first half of fiscal year 2027, three direct customers represented 16%, 15%, and 13% of total revenue, all of which was primarily attributable to the Compute & Networking segment. For the second quarter of fiscal year 2026, two direct customers represented 23% and 16% of total revenue, all of which was primarily attributable to the Compute & Networking segment. For the first half of fiscal year 2026, two direct customers represented 20% and 15% of total revenue, all of which was primarily attributable to the Compute & Networking segment. In the first quarter of fiscal year 2027, we changed our presentation of revenue by market platform, and the comparable periods were recast. During the second quarter of fiscal year 2027, we reclassified a company from AI Clouds, Industrial, & Enterprise (ACIE) to Hyperscale due to a change in their business model and recast the prior period revenue associated with this company."
+  }
+ ],
+ "citations_valid": [
+  "c008080"
+ ],
+ "citations_invalid": [],
+ "refused": false,
+ "claims": [
+  {
+   "claim": "NVIDIA Corporation's total revenue for the second quarter of fiscal 2027 (three months ended July 26, 2026) was $96,221 million.",
+   "evidence": [
+    {
+     "id": "c007694",
+     "ticker": "NVDA",
+     "form": "10-Q",
+     "fiscal_period": "Q2 FY2027",
+     "period_end": "July 26, 2026",
+     "section": "Item 1. Financial Statements (Unaudited)",
+     "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 1. Financial Statements (Unaudited)] (1) We recognized inventory provisions of $784 million and $886 million for the second quarter, and $1.6 billion and $3.2 billion for the first half, of fiscal years 2027 and 2026, respectively, in Cost of revenue. Property and Equipment: Property, equipment, and intangible assets acquired but not paid for in the first half of fiscal years 2027 and 2026 were $1.2 billion and $1.1 billion, respectively. (1) Included customer advances and unearned revenue primarily related to hardware and software support, and license and development arrangements. The balance as of July 26, 2026, and January 25, 2026, included $2.8 billion and $160 million of customer advances, respectively. NVIDIA Corporation and Subsidiaries Notes to Condensed Consolidated Financial Statements (Continued) (Unaudited) (2) We recognized $201 million and $137 million for the second quarter, and $501 million and $3.1 billion for the first half, of fiscal years 2027 and 2026, respectively, in Cost of revenue. (3) Related to the Groq, Inc. non-exclusive license agreement. (1) Primarily comprised of unrecognized tax benefits and related interest and penalties."
+    },
+    {
+     "id": "c007293",
+     "ticker": "NVDA",
+     "form": "10-Q",
+     "fiscal_period": "Q1 FY2027",
+     "period_end": "April 26, 2026",
+     "section": "Item 1. Financial Statements (Unaudited)",
+     "text": "[NVDA 10-Q | Q1 FY2027 | period ended April 26, 2026 | Part I, Item 1. Financial Statements (Unaudited)] (2) Includes $1.6 billion and $6.0 billion related to customer advances for the first quarter of fiscal years 2027 and 2026, respectively. We recognized revenue of $451 million and $265 million in the first quarter of fiscal years 2027 and 2026, respectively, that was included in the prior year-end deferred revenue balance. As of April 26, 2026, revenue related to remaining performance obligations from contracts greater than one year in length was $2.6 billion, which includes $2.3 billion from deferred revenue and $304 million, which has not yet been billed or NVIDIA Corporation and Subsidiaries Notes to Condensed Consolidated Financial Statements (Continued) (Unaudited) recognized as revenue. Approximately 40% of revenue from contracts greater than one year in length will be recognized over the next twelve months. Note 8 - Derivative Financial Instruments Foreign Currency Derivatives"
+    },
+    {
+     "id": "c007722",
+     "ticker": "NVDA",
+     "form": "10-Q",
+     "fiscal_period": "Q2 FY2027",
+     "period_end": "July 26, 2026",
+     "section": "Item 1. Financial Statements (Unaudited)",
+     "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 1. Financial Statements (Unaudited)] Depreciation and amortization expense attributable to our Compute & Networking segment was $642 million and $383 million for the second quarter, and $1.2 billion and $684 million for the first half, of fiscal years 2027 and 2026, respectively. Depreciation and amortization expense attributable to our Graphics segment was $204 million and $148 million for the second quarter, and $399 million and $252 million for the first half, of fiscal years 2027 and 2026, respectively. Acquisition-related intangible amortization expense is not allocated to either Compute & Networking or Graphics for purposes of making operating decisions or assessing financial performance. NVIDIA Corporation and Subsidiaries Notes to Condensed Consolidated Financial Statements (Continued) (Unaudited) Reconciliation of segment operating income to consolidated income before income tax for the second quarter and first half of fiscal years 2027 and 2026 was as follows: Revenue by geographic region is designated based on the location of the headquarters of direct customers. The end customer and shipping location may be different from our direct customers’ headquarters location."
+    },
+    {
+     "id": "c008080",
+     "ticker": "NVDA",
+     "form": "10-Q",
+     "fiscal_period": "Q2 FY2027",
+     "period_end": "July 26, 2026",
+     "section": "Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+     "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations]\nTable: Second Quarter of Fiscal Year 2027 Summary\nUnits: in millions\nNote: ($in millions)\nNote: Three Months Ended Quarter-over-Quarter Change Year-over-Year Change\nNote: Jul 26, 2026 Apr 26, 2026 Jul 27, 2025\n| Line item | col1 | col2 | col3 | col4 | col5 |\n|---|---|---|---|---|---|\n| Revenue by Market Platform (1) (2) |  |  |  |  |  |\n| Data Center | $89,023 | $75,246 | $41,096 | 18% | 117% |\n| Hyperscale | 48,710 | 43,050 | 24,168 | 13% | 102% |\n| AI Clouds, Industrial, & Enterprise | 40,313 | 32,196 | 16,928 | 25% | 138% |\n| Edge Computing | 7,198 | 6,369 | 5,647 | 13% | 27% |\n| Total revenue | $96,221 | $81,615 | $46,743 | 18% | 106% |"
+    }
+   ],
+   "verdict": {
+    "verdict": "grounded",
+    "score": 1.0,
+    "claim_type": "numeric",
+    "decided_by": "xbrl",
+    "model": "xbrl-arithmetic",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "quote_found": true,
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures match the computed values. LLM judge said: grounded."
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that NVIDIA Corporation's total revenue for the second quarter of fiscal 2027 (three months ended July 26, 2026) was $96,221 million. Looking at evidence excerpt c008080 (Table: Second Quarter of Fiscal Year 2027 Summary), the row for 'Total revenue' under the column 'Jul 26, 2026' (Three Months Ended) shows $96,221 million. The claim is completely grounded.",
+    "evidence_id": "c008080",
+    "evidence_quote": "| Total revenue | $96,221 | $81,615 | $46,743 | 18% | 106% |",
+    "verdict": "grounded",
+    "score": 1.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 217,
+     "prompt_tokens": 2003,
+     "total_tokens": 2220
+    },
+    "cached": false
+   },
+   "numeric_check": {
+    "status": "match",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "revenue",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 96221,
+     "from_value": null,
+     "value_text": "96,221",
+     "from_value_text": "",
+     "unit": "usd_millions",
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
+    },
+    "trace": [
+     "revenue 2026-04-27..2026-07-26: 96,221,000,000 (Revenues, NVIDIA_CORP_10-Q_2026-08-26.htm)",
+     "MATCH  |96,221 - 96,221| <= 0.5?"
+    ],
+    "computed": 96221.0,
+    "reason": ""
+   }
+  }
+ ],
+ "groundedness": 1.0,
+ "flagged": []
+}

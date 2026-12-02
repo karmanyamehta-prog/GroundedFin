@@ -1,0 +1,245 @@
+{
+ "question": "What were Apple's total net sales for fiscal year 2026?",
+ "ticker": "AAPL",
+ "fiscal_year": "2026",
+ "fiscal_period": "FY",
+ "scope": [
+  "Apple_Inc_10-Q_2026-07-31.htm",
+  "Apple_Inc_10-K_2026-11-03.htm"
+ ],
+ "generator": "nvidia/nemotron-3.5-super-vl:free",
+ "auditor": "gemini/gemini-3.5-flash-lite",
+ "answer": "Apple's total net sales for fiscal year 2026 (period ended September 26, 2026) were $478,834 million [c002735]. This figure is also reported as $478,834 million for 2026 in the product and services net sales table [c002541].",
+ "context": [
+  {
+   "id": "c002735",
+   "ticker": "AAPL",
+   "form": "10-K",
+   "fiscal_period": "FY FY2026",
+   "period_end": "September 26, 2026",
+   "section": "Item 8. Financial Statements and Supplementary Data",
+   "text": "[AAPL 10-K | FY2026 annual | period ended September 26, 2026 | Part II, Item 8. Financial Statements and Supplementary Data]\nTable: Apple Inc. | 2026 Form 10-K | 52\nUnits: in millions\n| Line item | 2026 | 2025 | 2024 |\n|---|---|---|---|\n| Net sales: |  |  |  |\n| U.S. | $167,746 | $151,790 | $142,196 |\n| China (1) | 82,378 | 64,377 | 66,952 |\n| Other countries | 228,710 | 199,994 | 181,887 |\n| Total net sales | $478,834 | $416,161 | $391,035 |"
+  },
+  {
+   "id": "c002320",
+   "ticker": "AAPL",
+   "form": "10-K",
+   "fiscal_period": "FY FY2026",
+   "period_end": "September 26, 2026",
+   "section": "Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+   "text": "[AAPL 10-K | FY2026 annual | period ended September 26, 2026 | Part II, Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations] Products and Services Performance The following table shows net sales by category for 2026, 2025 and 2024 (dollars in millions): (1)Services net sales include amortization of the deferred value of services bundled in the sales price of certain products. iPhone iPhone net sales increased during 2026 compared to 2025 due to higher net sales of Pro models. Mac Mac net sales increased during 2026 compared to 2025 due to higher net sales of laptops. iPad iPad net sales during 2026 compared to 2025 were relatively flat. Wearables, Home and Accessories Wearables, Home and Accessories net sales during 2026 compared to 2025 were relatively flat. Services Services net sales increased during 2026 compared to 2025 primarily due to higher net sales from advertising and cloud services. Apple Inc. | 2026 Form 10-K | 26 Gross Margin Products and Services gross margin and gross margin percentage for 2026, 2025 and 2024 were as follows (dollars in millions): Products Gross Margin Products gross margin and gross margin percentage increased during 2026 compared to 2025 primarily due to product mix and tariff refunds, partially offset by higher costs, including memory. Services Gross Margin"
+  },
+  {
+   "id": "c002319",
+   "ticker": "AAPL",
+   "form": "10-K",
+   "fiscal_period": "FY FY2026",
+   "period_end": "September 26, 2026",
+   "section": "Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+   "text": "[AAPL 10-K | FY2026 annual | period ended September 26, 2026 | Part II, Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations] Segment Operating Performance The following table shows net sales by reportable segment for 2026, 2025 and 2024 (dollars in millions): Americas Americas net sales increased during 2026 compared to 2025 due to higher net sales of iPhone, Services and Mac. Europe Europe net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac. The strength in foreign currencies relative to the U.S. dollar had a net favorable year-over-year impact on Europe net sales during 2026. Greater China Greater China net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone and Mac. The strength in the renminbi relative to the U.S. dollar had a favorable year-over-year impact on Greater China net sales during 2026. Japan Japan net sales increased during 2026 compared to 2025 due to higher net sales of iPhone. The weakness in the yen relative to the U.S. dollar had an unfavorable year-over-year impact on Japan net sales during 2026. Rest of Asia Pacific Rest of Asia Pacific net sales increased during 2026 compared to 2025 primarily due to higher net sales of iPhone, Services and Mac. Apple Inc. | 2026 Form 10-K | 25"
+  },
+  {
+   "id": "c002541",
+   "ticker": "AAPL",
+   "form": "10-K",
+   "fiscal_period": "FY FY2026",
+   "period_end": "September 26, 2026",
+   "section": "Item 8. Financial Statements and Supplementary Data",
+   "text": "[AAPL 10-K | FY2026 annual | period ended September 26, 2026 | Part II, Item 8. Financial Statements and Supplementary Data]\nTable: Apple Inc. | 2026 Form 10-K | 38\nUnits: in millions\n| Line item | 2026 | 2025 | 2024 |\n|---|---|---|---|\n| iPhone | $254,098 | $209,586 | $201,183 |\n| Mac | 37,929 | 33,708 | 29,984 |\n| iPad | 27,929 | 28,023 | 26,694 |\n| Wearables, Home and Accessories | 35,577 | 35,686 | 37,005 |\n| Services (1) | 123,301 | 109,158 | 96,169 |\n| Total net sales | $478,834 | $416,161 | $391,035 |\n| Portion of total net sales that was included in deferred revenue as of the beginning of the period | $8,717 | $8,229 | $7,728 |"
+  },
+  {
+   "id": "c003323",
+   "ticker": "AAPL",
+   "form": "10-Q",
+   "fiscal_period": "Q3 FY2026",
+   "period_end": "June 27, 2026",
+   "section": "Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+   "text": "[AAPL 10-Q | Q3 FY2026 | period ended June 27, 2026 | Part I, Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations] Mac net sales increased during the third quarter and first nine months of 2026 compared to the same periods in 2025 due to higher net sales of laptops. iPad iPad net sales decreased during the third quarter of 2026 compared to the third quarter of 2025 primarily due to lower net sales of iPad mini® and iPad Air®. Year-over-year iPad net sales increased during the first nine months of 2026 primarily due to higher net sales of iPad, partially offset by lower net sales of iPad mini. Wearables, Home and Accessories Wearables, Home and Accessories net sales increased during the third quarter and first nine months of 2026 compared to the same periods in 2025 due to higher net sales of Accessories and Wearables. Services Services net sales increased during the third quarter and first nine months of 2026 compared to the same periods in 2025 primarily due to higher net sales from advertising and cloud services. Apple Inc. | Q3 2026 Form 10-Q | 15 Gross Margin Products and Services gross margin and gross margin percentage for the three- and nine-month periods ended June 27, 2026 and June 28, 2025, were as follows (dollars in millions): Products Gross Margin"
+  }
+ ],
+ "citations_valid": [
+  "c002541",
+  "c002735"
+ ],
+ "citations_invalid": [],
+ "refused": false,
+ "claims": [
+  {
+   "claim": "Apple's total net sales for fiscal year 2026 for the period ended September 26, 2026, were $478,834 million",
+   "evidence": [
+    {
+     "id": "c002735",
+     "ticker": "AAPL",
+     "form": "10-K",
+     "fiscal_period": "FY FY2026",
+     "period_end": "September 26, 2026",
+     "section": "Item 8. Financial Statements and Supplementary Data",
+     "text": "[AAPL 10-K | FY2026 annual | period ended September 26, 2026 | Part II, Item 8. Financial Statements and Supplementary Data]\nTable: Apple Inc. | 2026 Form 10-K | 52\nUnits: in millions\n| Line item | 2026 | 2025 | 2024 |\n|---|---|---|---|\n| Net sales: |  |  |  |\n| U.S. | $167,746 | $151,790 | $142,196 |\n| China (1) | 82,378 | 64,377 | 66,952 |\n| Other countries | 228,710 | 199,994 | 181,887 |\n| Total net sales | $478,834 | $416,161 | $391,035 |"
+    },
+    {
+     "id": "c002541",
+     "ticker": "AAPL",
+     "form": "10-K",
+     "fiscal_period": "FY FY2026",
+     "period_end": "September 26, 2026",
+     "section": "Item 8. Financial Statements and Supplementary Data",
+     "text": "[AAPL 10-K | FY2026 annual | period ended September 26, 2026 | Part II, Item 8. Financial Statements and Supplementary Data]\nTable: Apple Inc. | 2026 Form 10-K | 38\nUnits: in millions\n| Line item | 2026 | 2025 | 2024 |\n|---|---|---|---|\n| iPhone | $254,098 | $209,586 | $201,183 |\n| Mac | 37,929 | 33,708 | 29,984 |\n| iPad | 27,929 | 28,023 | 26,694 |\n| Wearables, Home and Accessories | 35,577 | 35,686 | 37,005 |\n| Services (1) | 123,301 | 109,158 | 96,169 |\n| Total net sales | $478,834 | $416,161 | $391,035 |\n| Portion of total net sales that was included in deferred revenue as of the beginning of the period | $8,717 | $8,229 | $7,728 |"
+    }
+   ],
+   "verdict": {
+    "verdict": "contradicted",
+    "score": 0.0,
+    "claim_type": "numeric",
+    "decided_by": "xbrl",
+    "model": "xbrl-arithmetic",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "quote_found": true,
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures differ from the computed values. LLM judge said: grounded."
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Apple's total net sales for fiscal year 2026 for the period ended September 26, 2026, were $478,834 million. Looking at the evidence table in [c002735], the row for 'Total net sales' under the column '2026' explicitly shows $478,834 in millions, and the period is confirmed as fiscal year 2026 ended September 26, 2026. Therefore, the claim is fully grounded.",
+    "evidence_id": "c002735",
+    "evidence_quote": "| Total net sales | $478,834 | $416,161 | $391,035 |",
+    "verdict": "grounded",
+    "score": 1.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 217,
+     "prompt_tokens": 1175,
+     "total_tokens": 1392
+    },
+    "cached": false
+   },
+   "numeric_check": {
+    "status": "mismatch",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "revenue",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 478834,
+     "from_value": null,
+     "value_text": "478,834",
+     "from_value_text": "",
+     "unit": "usd_millions",
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
+    },
+    "trace": [
+     "revenue quarter to 2026-09-26 = 363-day 478,834,000,000 - 272-day to 2026-06-27 364,357,000,000 = 114,477,000,000 (RevenueFromContractWithCustomerExcludingAssessedTax)",
+     "DIFFER |114,477 - 478,834| <= 0.5?"
+    ],
+    "computed": 114477.0,
+    "reason": ""
+   }
+  },
+  {
+   "claim": "Apple's total net sales for 2026 in the product and services net sales table were $478,834 million",
+   "evidence": [
+    {
+     "id": "c002320",
+     "ticker": "AAPL",
+     "form": "10-K",
+     "fiscal_period": "FY FY2026",
+     "period_end": "September 26, 2026",
+     "section": "Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+     "text": "[AAPL 10-K | FY2026 annual | period ended September 26, 2026 | Part II, Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations] Products and Services Performance The following table shows net sales by category for 2026, 2025 and 2024 (dollars in millions): (1)Services net sales include amortization of the deferred value of services bundled in the sales price of certain products. iPhone iPhone net sales increased during 2026 compared to 2025 due to higher net sales of Pro models. Mac Mac net sales increased during 2026 compared to 2025 due to higher net sales of laptops. iPad iPad net sales during 2026 compared to 2025 were relatively flat. Wearables, Home and Accessories Wearables, Home and Accessories net sales during 2026 compared to 2025 were relatively flat. Services Services net sales increased during 2026 compared to 2025 primarily due to higher net sales from advertising and cloud services. Apple Inc. | 2026 Form 10-K | 26 Gross Margin Products and Services gross margin and gross margin percentage for 2026, 2025 and 2024 were as follows (dollars in millions): Products Gross Margin Products gross margin and gross margin percentage increased during 2026 compared to 2025 primarily due to product mix and tariff refunds, partially offset by higher costs, including memory. Services Gross Margin"
+    },
+    {
+     "id": "c002735",
+     "ticker": "AAPL",
+     "form": "10-K",
+     "fiscal_period": "FY FY2026",
+     "period_end": "September 26, 2026",
+     "section": "Item 8. Financial Statements and Supplementary Data",
+     "text": "[AAPL 10-K | FY2026 annual | period ended September 26, 2026 | Part II, Item 8. Financial Statements and Supplementary Data]\nTable: Apple Inc. | 2026 Form 10-K | 52\nUnits: in millions\n| Line item | 2026 | 2025 | 2024 |\n|---|---|---|---|\n| Net sales: |  |  |  |\n| U.S. | $167,746 | $151,790 | $142,196 |\n| China (1) | 82,378 | 64,377 | 66,952 |\n| Other countries | 228,710 | 199,994 | 181,887 |\n| Total net sales | $478,834 | $416,161 | $391,035 |"
+    },
+    {
+     "id": "c002541",
+     "ticker": "AAPL",
+     "form": "10-K",
+     "fiscal_period": "FY FY2026",
+     "period_end": "September 26, 2026",
+     "section": "Item 8. Financial Statements and Supplementary Data",
+     "text": "[AAPL 10-K | FY2026 annual | period ended September 26, 2026 | Part II, Item 8. Financial Statements and Supplementary Data]\nTable: Apple Inc. | 2026 Form 10-K | 38\nUnits: in millions\n| Line item | 2026 | 2025 | 2024 |\n|---|---|---|---|\n| iPhone | $254,098 | $209,586 | $201,183 |\n| Mac | 37,929 | 33,708 | 29,984 |\n| iPad | 27,929 | 28,023 | 26,694 |\n| Wearables, Home and Accessories | 35,577 | 35,686 | 37,005 |\n| Services (1) | 123,301 | 109,158 | 96,169 |\n| Total net sales | $478,834 | $416,161 | $391,035 |\n| Portion of total net sales that was included in deferred revenue as of the beginning of the period | $8,717 | $8,229 | $7,728 |"
+    },
+    {
+     "id": "c002412",
+     "ticker": "AAPL",
+     "form": "10-K",
+     "fiscal_period": "FY FY2026",
+     "period_end": "September 26, 2026",
+     "section": "Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+     "text": "[AAPL 10-K | FY2026 annual | period ended September 26, 2026 | Part II, Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations]\nTable: Products and Services Performance\nUnits: dollars in millions\n| Line item | 2026 | Change | 2025 | Change | 2024 |\n|---|---|---|---|---|---|\n| iPhone | $254,098 | 21% | $209,586 | 4% | $201,183 |\n| Mac | 37,929 | 13% | 33,708 | 12% | 29,984 |\n| iPad | 27,929 | —% | 28,023 | 5% | 26,694 |\n| Wearables, Home and Accessories | 35,577 | —% | 35,686 | (4)% | 37,005 |\n| Services (1) | 123,301 | 13% | 109,158 | 14% | 96,169 |\n| Total net sales | $478,834 | 15% | $416,161 | 6% | $391,035 |"
+    }
+   ],
+   "verdict": {
+    "verdict": "contradicted",
+    "score": 0.0,
+    "claim_type": "numeric",
+    "decided_by": "xbrl",
+    "model": "xbrl-arithmetic",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "quote_found": true,
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures differ from the computed values. LLM judge said: grounded."
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Apple's total net sales for 2026 in the product and services net sales table were $478,834 million. Evidence excerpt [c002541] is the product and services net sales table and lists Total net sales for 2026 as $478,834 million. Thus, the claim is fully supported.",
+    "evidence_id": "c002541",
+    "evidence_quote": "| Total net sales | $478,834 | $416,161 | $391,035 |",
+    "verdict": "grounded",
+    "score": 1.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 179,
+     "prompt_tokens": 1982,
+     "total_tokens": 2161
+    },
+    "cached": false
+   },
+   "numeric_check": {
+    "status": "mismatch",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "revenue",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 478834,
+     "from_value": null,
+     "value_text": "478,834",
+     "from_value_text": "",
+     "unit": "usd_millions",
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
+    },
+    "trace": [
+     "revenue quarter to 2026-09-26 = 363-day 478,834,000,000 - 272-day to 2026-06-27 364,357,000,000 = 114,477,000,000 (RevenueFromContractWithCustomerExcludingAssessedTax)",
+     "DIFFER |114,477 - 478,834| <= 0.5?"
+    ],
+    "computed": 114477.0,
+    "reason": ""
+   }
+  }
+ ],
+ "groundedness": 0.0,
+ "flagged": [
+  "Apple's total net sales for fiscal year 2026 for the period ended September 26, 2026, were $478,834 million",
+  "Apple's total net sales for 2026 in the product and services net sales table were $478,834 million"
+ ]
+}

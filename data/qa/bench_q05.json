@@ -1,0 +1,156 @@
+{
+ "question": "What was NVIDIA's Data Center revenue in the second quarter of fiscal 2027?",
+ "ticker": "NVDA",
+ "fiscal_year": "2027",
+ "fiscal_period": "Q2",
+ "scope": [
+  "NVIDIA_CORP_10-Q_2026-05-20.htm",
+  "NVIDIA_CORP_10-Q_2026-08-26.htm"
+ ],
+ "generator": "nvidia/nemotron-3.5-super-vl:free",
+ "auditor": "gemini/gemini-3.5-flash-lite",
+ "answer": "NVIDIA's Data Center revenue was $89,023 million for the three months ended July 26, 2026 (second quarter of fiscal 2027). [c008076]",
+ "context": [
+  {
+   "id": "c008076",
+   "ticker": "NVDA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2027",
+   "period_end": "July 26, 2026",
+   "section": "Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+   "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations]\nTable: Second Quarter of Fiscal Year 2027 Summary\nUnits: in millions\nNote: ($in millions)\nNote: Three Months Ended Quarter-over-Quarter Change Year-over-Year Change\nNote: Jul 26, 2026 Apr 26, 2026 Jul 27, 2025\n| Line item | col1 | col2 | col3 | col4 | col5 |\n|---|---|---|---|---|---|\n| Revenue by Market Platform (1) (2) |  |  |  |  |  |\n| Data Center | $89,023 | $75,246 | $41,096 | 18% | 117% |\n| Hyperscale | 48,710 | 43,050 | 24,168 | 13% | 102% |\n| AI Clouds, Industrial, & Enterprise | 40,313 | 32,196 | 16,928 | 25% | 138% |\n| Edge Computing | 7,198 | 6,369 | 5,647 | 13% | 27% |\n| Total revenue | $96,221 | $81,615 | $46,743 | 18% | 106% |"
+  },
+  {
+   "id": "c007330",
+   "ticker": "NVDA",
+   "form": "10-Q",
+   "fiscal_period": "Q1 FY2027",
+   "period_end": "April 26, 2026",
+   "section": "Item 2. Management's Discussion and Analysis of Financial Condition and Results of Operations",
+   "text": "[NVDA 10-Q | Q1 FY2027 | period ended April 26, 2026 | Part I, Item 2. Management's Discussion and Analysis of Financial Condition and Results of Operations] Compute & Networking revenue – The year-over-year increase in the first quarter of fiscal year 2027 was due to growth in Data Center products, driven by the ramp of our Blackwell systems and demand for our InfiniBand, Spectrum-X Ethernet, and NVLink solutions. Graphics revenue – The year-over-year increase in the first quarter of fiscal year 2027 was driven by sales of our Blackwell architecture. Reportable segment operating income – The year-over-year increase in Compute & Networking segment operating income in the first quarter of fiscal year 2027 was driven by the growth in revenue and the non-recurrence of a $4.5 billion charge associated with H20 excess inventory and purchase obligations in the first quarter of fiscal year 2026. The year-over-year increase in Graphics segment operating income in the first quarter of fiscal year 2027 was driven by the growth in revenue. Concentration of Revenue"
+  },
+  {
+   "id": "c007724",
+   "ticker": "NVDA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2027",
+   "period_end": "July 26, 2026",
+   "section": "Item 1. Financial Statements (Unaudited)",
+   "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 1. Financial Statements (Unaudited)] For the second quarter of fiscal year 2027, one direct customer represented 16% of total revenue, which was primarily attributable to the Compute & Networking segment. For the first half of fiscal year 2027, three direct customers represented 16%, 15%, and 13% of total revenue, all of which was primarily attributable to the Compute & Networking segment. For the second quarter of fiscal year 2026, two direct customers represented 23% and 16% of total revenue, all of which was primarily attributable to the Compute & Networking segment. For the first half of fiscal year 2026, two direct customers represented 20% and 15% of total revenue, all of which was primarily attributable to the Compute & Networking segment. In the first quarter of fiscal year 2027, we changed our presentation of revenue by market platform, and the comparable periods were recast. During the second quarter of fiscal year 2027, we reclassified a company from AI Clouds, Industrial, & Enterprise (ACIE) to Hyperscale due to a change in their business model and recast the prior period revenue associated with this company."
+  },
+  {
+   "id": "c007745",
+   "ticker": "NVDA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2027",
+   "period_end": "July 26, 2026",
+   "section": "Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+   "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations] Refer to Part II, Item 1A, “Risk Factors” for a discussion of these factors and other risks. Second Quarter of Fiscal Year 2027 Summary We specialize in markets where our computing platforms can provide tremendous acceleration for applications. These platforms incorporate processors, interconnects, software, algorithms, systems, and services to deliver unique value. Our platforms address large markets where our expertise is critical: Data Center and Edge Computing. (1) In the first quarter of fiscal year 2027, we changed our presentation of revenue by market platform and the comparable periods have been recast. (2) During the second quarter of fiscal year 2027, we reclassified a company from ACIE to Hyperscale due to a change in their business model and recast the prior period revenue associated with this company. Revenue was $96.2 billion, up 106% from a year ago and up 18% sequentially."
+  },
+  {
+   "id": "c007748",
+   "ticker": "NVDA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2027",
+   "period_end": "July 26, 2026",
+   "section": "Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+   "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations] Graphics revenue – The year-over-year increase in the second quarter and first half of fiscal year 2027 was driven by sales of our Blackwell architecture. Reportable segment operating income – The year-over-year increase in Compute & Networking segment operating income in the second quarter of fiscal year 2027 was driven by the growth in revenue. The year-over-year increase in Compute & Networking segment operating income in the first half of fiscal year 2027 was driven by the growth in revenue and the non-recurrence of a $4.5 billion charge associated with H20 excess inventory and purchase obligations in the first quarter of fiscal year 2026. The year-over-year increase in Graphics segment operating income in the second quarter and first half of fiscal year 2027 was driven by the growth in revenue. Concentration of Revenue"
+  }
+ ],
+ "citations_valid": [
+  "c008076"
+ ],
+ "citations_invalid": [],
+ "refused": false,
+ "claims": [
+  {
+   "claim": "NVIDIA's Data Center revenue was $89,023 million for the three months ended July 26, 2026.",
+   "evidence": [
+    {
+     "id": "c008030",
+     "ticker": "NVDA",
+     "form": "10-Q",
+     "fiscal_period": "Q2 FY2027",
+     "period_end": "July 26, 2026",
+     "section": "Item 1. Financial Statements (Unaudited)",
+     "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 1. Financial Statements (Unaudited)]\nTable: The Graphics segment includes GeForce GPUs for gaming and PCs, and Quadro/NVIDIA RTX GPUs for enterprise workstation graphics.\nUnits: In millions\nNote: (In millions)\n| Line item | Compute & Networking | Graphics | Total |\n|---|---|---|---|\n| Three Months Ended Jul 26, 2026 |  |  |  |\n| Revenue | $88,299 | $7,922 | $96,221 |\n| Other segment items (1) | 25,603 | 4,023 | 29,626 |\n| Operating income | $62,696 | $3,899 | $66,595 |\n| Three Months Ended Jul 27, 2025 |  |  |  |\n| Revenue | $41,331 | $5,412 | $46,743 |\n| Other segment items (1) | 12,968 | 3,170 | 16,138 |\n| Operating income | $28,363 | $2,242 | $30,605 |\n| Six Months Ended Jul 26, 2026 |  |  |  |\n| Revenue | $162,850 | $14,987 | $177,837 |\n| Other segment items (1) | 46,819 | 8,147 | 54,966 |\n| Operating income | $116,031 | $6,840 | $122,871 |\n| Six Months Ended Jul 27, 2025 |  |  |  |\n| Revenue | $80,920 | $9,885 | $90,805 |\n| Other segment items (1) | 30,503 | 6,003 | 36,506 |\n| Operating income | $50,417 | $3,882 | $54,299 |"
+    },
+    {
+     "id": "c008076",
+     "ticker": "NVDA",
+     "form": "10-Q",
+     "fiscal_period": "Q2 FY2027",
+     "period_end": "July 26, 2026",
+     "section": "Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+     "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations]\nTable: Second Quarter of Fiscal Year 2027 Summary\nUnits: in millions\nNote: ($in millions)\nNote: Three Months Ended Quarter-over-Quarter Change Year-over-Year Change\nNote: Jul 26, 2026 Apr 26, 2026 Jul 27, 2025\n| Line item | col1 | col2 | col3 | col4 | col5 |\n|---|---|---|---|---|---|\n| Revenue by Market Platform (1) (2) |  |  |  |  |  |\n| Data Center | $89,023 | $75,246 | $41,096 | 18% | 117% |\n| Hyperscale | 48,710 | 43,050 | 24,168 | 13% | 102% |\n| AI Clouds, Industrial, & Enterprise | 40,313 | 32,196 | 16,928 | 25% | 138% |\n| Edge Computing | 7,198 | 6,369 | 5,647 | 13% | 27% |\n| Total revenue | $96,221 | $81,615 | $46,743 | 18% | 106% |"
+    },
+    {
+     "id": "c008053",
+     "ticker": "NVDA",
+     "form": "10-Q",
+     "fiscal_period": "Q2 FY2027",
+     "period_end": "July 26, 2026",
+     "section": "Item 1. Financial Statements (Unaudited)",
+     "text": "[NVDA 10-Q | Q2 FY2027 | period ended July 26, 2026 | Part I, Item 1. Financial Statements (Unaudited)]\nTable: Notes to Condensed Consolidated Financial Statements (Continued)\nUnits: In millions\nNote: (In millions)\n| Line item | Three Months Ended Jul 26, 2026 | Three Months Ended Jul 27, 2025 | Six Months Ended Jul 26, 2026 | Six Months Ended Jul 27, 2025 |\n|---|---|---|---|---|\n| Revenue by Market Platform |  |  |  |  |\n| Data Center | $89,023 | $41,096 | $164,269 | $80,208 |\n| Hyperscale | 48,710 | 24,168 | 91,761 | 46,428 |\n| AI Clouds, Industrial, & Enterprise | 40,313 | 16,928 | 72,508 | 33,780 |\n| Edge Computing | 7,198 | 5,647 | 13,568 | 10,597 |\n| Total revenue | $96,221 | $46,743 | $177,837 | $90,805 |"
+    }
+   ],
+   "verdict": {
+    "verdict": "grounded",
+    "score": 1.0,
+    "claim_type": "numeric",
+    "decided_by": "xbrl",
+    "model": "xbrl-arithmetic",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "quote_found": true,
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures match the computed values. LLM judge said: grounded."
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that NVIDIA's Data Center revenue was $89,023 million for the three months ended July 26, 2026. Evidence [c008076] and [c008053] both show Data Center revenue of $89,023 million for the Three Months Ended Jul 26, 2026. Therefore, the claim is fully supported.",
+    "evidence_id": "c008076",
+    "evidence_quote": "Data Center | $89,023 | $75,246 | $41,096 | 18% | 117%",
+    "verdict": "grounded",
+    "score": 1.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 193,
+     "prompt_tokens": 1946,
+     "total_tokens": 2139
+    },
+    "cached": false
+   },
+   "numeric_check": {
+    "status": "match",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "revenue",
+     "segment": "Data Center",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 89023,
+     "from_value": null,
+     "value_text": "89,023",
+     "from_value_text": "",
+     "unit": "usd_millions",
+     "qualifier": "exact",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
+    },
+    "trace": [
+     "segment 'Data Center' -> DataCenterMember",
+     "revenue[DataCenterMember] 2026-04-27..2026-07-26: 89,023,000,000 (Revenues, NVIDIA_CORP_10-Q_2026-08-26.htm)",
+     "MATCH  |89,023 - 89,023| <= 0.5?"
+    ],
+    "computed": 89023.0,
+    "reason": ""
+   }
+  }
+ ],
+ "groundedness": 1.0,
+ "flagged": []
+}

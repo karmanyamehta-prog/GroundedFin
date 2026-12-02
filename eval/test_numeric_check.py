@@ -20,7 +20,8 @@ from numeric_check import _check_with_spec, check, verify_spec  # noqa: E402
 
 BASE = {"has_number": True, "number_is_metric_value": True, "segment": "", "adjustments": "",
         "basis_explicit": True, "basis": "level", "period": "current_quarter", "from_value": None,
-        "from_value_text": "", "qualifier": "exact", "direction": "none", "unverifiable_qualifiers": ""}
+        "from_value_text": "", "qualifier": "exact", "direction": "none", "unverifiable_qualifiers": "",
+        "forward_looking": False}
 
 
 def spec(metric, value, unit, **kw):
@@ -86,6 +87,13 @@ SPEC_CASES = [
      spec("net_income", None, "other", has_number=False, direction="up", basis="level", basis_explicit=False), "DIRECTION_NI"),
     ("no number and no direction -> not checkable", "TSLA", "2026", "Q3",
      spec("revenue", None, "other", has_number=False), "not_checkable"),
+    # Q&A benchmark findings 2 Dec: guidance vs actuals; annual vs derived Q4
+    ("TSLA capex guidance >$20B (forward-looking) -> not checkable", "TSLA", "2026", "Q3",
+     spec("capex", 20, "usd_billions", qualifier="more_than", forward_looking=True), "not_checkable"),
+    ("AAPL FY2026 net sales 478,834M as a full-year claim", "AAPL", "2026", "FY",
+     spec("revenue", 478834, "usd_millions", period="fiscal_year"), "match"),
+    ("full-year claim with a 10-Q scope -> not checkable", "TSLA", "2026", "Q3",
+     spec("revenue", 78.7, "usd_billions", period="fiscal_year"), "not_checkable"),
     # owner decision 2 Dec: figures match + unverifiable wording -> partial
     ("TSLA services margin 14.1->15.9 'all-time high' -> match + partial", "TSLA", "2026", "Q3",
      spec("gross_margin", 15.9, "percent", segment="services and other", basis="from_to_sequential",
@@ -112,6 +120,7 @@ LLM_CASES = [
     ("Tesla's automotive margins excluding credits increased sequentially from 16.3% to 18.1% in Q3 2026.", "not_checkable"),
     ("Tesla's operating expenses increased sequentially in Q3 2026.", "match"),
     ("Tesla's services and other margins improved sequentially from 14.1% to 15.9% in Q3 2026, an all-time high.", "match+partial"),
+    ("Tesla expects its capital expenditures to be in excess of $20 billion in 2026.", "not_checkable"),
     ("Tesla deployed 13.7 GWh of energy storage in Q3 2026.", "not_checkable"),
     ("Tesla's net income was offset by a Bitcoin mark-to-market gain of approximately 290 million in Q3 2026.", "not_checkable"),
 ]
@@ -143,12 +152,23 @@ if __name__ == "__main__":
         total += 1
         ok += got == exp
         print(f"  {'OK ' if got == exp else 'XX '} {got:13} (expected {exp:13}) {desc}")
-    print("Part 1b: spec guard")
+    print("Part 1b: spec guards")
     for claim, llm_says, expected in GUARD_CASES:
         got = verify_spec(claim, {"basis": "change_pct_yoy", "basis_explicit": llm_says})["basis_explicit"]
         total += 1
         ok += got == expected
         print(f"  {'OK ' if got == expected else 'XX '} basis_explicit={got!s:5} (expected {expected!s:5}) {claim[:70]}")
+    for claim, fp, key, expected in [
+        ("Apple's total net sales for fiscal year 2026 were $478,834 million.", "FY", "period", "fiscal_year"),
+        ("Microsoft's revenue in the first quarter of fiscal year 2027 was $92.3 billion.", "Q1", "period", "current_quarter"),
+        ("Apple's net sales in the fourth quarter of fiscal 2026 were $114.5 billion.", "FY", "period", "current_quarter"),
+        ("Tesla expects capital expenditures in excess of $20 billion in 2026.", "Q3", "forward_looking", True),
+        ("Tesla's capital expenditures were $4.7 billion in Q3 2026.", "Q3", "forward_looking", False),
+    ]:
+        got = verify_spec(claim, {"basis": "level", "period": "current_quarter", "forward_looking": False}, fp)[key]
+        total += 1
+        ok += got == expected
+        print(f"  {'OK ' if got == expected else 'XX '} {key}={got!s:15} (expected {expected!s:15}) {claim[:60]}")
     if "--no-llm" not in sys.argv:
         print("Part 2: end-to-end with the LLM spec step (Tesla dev claims)")
         for claim, exp in LLM_CASES:

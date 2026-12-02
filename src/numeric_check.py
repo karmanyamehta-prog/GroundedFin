@@ -73,7 +73,8 @@ SPEC_SCHEMA = {
         "basis": {"type": "string", "enum": ["level", "from_to_sequential", "from_to_yoy",
                                              "change_pct_sequential", "change_pct_yoy"]},
         "period": {"type": "string", "enum": ["current_quarter", "previous_quarter",
-                                              "same_quarter_last_year", "year_to_date"]},
+                                              "same_quarter_last_year", "year_to_date", "fiscal_year"]},
+        "forward_looking": {"type": "boolean"},
         "value": {"type": ["number", "null"]},
         "from_value": {"type": ["number", "null"]},
         "value_text": {"type": "string"},
@@ -84,7 +85,7 @@ SPEC_SCHEMA = {
         "direction": {"type": "string", "enum": ["up", "down", "flat", "none"]},
         "unverifiable_qualifiers": {"type": "string"},
     },
-    "required": ["has_number", "number_is_metric_value", "metric", "segment", "adjustments", "basis_explicit", "basis", "period", "value",
+    "required": ["has_number", "number_is_metric_value", "metric", "segment", "adjustments", "basis_explicit", "basis", "period", "forward_looking", "value",
                  "from_value", "value_text", "from_value_text", "unit", "qualifier",
                  "direction", "unverifiable_qualifiers"],
     "additionalProperties": False,
@@ -110,7 +111,11 @@ insurance recovery": 75 is the recovery, not the margin).
 "sequentially"/"quarter over quarter" -> *_sequential; "year over year"/"versus last year" -> *_yoy.
 - basis_explicit: true only if the claim itself says which comparison (sequential / year over year / versus a \
 named period); false if it just says "from X to Y" or "grew N%" without saying versus when.
-- period: which period the main value refers to (usually current_quarter).
+- period: which period the main value refers to: current_quarter ("this quarter", the call's quarter), \
+previous_quarter, same_quarter_last_year, year_to_date, or fiscal_year (a full fiscal/calendar year, e.g. \
+"for fiscal year 2026", "full-year").
+- forward_looking: true if the claim is a forecast, guidance, plan or expectation ("expects", "will", \
+"guidance", "outlook", "plans to"), even if it names an amount; false for reported results.
 - value: the main claimed number as written (12.5 for "12.5%", 7 for "7 billion", 640 for "640 million"). \
 value_text: the exact text of that number. from_value: X in "from X to Y", else null; from_value_text: its \
 exact text ("" if none).
@@ -368,17 +373,35 @@ BASIS_WORDS = re.compile(
     r"from (the )?(first|second|third|fourth) quarter|\bfrom q[1-4]\b|\bover q[1-4]\b", re.I)
 
 
-def verify_spec(claim, spec):
-    """Deterministic guard on the LLM spec: the model may say the comparison basis
-    is stated when the claim has no basis words (seen on 2 Dec: 'improved from
-    20.4% to 33.1%' read as year-over-year). Only DOWNGRADES to 'not stated'."""
+YEAR_WORDS = re.compile(r"full[- ]year|fiscal year|for the year|annual|\bfy ?(20)?\d\d\b", re.I)
+QUARTER_WORDS = re.compile(r"quarter|\bq[1-4]\b|three months|three-month", re.I)
+FORWARD_WORDS = re.compile(r"\b(expects?|expected|expecting|will|guidance|outlook|forecasts?|plans? to|anticipates?|targets?)\b", re.I)
+
+
+def verify_spec(claim, spec, fp=None):
+    """Deterministic guards on the LLM spec (they only make the checker MORE cautious):
+    - basis said to be stated but no basis words in the claim -> not stated (2 Dec:
+      'improved from 20.4% to 33.1%' was read as year-over-year);
+    - forward-looking words but the spec says otherwise -> forward-looking;
+    - a 10-K scope, year words and no quarter words, but period=current_quarter ->
+      fiscal_year (2 Dec: Apple FY net sales was compared with the derived Q4)."""
+    guards = []
     if spec.get("basis_explicit") and spec.get("basis", "level") != "level" and not BASIS_WORDS.search(claim):
-        return {**spec, "basis_explicit": False, "basis_guard": "no basis words in claim; treated as not stated"}
+        spec = {**spec, "basis_explicit": False}
+        guards.append("no basis words in claim; basis treated as not stated")
+    if not spec.get("forward_looking") and FORWARD_WORDS.search(claim):
+        spec = {**spec, "forward_looking": True}
+        guards.append("forward-looking wording in claim")
+    if fp == "FY" and spec.get("period") == "current_quarter" and YEAR_WORDS.search(claim) and not QUARTER_WORDS.search(claim):
+        spec = {**spec, "period": "fiscal_year"}
+        guards.append("full-year wording with a 10-K scope; period set to fiscal_year")
+    if guards:
+        spec = {**spec, "basis_guard": "; ".join(guards)}
     return spec
 
 
 def check(claim, ticker, fy, fp, model=DEFAULT_MODEL):
-    spec = verify_spec(claim, claim_spec(claim, ticker, fy, fp, model))
+    spec = verify_spec(claim, claim_spec(claim, ticker, fy, fp, model), fp)
     res = _check_with_spec(claim, ticker, fy, fp, spec)
     if spec.get("basis_guard"):
         res["trace"].insert(0, "spec guard: " + spec["basis_guard"])
@@ -415,6 +438,10 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
     directional = not numeric and spec.get("direction", "none") in ("up", "down", "flat")
     if not numeric and not directional:
         return stop("no specific number or direction in the claim")
+    if spec.get("forward_looking"):
+        # Q&A benchmark finding (2 Dec): "expects capex in excess of $20B in 2026"
+        # was compared with Q3 ACTUAL capex. Guidance is never checked against actuals.
+        return stop("forward-looking statement (guidance cannot be checked against reported figures)")
     if numeric and not spec.get("number_is_metric_value", True):
         return stop("the number describes a component/driver of the metric, not the metric itself")
     if spec["metric"] == "other":
@@ -465,7 +492,9 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
         return stop("basis not stated and not both comparisons computable (" + "; ".join(failed) + ")")
 
     ends = {"current_quarter": end, "previous_quarter": previous_quarter_end(ticker, end),
-            "same_quarter_last_year": year_ago_end(ticker, end), "year_to_date": end}
+            "same_quarter_last_year": year_ago_end(ticker, end), "year_to_date": end, "fiscal_year": end}
+    if spec["period"] == "fiscal_year" and fp != "FY":
+        return stop("full-year claim, but the scope's filing is a quarterly 10-Q")
     is_pct = spec["metric"] in PCT_METRICS
     to_claim_units = (lambda v: v) if (is_pct or spec["unit"] in ("percent", "usd_per_share") or directional) \
         else (lambda v: v / SCALE[spec["unit"]])
@@ -475,7 +504,7 @@ def _check_with_spec(claim, ticker, fy, fp, spec):
             return None
         return metric_value(ticker, spec["metric"], e, member, tr, YTD_MONTHS.get(fp) if ytd else None)
 
-    cur = val(ends[spec["period"]], ytd=spec["period"] == "year_to_date")
+    cur = val(ends[spec["period"]], ytd=spec["period"] in ("year_to_date", "fiscal_year"))
     if cur is None:
         return stop("required facts not found for that period/segment")
 

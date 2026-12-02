@@ -1,0 +1,66 @@
+{
+ "question": "How many robotaxis were in Tesla's fleet at the end of the third quarter of 2026?",
+ "ticker": "TSLA",
+ "fiscal_year": "2026",
+ "fiscal_period": "Q3",
+ "scope": [
+  "Tesla_Inc_10-Q_2026-07-23.htm",
+  "Tesla_Inc_10-Q_2026-10-22.htm"
+ ],
+ "generator": "nvidia/nemotron-3.5-super-vl:free",
+ "auditor": "gemini/gemini-3.5-flash-lite",
+ "answer": "The provided filings do not state this.",
+ "context": [
+  {
+   "id": "c009855",
+   "ticker": "TSLA",
+   "form": "10-Q",
+   "fiscal_period": "Q3 FY2026",
+   "period_end": "September 30, 2026",
+   "section": "Item 1. FINANCIAL STATEMENTS",
+   "text": "[TSLA 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 1. FINANCIAL STATEMENTS] Before converting from a Delaware to Texas corporation on June 13, 2024, three separate derivative actions brought by purported Tesla stockholders were filed in the Delaware Court of Chancery on May 24, June 10 and June 13, 2024, purportedly on behalf of Tesla, against current and former directors regarding topics involving Elon Musk and others, X Corp. (formerly Twitter) and xAI. These suits asserted various claims, including breach of fiduciary duty and breach of contract, and sought unspecified damages and other relief. On August 6, 2024, the plaintiffs in these three actions moved to consolidate the matters into a single case. The Court consolidated two of the three cases. Tesla and the directors filed motions to dismiss, and oral argument on those motions occurred on October 22, 2025. On April 2, 2026, these cases were reassigned to a different judge. On April 13, 2026, the Court granted Tesla’s motions to dismiss and dismissed the cases. In May 2026, plaintiffs in the consolidated and coordinated cases appealed to the Delaware Supreme Court the decision granting Tesla’s motion to dismiss. Litigation and Investigations Relating to Alleged Discrimination and Harassment"
+  },
+  {
+   "id": "c009873",
+   "ticker": "TSLA",
+   "form": "10-Q",
+   "fiscal_period": "Q3 FY2026",
+   "period_end": "September 30, 2026",
+   "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+   "text": "[TSLA 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] In 2026, we produced approximately 1.32 million consumer vehicles and delivered approximately 1.32 million consumer vehicles through the third quarter. We are focused on profitable growth and scale, further improving and deploying our FSD (Supervised) capabilities, including future autonomous capabilities through our purpose-built Robotaxi product, Cybercab, advancing our battery and SI compute technologies and expanding our global infrastructure. Since launching our Robotaxi service in June 2025, we have continued to expand and refine our product and operations - including the rollout of Cybercab in September 2026, capitalizing on our SI investments and scalable mobility infrastructure to advance a service-driven business model. In 2026, we deployed 36.0 GWh of energy storage products through the third quarter. We are focused on ramping the production, increasing the market penetration of our energy storage products and developing our solar manufacturing and battery technologies."
+  },
+  {
+   "id": "c009438",
+   "ticker": "TSLA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2026",
+   "period_end": "June 30, 2026",
+   "section": "Item 1. FINANCIAL STATEMENTS",
+   "text": "[TSLA 10-Q | Q2 FY2026 | period ended June 30, 2026 | Part I, Item 1. FINANCIAL STATEMENTS] Before converting from a Delaware to Texas corporation on June 13, 2024, three separate derivative actions brought by purported Tesla stockholders were filed in the Delaware Court of Chancery on May 24, June 10 and June 13, 2024, purportedly on behalf of Tesla, against current and former directors regarding topics involving Elon Musk and others, X Corp. (formerly Twitter) and xAI. These suits asserted various claims, including breach of fiduciary duty and breach of contract, and sought unspecified damages and other relief. On August 6, 2024, the plaintiffs in these three actions moved to consolidate the matters into a single case. The Court consolidated two of the three cases. Tesla and the directors filed motions to dismiss, and oral argument on those motions occurred on October 22, 2025. On April 2, 2026, these cases were reassigned to a different judge. On April 13, 2026, the Court granted Tesla’s motions to dismiss and dismissed the cases. In May 2026, plaintiffs in the consolidated and coordinated cases appealed to the Delaware Supreme Court the decision granting Tesla’s motion to dismiss. Litigation and Investigations Relating to Alleged Discrimination and Harassment"
+  },
+  {
+   "id": "c009876",
+   "ticker": "TSLA",
+   "form": "10-Q",
+   "fiscal_period": "Q3 FY2026",
+   "period_end": "September 30, 2026",
+   "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+   "text": "[TSLA 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] We are focused on growing and optimizing our manufacturing capacity, which includes capacity for manufacturing newer vehicle models and future vehicles utilizing aspects of our next generation platform, while maximizing production rate and efficiency at our Gigafactories. The next phase of production growth will be initiated by advances in autonomy and the introduction of new products, including those built on our next generation vehicle platform, as well as our ability to efficiently manufacture and rapidly scale our own cells that we are developing to have high-volume output, lower capital and production costs and longer range. In the third quarter of 2026, we continued to progress towards these objectives through the launches of Cybercab and the Tesla Semi, along with production ramps across our new battery and material factories, including cathode material and lithium refining in Texas. We are focused on improving vehicle performance, decreasing production costs and increasing affordability and customer awareness."
+  },
+  {
+   "id": "c009444",
+   "ticker": "TSLA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2026",
+   "period_end": "June 30, 2026",
+   "section": "Item 1. FINANCIAL STATEMENTS",
+   "text": "[TSLA 10-Q | Q2 FY2026 | period ended June 30, 2026 | Part I, Item 1. FINANCIAL STATEMENTS] On August 4, 2025, a proposed class action was filed in the U.S. District Court Western District of Texas against Tesla, Inc., Elon Musk, and certain current and former Company executives. The complaint alleges that the defendants violated federal securities laws through alleged material misrepresentations in public filings regarding the effectiveness of Autopilot, Full-Self Driving (Supervised), and Robotaxi. The complaint seeks monetary damages and other relief on behalf of persons who purchased Tesla stock between April 19, 2023, and June 22, 2025. The plaintiffs filed an amended complaint on February 17, 2026, and Tesla moved to dismiss the amended complaint on April 20, 2026. The plaintiffs filed a response to the motion to dismiss on June 22, 2026. On June 4, 2026, a proposed class action was filed in the U.S. District Court for the Northern District of California against Tesla, Inc. and related entities. The complaint alleges that Tesla made certain statements regarding the capabilities of its driver assistance technology systems. The complaint seeks damages and other relief on behalf of certain consumers who purchased or leased a Tesla vehicle."
+  }
+ ],
+ "citations_valid": [],
+ "citations_invalid": [],
+ "refused": true,
+ "claims": [],
+ "groundedness": null,
+ "flagged": []
+}
