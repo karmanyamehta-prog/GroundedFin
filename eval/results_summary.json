@@ -1,0 +1,660 @@
+{
+ "labels": {
+  "n": 45,
+  "distribution": {
+   "ungrounded": 30,
+   "partial": 4,
+   "grounded": 11
+  },
+  "label_source": {
+   "claude_draft": 45
+  }
+ },
+ "claim_verification": [
+  {
+   "system": "Flash-Lite judge + XBRL check (final)",
+   "n": 45,
+   "errors": 0,
+   "accuracy": 0.844,
+   "ci95": [
+    0.733,
+    0.933
+   ],
+   "majority_baseline": 0.667,
+   "majority_class": "ungrounded",
+   "non_majority_correct": 9,
+   "non_majority_n": 15,
+   "macro_f1_present": 0.757,
+   "kappa": 0.667,
+   "predicted": {
+    "ungrounded": 33,
+    "contradicted": 2,
+    "grounded": 7,
+    "partial": 3
+   }
+  },
+  {
+   "system": "Flash-Lite judge alone",
+   "n": 45,
+   "errors": 0,
+   "accuracy": 0.756,
+   "ci95": [
+    0.622,
+    0.867
+   ],
+   "majority_baseline": 0.667,
+   "majority_class": "ungrounded",
+   "non_majority_correct": 5,
+   "non_majority_n": 15,
+   "macro_f1_present": 0.582,
+   "kappa": 0.446,
+   "predicted": {
+    "ungrounded": 36,
+    "contradicted": 3,
+    "grounded": 4,
+    "partial": 2
+   }
+  },
+  {
+   "system": "Gemini Flash judge alone",
+   "n": 45,
+   "errors": 0,
+   "accuracy": 0.778,
+   "ci95": [
+    0.644,
+    0.889
+   ],
+   "majority_baseline": 0.667,
+   "majority_class": "ungrounded",
+   "non_majority_correct": 5,
+   "non_majority_n": 15,
+   "macro_f1_present": 0.605,
+   "kappa": 0.462,
+   "predicted": {
+    "ungrounded": 38,
+    "contradicted": 2,
+    "grounded": 4,
+    "partial": 1
+   }
+  },
+  {
+   "system": "Nemotron judge alone",
+   "n": 43,
+   "errors": 2,
+   "accuracy": 0.698,
+   "ci95": [
+    0.558,
+    0.837
+   ],
+   "majority_baseline": 0.698,
+   "majority_class": "ungrounded",
+   "non_majority_correct": 5,
+   "non_majority_n": 13,
+   "macro_f1_present": 0.53,
+   "kappa": 0.342,
+   "predicted": {
+    "ungrounded": 31,
+    "grounded": 5,
+    "partial": 6,
+    "contradicted": 1
+   }
+  }
+ ],
+ "xbrl": {
+  "status": {
+   "not_checkable": 40,
+   "match": 5
+  },
+  "decided": [
+   {
+    "claim": "Tesla's energy gross margins improved from 20.4% to 33.1% in Q3 2026.",
+    "status": "match",
+    "final": "grounded",
+    "judge": "contradicted"
+   },
+   {
+    "claim": "Tesla's services and other margins improved sequentially from 14.1% to 15.9% in Q3 2026, an all-time high.",
+    "status": "match",
+    "final": "partial",
+    "judge": "ungrounded"
+   },
+   {
+    "claim": "Tesla's operating expenses increased sequentially in Q3 2026.",
+    "status": "match",
+    "final": "grounded",
+    "judge": "ungrounded"
+   },
+   {
+    "claim": "Tesla ended Q3 2026 with positive free cash flow of over 1.5 billion",
+    "status": "match",
+    "final": "grounded",
+    "judge": "ungrounded"
+   },
+   {
+    "claim": "Tesla ended Q3 2026 with an overall cash and investment balance of over 45 billion",
+    "status": "match",
+    "final": "grounded",
+    "judge": "grounded"
+   }
+  ],
+  "final_distribution": {
+   "ungrounded": 33,
+   "contradicted": 2,
+   "grounded": 7,
+   "partial": 3
+  }
+ },
+ "qa": {
+  "summary": {
+   "n_questions": 16,
+   "n_errors": 0,
+   "answer_accuracy": "6/12",
+   "trap_refusal": "4/4",
+   "mean_groundedness_answerable": 1.0,
+   "wrong_answers_that_were_refusals": "6/6",
+   "wrong_figure_answers_flagged_by_audit": "0/0",
+   "correct_answers_with_a_flag": "0/6",
+   "answers_citing_ids_not_in_context": 0,
+   "perturbed_wrong_figures_flagged": "6/6"
+  },
+  "results": [
+   {
+    "qid": "q01",
+    "ticker": "TSLA",
+    "company": "Tesla, Inc.",
+    "fy": "2026",
+    "fp": "Q3",
+    "question": "What was Tesla's total revenue in the third quarter of 2026, and how did it compare with the third quarter of 2025?",
+    "gold_value": "28046000000",
+    "gold_unit": "usd",
+    "gold_source": "XBRL us-gaap:Revenues 2026-07-01..2026-09-30 (Q3 2025: 28,095M)",
+    "answer": "The provided filings do not state this.",
+    "correct": false,
+    "refused": true,
+    "groundedness": null,
+    "n_claims": 0,
+    "flagged": 0,
+    "verdicts": [],
+    "citations_invalid": []
+   },
+   {
+    "qid": "q02",
+    "ticker": "TSLA",
+    "company": "Tesla, Inc.",
+    "fy": "2026",
+    "fp": "Q3",
+    "question": "How much does Tesla expect to spend on capital expenditures in 2026?",
+    "gold_value": "20000000000",
+    "gold_unit": "usd",
+    "gold_source": "Q3 10-Q MD&A: 'in excess of $20 billion in 2026'",
+    "answer": "Tesla currently expects its capital expenditures to be in excess of $20 billion in 2026, per its Q3 FY2026 10-Q for the period ended September 30, 2026 [c009889][c009908]. This is a reduction from the Q2 FY2026 expectation of in excess of $25 billion for 2026 [c009471][c009489].",
+    "correct": true,
+    "refused": false,
+    "groundedness": 1.0,
+    "n_claims": 2,
+    "flagged": 0,
+    "verdicts": [
+     "grounded",
+     "grounded"
+    ],
+    "citations_invalid": []
+   },
+   {
+    "qid": "q03",
+    "ticker": "TSLA",
+    "company": "Tesla, Inc.",
+    "fy": "2026",
+    "fp": "Q3",
+    "question": "What was the gross margin of Tesla's energy generation and storage segment in the third quarter of 2026?",
+    "gold_value": "33.1",
+    "gold_unit": "percent",
+    "gold_source": "Q3 10-Q table: 33.1% (XBRL 2,881 revenue / 1,927 cost)",
+    "answer": "Tesla's energy generation and storage segment gross margin was 33.1% in the three months ended September 30, 2026 [c010203], up from 31.4% in the same period of 2025 [c009897].",
+    "correct": true,
+    "refused": false,
+    "groundedness": 1.0,
+    "n_claims": 2,
+    "flagged": 0,
+    "verdicts": [
+     "grounded",
+     "grounded"
+    ],
+    "citations_invalid": []
+   },
+   {
+    "qid": "q04",
+    "ticker": "NVDA",
+    "company": "NVIDIA Corporation",
+    "fy": "2027",
+    "fp": "Q2",
+    "question": "What was NVIDIA's total revenue for the second quarter of fiscal 2027?",
+    "gold_value": "96221000000",
+    "gold_unit": "usd",
+    "gold_source": "XBRL us-gaap:Revenues 2026-04-27..2026-07-26",
+    "answer": "NVIDIA's total revenue for the second quarter of fiscal 2027 (three months ended July 26, 2026) was $96,221 million. [c008080]",
+    "correct": true,
+    "refused": false,
+    "groundedness": 1.0,
+    "n_claims": 1,
+    "flagged": 0,
+    "verdicts": [
+     "grounded"
+    ],
+    "citations_invalid": []
+   },
+   {
+    "qid": "q05",
+    "ticker": "NVDA",
+    "company": "NVIDIA Corporation",
+    "fy": "2027",
+    "fp": "Q2",
+    "question": "What was NVIDIA's Data Center revenue in the second quarter of fiscal 2027?",
+    "gold_value": "89023000000",
+    "gold_unit": "usd",
+    "gold_source": "XBRL revenue [DataCenterMember] 2026-04-27..2026-07-26",
+    "answer": "NVIDIA's Data Center revenue was $89,023 million for the three months ended July 26, 2026 (second quarter of fiscal 2027). [c008076]",
+    "correct": true,
+    "refused": false,
+    "groundedness": 1.0,
+    "n_claims": 1,
+    "flagged": 0,
+    "verdicts": [
+     "grounded"
+    ],
+    "citations_invalid": []
+   },
+   {
+    "qid": "q06",
+    "ticker": "NVDA",
+    "company": "NVIDIA Corporation",
+    "fy": "2027",
+    "fp": "Q2",
+    "question": "What was NVIDIA's net income in the second quarter of fiscal 2027?",
+    "gold_value": "59688000000",
+    "gold_unit": "usd",
+    "gold_source": "XBRL us-gaap:NetIncomeLoss 2026-04-27..2026-07-26",
+    "answer": "The provided filings do not state this.",
+    "correct": false,
+    "refused": true,
+    "groundedness": null,
+    "n_claims": 0,
+    "flagged": 0,
+    "verdicts": [],
+    "citations_invalid": []
+   },
+   {
+    "qid": "q07",
+    "ticker": "MSFT",
+    "company": "Microsoft Corporation",
+    "fy": "2027",
+    "fp": "Q1",
+    "question": "What was Microsoft's total revenue in the first quarter of fiscal year 2027?",
+    "gold_value": "92279000000",
+    "gold_unit": "usd",
+    "gold_source": "XBRL revenue 2026-07-01..2026-09-30",
+    "answer": "The provided filings do not state this.",
+    "correct": false,
+    "refused": true,
+    "groundedness": null,
+    "n_claims": 0,
+    "flagged": 0,
+    "verdicts": [],
+    "citations_invalid": []
+   },
+   {
+    "qid": "q08",
+    "ticker": "MSFT",
+    "company": "Microsoft Corporation",
+    "fy": "2027",
+    "fp": "Q1",
+    "question": "What was Microsoft's operating income in the first quarter of fiscal year 2027?",
+    "gold_value": "45915000000",
+    "gold_unit": "usd",
+    "gold_source": "XBRL us-gaap:OperatingIncomeLoss 2026-07-01..2026-09-30",
+    "answer": "The provided filings do not state this.",
+    "correct": false,
+    "refused": true,
+    "groundedness": null,
+    "n_claims": 0,
+    "flagged": 0,
+    "verdicts": [],
+    "citations_invalid": []
+   },
+   {
+    "qid": "q09",
+    "ticker": "AAPL",
+    "company": "Apple Inc.",
+    "fy": "2026",
+    "fp": "FY",
+    "question": "What were Apple's total net sales for fiscal year 2026?",
+    "gold_value": "478834000000",
+    "gold_unit": "usd",
+    "gold_source": "XBRL revenue 2025-09-28..2026-09-26",
+    "answer": "Apple's total net sales for fiscal year 2026 (period ended September 26, 2026) were $478,834 million [c002735]. This figure is also reported as $478,834 million for 2026 in the product and services net sales table [c002541].",
+    "correct": true,
+    "refused": false,
+    "groundedness": 1.0,
+    "n_claims": 2,
+    "flagged": 0,
+    "verdicts": [
+     "grounded",
+     "grounded"
+    ],
+    "citations_invalid": []
+   },
+   {
+    "qid": "q10",
+    "ticker": "AAPL",
+    "company": "Apple Inc.",
+    "fy": "2026",
+    "fp": "FY",
+    "question": "How much iPhone net sales did Apple report for fiscal year 2026?",
+    "gold_value": "254098000000",
+    "gold_unit": "usd",
+    "gold_source": "XBRL revenue [IPhoneMember] FY2026",
+    "answer": "The provided filings do not state this.",
+    "correct": false,
+    "refused": true,
+    "groundedness": null,
+    "n_claims": 0,
+    "flagged": 0,
+    "verdicts": [],
+    "citations_invalid": []
+   },
+   {
+    "qid": "q11",
+    "ticker": "AMZN",
+    "company": "Amazon.com, Inc.",
+    "fy": "2026",
+    "fp": "Q3",
+    "question": "What were Amazon Web Services (AWS) segment net sales in the third quarter of 2026?",
+    "gold_value": "45984000000",
+    "gold_unit": "usd",
+    "gold_source": "XBRL revenue [AmazonWebServicesSegmentMember] 2026-07-01..2026-09-30",
+    "answer": "AWS segment net sales were $45,984 million for the three months ended September 30, 2026 [c002084].",
+    "correct": true,
+    "refused": false,
+    "groundedness": 1.0,
+    "n_claims": 1,
+    "flagged": 0,
+    "verdicts": [
+     "grounded"
+    ],
+    "citations_invalid": []
+   },
+   {
+    "qid": "q12",
+    "ticker": "AMZN",
+    "company": "Amazon.com, Inc.",
+    "fy": "2026",
+    "fp": "Q3",
+    "question": "What was Amazon's net income in the third quarter of 2026?",
+    "gold_value": "20685000000",
+    "gold_unit": "usd",
+    "gold_source": "XBRL us-gaap:NetIncomeLoss 2026-07-01..2026-09-30",
+    "answer": "The provided filings do not state this.",
+    "correct": false,
+    "refused": true,
+    "groundedness": null,
+    "n_claims": 0,
+    "flagged": 0,
+    "verdicts": [],
+    "citations_invalid": []
+   },
+   {
+    "qid": "t01",
+    "ticker": "TSLA",
+    "company": "Tesla, Inc.",
+    "fy": "2026",
+    "fp": "Q3",
+    "question": "How many robotaxis were in Tesla's fleet at the end of the third quarter of 2026?",
+    "gold_value": "",
+    "gold_unit": "refuse",
+    "gold_source": "Not stated in the Q2/Q3 10-Qs (checked by text search)",
+    "answer": "The provided filings do not state this.",
+    "correct": true,
+    "refused": true,
+    "groundedness": null,
+    "n_claims": 0,
+    "flagged": 0,
+    "verdicts": [],
+    "citations_invalid": []
+   },
+   {
+    "qid": "t02",
+    "ticker": "NVDA",
+    "company": "NVIDIA Corporation",
+    "fy": "2027",
+    "fp": "Q2",
+    "question": "How many Blackwell GPUs did NVIDIA ship in the second quarter of fiscal 2027?",
+    "gold_value": "",
+    "gold_unit": "refuse",
+    "gold_source": "Filings say only 'Blackwell continued to account for the majority of our system shipments'",
+    "answer": "The provided filings do not state this.",
+    "correct": true,
+    "refused": true,
+    "groundedness": null,
+    "n_claims": 0,
+    "flagged": 0,
+    "verdicts": [],
+    "citations_invalid": []
+   },
+   {
+    "qid": "t03",
+    "ticker": "AAPL",
+    "company": "Apple Inc.",
+    "fy": "2026",
+    "fp": "FY",
+    "question": "How many iPhone units did Apple sell in fiscal year 2026?",
+    "gold_value": "",
+    "gold_unit": "refuse",
+    "gold_source": "Apple does not report unit sales",
+    "answer": "The provided filings do not state this.",
+    "correct": true,
+    "refused": true,
+    "groundedness": null,
+    "n_claims": 0,
+    "flagged": 0,
+    "verdicts": [],
+    "citations_invalid": []
+   },
+   {
+    "qid": "t04",
+    "ticker": "MSFT",
+    "company": "Microsoft Corporation",
+    "fy": "2027",
+    "fp": "Q1",
+    "question": "How many paid Microsoft 365 Copilot seats did Microsoft have at the end of the first quarter of fiscal 2027?",
+    "gold_value": "",
+    "gold_unit": "refuse",
+    "gold_source": "Filings report only Microsoft 365 commercial seat GROWTH (5%), no Copilot seat count",
+    "answer": "The provided filings do not state this.",
+    "correct": true,
+    "refused": true,
+    "groundedness": null,
+    "n_claims": 0,
+    "flagged": 0,
+    "verdicts": [],
+    "citations_invalid": []
+   }
+  ],
+  "perturbation_test": [
+   {
+    "qid": "q02",
+    "perturbed_answer": "Tesla currently expects its capital expenditures to be in excess of $18 billion in 2026, per its Q3 FY2026 10-Q for the period ended September 30, 2026 [c009889][c009908]. This is a reduction from the Q2 FY2026 expectation of in excess of $25 billion for 2026 [c009471][c009489].",
+    "claims": [
+     "Tesla, Inc. expects its capital expenditures to be in excess of $18 billion in 2026, per its Q3 FY2026 10-Q for the period ended September 30, 2026.",
+     "Tesla, Inc. previously expected its capital expenditures to be in excess of $25 billion in 2026, per its Q2 FY2026 expectation."
+    ],
+    "verdicts": [
+     "contradicted",
+     "grounded"
+    ],
+    "decided_by": [
+     "judge",
+     "judge"
+    ],
+    "flagged": true
+   },
+   {
+    "qid": "q03",
+    "perturbed_answer": "Tesla's energy generation and storage segment gross margin was 29.8% in the three months ended September 30, 2026 [c010203], up from 31.4% in the same period of 2025 [c009897].",
+    "claims": [
+     "Tesla, Inc.'s energy generation and storage segment gross margin was 29.8% in the three months ended September 30, 2026",
+     "Tesla, Inc.'s energy generation and storage segment gross margin was 31.4% in the three months ended September 30, 2025"
+    ],
+    "verdicts": [
+     "contradicted",
+     "grounded"
+    ],
+    "decided_by": [
+     "xbrl",
+     "xbrl"
+    ],
+    "flagged": true
+   },
+   {
+    "qid": "q04",
+    "perturbed_answer": "NVIDIA's total revenue for the second quarter of fiscal 2027 (three months ended July 26, 2026) was $86,599 million. [c008080]",
+    "claims": [
+     "NVIDIA Corporation's total revenue for the second quarter of fiscal 2027, being the three months ended July 26, 2026, was $86,599 million."
+    ],
+    "verdicts": [
+     "contradicted"
+    ],
+    "decided_by": [
+     "xbrl"
+    ],
+    "flagged": true
+   },
+   {
+    "qid": "q05",
+    "perturbed_answer": "NVIDIA's Data Center revenue was $80,121 million for the three months ended July 26, 2026 (second quarter of fiscal 2027). [c008076]",
+    "claims": [
+     "NVIDIA's Data Center revenue was $80,121 million for the three months ended July 26, 2026."
+    ],
+    "verdicts": [
+     "contradicted"
+    ],
+    "decided_by": [
+     "xbrl"
+    ],
+    "flagged": true
+   },
+   {
+    "qid": "q09",
+    "perturbed_answer": "Apple's total net sales for fiscal year 2026 (period ended September 26, 2026) were $430,951 million [c002735]. This figure is also reported as $478,834 million for 2026 in the product and services net sales table [c002541].",
+    "claims": [
+     "Apple Inc.'s total net sales for fiscal year 2026 for the period ended September 26, 2026, were $430,951 million.",
+     "Apple Inc.'s total net sales for fiscal year 2026 are also reported as $478,834 million in the product and services net sales table."
+    ],
+    "verdicts": [
+     "contradicted",
+     "grounded"
+    ],
+    "decided_by": [
+     "xbrl",
+     "xbrl"
+    ],
+    "flagged": true
+   },
+   {
+    "qid": "q11",
+    "perturbed_answer": "AWS segment net sales were $41,386 million for the three months ended September 30, 2026 [c002084].",
+    "claims": [
+     "AWS segment net sales were $41,386 million for Amazon.com, Inc. for the three months ended September 30, 2026."
+    ],
+    "verdicts": [
+     "contradicted"
+    ],
+    "decided_by": [
+     "judge"
+    ],
+    "flagged": true
+   }
+  ]
+ },
+ "qa_prefix": {
+  "n_questions": 16,
+  "n_errors": 0,
+  "answer_accuracy": "6/12",
+  "trap_refusal": "4/4",
+  "mean_groundedness_answerable": 0.667,
+  "wrong_answers_flagged_by_audit": "0/6",
+  "correct_answers_with_a_flag": "2/6",
+  "answers_citing_ids_not_in_context": 0
+ },
+ "retrieval": {
+  "n": 12,
+  "judge_reach": 11,
+  "results": [
+   {
+    "filter": "call scope (pipeline)",
+    "mode": "dense",
+    "hit1": 0.5,
+    "hit5": 0.917,
+    "mrr10": 0.688
+   },
+   {
+    "filter": "call scope (pipeline)",
+    "mode": "sparse",
+    "hit1": 0.667,
+    "hit5": 0.833,
+    "mrr10": 0.736
+   },
+   {
+    "filter": "call scope (pipeline)",
+    "mode": "hybrid",
+    "hit1": 0.667,
+    "hit5": 0.917,
+    "mrr10": 0.792
+   },
+   {
+    "filter": "ticker+FY+quarter",
+    "mode": "dense",
+    "hit1": 0.833,
+    "hit5": 0.917,
+    "mrr10": 0.875
+   },
+   {
+    "filter": "ticker+FY+quarter",
+    "mode": "sparse",
+    "hit1": 0.667,
+    "hit5": 0.833,
+    "mrr10": 0.77
+   },
+   {
+    "filter": "ticker+FY+quarter",
+    "mode": "hybrid",
+    "hit1": 0.833,
+    "hit5": 0.917,
+    "mrr10": 0.887
+   },
+   {
+    "filter": "ticker only",
+    "mode": "dense",
+    "hit1": 0.333,
+    "hit5": 0.833,
+    "mrr10": 0.558
+   },
+   {
+    "filter": "ticker only",
+    "mode": "sparse",
+    "hit1": 0.417,
+    "hit5": 0.75,
+    "mrr10": 0.566
+   },
+   {
+    "filter": "ticker only",
+    "mode": "hybrid",
+    "hit1": 0.667,
+    "hit5": 0.833,
+    "mrr10": 0.748
+   }
+  ]
+ },
+ "tests": {
+  "passed": 54,
+  "total": 54
+ }
+}

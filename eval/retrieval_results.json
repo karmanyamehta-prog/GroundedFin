@@ -1,0 +1,69 @@
+{
+ "n": 12,
+ "judge_reach": 11,
+ "results": [
+  {
+   "filter": "call scope (pipeline)",
+   "mode": "dense",
+   "hit1": 0.5,
+   "hit5": 0.917,
+   "mrr10": 0.688
+  },
+  {
+   "filter": "call scope (pipeline)",
+   "mode": "sparse",
+   "hit1": 0.667,
+   "hit5": 0.833,
+   "mrr10": 0.736
+  },
+  {
+   "filter": "call scope (pipeline)",
+   "mode": "hybrid",
+   "hit1": 0.667,
+   "hit5": 0.917,
+   "mrr10": 0.792
+  },
+  {
+   "filter": "ticker+FY+quarter",
+   "mode": "dense",
+   "hit1": 0.833,
+   "hit5": 0.917,
+   "mrr10": 0.875
+  },
+  {
+   "filter": "ticker+FY+quarter",
+   "mode": "sparse",
+   "hit1": 0.667,
+   "hit5": 0.833,
+   "mrr10": 0.77
+  },
+  {
+   "filter": "ticker+FY+quarter",
+   "mode": "hybrid",
+   "hit1": 0.833,
+   "hit5": 0.917,
+   "mrr10": 0.887
+  },
+  {
+   "filter": "ticker only",
+   "mode": "dense",
+   "hit1": 0.333,
+   "hit5": 0.833,
+   "mrr10": 0.558
+  },
+  {
+   "filter": "ticker only",
+   "mode": "sparse",
+   "hit1": 0.417,
+   "hit5": 0.75,
+   "mrr10": 0.566
+  },
+  {
+   "filter": "ticker only",
+   "mode": "hybrid",
+   "hit1": 0.667,
+   "hit5": 0.833,
+   "mrr10": 0.748
+  }
+ ]
+}

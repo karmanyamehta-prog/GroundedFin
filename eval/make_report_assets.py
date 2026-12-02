@@ -76,7 +76,7 @@ def fig_accuracy(rows, out):
     hi = [r["ci95"][1] - r["accuracy"] for r in rows][::-1]
     nm = [r["non_majority_correct"] / r["non_majority_n"] for r in rows][::-1]
     base = rows[0]["majority_baseline"]
-    fig, ax = plt.subplots(figsize=(8.2, 3.9), dpi=200)
+    fig, ax = plt.subplots(figsize=(8.2, 4.4), dpi=200)
     y = range(len(names))
     h = 0.34
     ax.barh([i + h / 2 + 0.02 for i in y], acc, height=h, color=BLUE, label="Accuracy (all 45 claims)",
@@ -85,8 +85,7 @@ def fig_accuracy(rows, out):
     for i, (a, b) in enumerate(zip(acc, nm)):
         ax.text(a + hi[i] + 0.015, i + h / 2 + 0.02, f"{a:.2f}", va="center", fontsize=8, color=TEXT)
         ax.text(b + 0.015, i - h / 2 - 0.02, f"{b:.2f}", va="center", fontsize=8, color=TEXT)
-    ax.axvline(base, color=TEXT2, lw=1, ls="--")
-    ax.text(base, len(names) - 0.35, f"always 'ungrounded' = {base:.2f}", fontsize=7.5, color=TEXT2, ha="center")
+    ax.axvline(base, color=TEXT2, lw=1, ls="--", label=f"Majority baseline: always 'ungrounded' ({base:.2f})")
     ax.set_yticks(list(y), names, fontsize=8.5, color=TEXT)
     ax.set_xlim(0, 1.08)
     ax.set_xlabel("share of claims where the verdict equals the label", fontsize=8.5, color=TEXT2)
@@ -96,7 +95,7 @@ def fig_accuracy(rows, out):
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_color(GRID)
-    ax.legend(loc="lower right", fontsize=7.5, frameon=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.4, -0.16), ncol=2, fontsize=7.5, frameon=False)
     ax.set_title("Claim verification on the Tesla Q3 2026 call vs. draft labels (n = 45)",
                  fontsize=10, color=TEXT, loc="left")
     fig.tight_layout()
@@ -144,8 +143,10 @@ def fig_architecture(out):
     arrow(5.5, 0.71, 5.8, 2.0)
     arrow(5.5, 1.66, 5.8, 2.1)
     arrow(7.6, 2.35, 7.9, 2.86)
-    arrow(3.6, 2.66, 7.9, 1.62)
-    arrow(5.5, 0.6, 7.9, 1.45)
+    # XBRL facts -> arithmetic check, routed below the retrieval box
+    ax.plot([2.75, 2.75, 7.55], [2.35, 1.15, 1.15], color="#7a7a7a", lw=0.9)
+    arrow(7.55, 1.15, 7.9, 1.38)
+    arrow(5.5, 0.6, 7.9, 1.3)
     arrow(8.85, 2.55, 8.85, 1.87)
     arrow(8.85, 1.25, 8.85, 0.72)
     ax.text(0.1, 4.05, "GroundedFin pipeline", fontsize=10, color=TEXT)
