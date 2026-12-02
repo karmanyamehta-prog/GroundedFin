@@ -1,5 +1,5 @@
 ---
-title: "GroundedFin: Faithfulness-Audited RAG for Earnings-Call Claim Verification Against SEC Filings"
+title: "GroundedFin: A Faithfulness-Audited RAG System for Financial Filings Question Answering"
 subtitle: "Final-Year Project Report (Track B: Applied Generative AI)"
 author: "Karmanya Mehta"
 date: "December 2026"

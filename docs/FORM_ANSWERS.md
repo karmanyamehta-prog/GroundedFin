@@ -14,6 +14,8 @@ Shorter alternative: ~~*FinGround: Hallucination-Aware RAG for SEC Filing QA*~~ 
 Title used on the Project Card PDF (expanded scope):
 *GroundedFin: Faithfulness-Audited RAG for Earnings-Call Claim Verification Against SEC Filings*
 
+**Final decision (2 Dec 2026):** the final report uses the submitted form title, "GroundedFin: A Faithfulness-Audited RAG System for Financial Filings Question Answering". The project is solo.
+
 ## 7. Project Abstract & Problem Statement
 Large language models are increasingly used to answer questions over financial documents such as SEC filings and earnings reports, but they frequently generate claims that sound plausible while being unsupported by the source text. In a compliance-sensitive domain, an ungrounded number or misattributed statement can mislead analysts or violate disclosure standards. This project builds a Retrieval-Augmented Generation (RAG) system that answers natural-language questions over a corpus of public SEC filings and earnings reports, and adds an automated faithfulness-auditing layer. Every generated claim is checked for entailment against its retrieved source chunk, scored for groundedness, and flagged if unsupported. The system outputs both an answer and a transparency report showing which claims are verified and which are hallucinated, turning manual AI-output auditing into a reusable, automated evaluation framework for financial QA.
 
