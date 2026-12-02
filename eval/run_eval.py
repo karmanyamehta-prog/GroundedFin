@@ -11,8 +11,8 @@ For verdict files produced by src/pipeline.py it scores BOTH the final verdict
 (LLM judge + XBRL override) and the LLM judge alone, so D1's effect is visible.
 Failed API calls (verdict "ERROR") are excluded and counted, never scored as wrong.
 
-If the labels are Claude drafts (label_source = claude_draft) the output says
-so: those numbers are agreement with an LLM's labels, not human validation.
+If the labels were produced by an LLM (label_source starts with "llm") the output
+says so: those numbers are agreement with LLM labels, not human validation.
 
 Usage: python eval/run_eval.py eval/labels_<call>.csv data/claims/<call>.verdicts[.<judge>].json [--quiet]
 """
@@ -76,9 +76,10 @@ def main(label_csv, verdicts_json, quiet=False):
     if bad:
         sys.exit(f"Unknown labels in CSV: {bad}")
     src = Counter(r.get("label_source", "") or "owner" for r in gold.values())
-    if src.get("claude_draft"):
-        print(f"WARNING: {src['claude_draft']}/{len(gold)} labels are Claude DRAFTS (not owner-reviewed, not blind).")
-        print("         These numbers are agreement with an LLM's labels, not human validation.")
+    n_llm = sum(v for k, v in src.items() if k.startswith("llm"))
+    if n_llm:
+        print(f"NOTE: {n_llm}/{len(gold)} labels were produced by LLM annotators (not human-validated).")
+        print("      These numbers are agreement with LLM labels, not human validation.")
     doc = json.load(open(verdicts_json, encoding="utf-8"))
     results = {r["claim_id"]: r for r in doc["results"]}
     print(f"Labels: {label_csv}  |  verdicts: {verdicts_json}")

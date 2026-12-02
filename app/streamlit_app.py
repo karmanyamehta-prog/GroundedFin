@@ -257,6 +257,7 @@ def qa_tab():
 
 
 st.title("GroundedFin")
+st.subheader("A Faithfulness-Audited RAG System for Financial Filings Question Answering")
 st.caption("Earnings-call claims and LLM answers checked against SEC filings: retrieval-augmented, "
            "LLM-judged, arithmetic-verified, auditable.")
 t1, t2, t3 = st.tabs(["Call playback", "Check a claim", "Ask the filings (Q&A audit)"])

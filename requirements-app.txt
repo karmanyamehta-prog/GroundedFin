@@ -1,5 +1,0 @@
-# Minimal install to run the dashboard playback tab on a low-disk laptop (~400 MB).
-# Live "check a claim" additionally needs requirements.txt + requirements-ml.txt + built indexes.
-streamlit
-python-dotenv
-requests

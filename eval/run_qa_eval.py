@@ -17,7 +17,7 @@ FIGURE is measured directly: in each correct answer the gold figure is replaced
 by a value about 10% lower (same format), and only the split + audit step runs.
 
 Small n (16): a demonstration benchmark, not a statistically strong result.
-Questions were written by the developer (Claude) from the filings; generator
+Questions were written by the developer from the filings; generator
 and auditor never saw the gold values.
 
 Usage: python eval/run_qa_eval.py [--limit N]

@@ -237,9 +237,8 @@ def judge(claim, chunks, model=DEFAULT_MODEL, use_cache=True):
 
 
 if __name__ == "__main__":
-    # Smoke test on the SYNTHETIC 'Example Corp' text from retrieval_demo.py
-    # (fictional, not SEC data). Evidence is hand-picked here, so this tests
-    # the judge only, not retrieval.
+    # Smoke test on a small SYNTHETIC 'Example Corp' text (fictional, not SEC data).
+    # Evidence is hand-picked here, so this tests the judge only, not retrieval.
     ev = [
         {"id": "c0", "section": "Item 7", "fiscal_period": "FY2025",
          "text": "Total net revenue for fiscal 2025 was 4.20 billion dollars, an increase of 9 percent compared to fiscal 2024."},

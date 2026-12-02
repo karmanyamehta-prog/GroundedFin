@@ -1,4 +1,4 @@
-# GroundedFin
+# GroundedFin: A Faithfulness-Audited RAG System for Financial Filings Question Answering
 
 Checks what executives say on earnings calls against what the company filed with the SEC.
 
@@ -26,7 +26,7 @@ Fill in `.env`: `SEC_USER_AGENT` (your name and email; SEC requires it) and `GEM
 
 | What you want to run | Install | Disk |
 |---|---|---|
-| Dashboard playback only (uses committed results) | `pip install -r requirements-app.txt` | ~0.4 GB |
+| Dashboard playback only (uses committed results) | `pip install -r app/requirements.txt` | ~0.4 GB |
 | Full pipeline | `requirements.txt` + `requirements-ml.txt` (CPU torch first: `pip install --index-url https://download.pytorch.org/whl/cpu torch`) + ffmpeg on PATH | several GB |
 
 Tested versions: `requirements-lock.txt` (Linux, Python 3.13). Not yet tested on Windows/Python 3.10.
