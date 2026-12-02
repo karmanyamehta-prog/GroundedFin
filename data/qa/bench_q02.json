@@ -1,0 +1,275 @@
+{
+ "question": "How much does Tesla expect to spend on capital expenditures in 2026?",
+ "ticker": "TSLA",
+ "fiscal_year": "2026",
+ "fiscal_period": "Q3",
+ "scope": [
+  "Tesla_Inc_10-Q_2026-07-23.htm",
+  "Tesla_Inc_10-Q_2026-10-22.htm"
+ ],
+ "generator": "nvidia/nemotron-3.5-super-vl:free",
+ "auditor": "gemini/gemini-3.5-flash-lite",
+ "answer": "Tesla currently expects its capital expenditures to be in excess of $20 billion in 2026, per its Q3 FY2026 10-Q for the period ended September 30, 2026 [c009889][c009908]. This is a reduction from the Q2 FY2026 expectation of in excess of $25 billion for 2026 [c009471][c009489].",
+ "context": [
+  {
+   "id": "c009889",
+   "ticker": "TSLA",
+   "form": "10-Q",
+   "fiscal_period": "Q3 FY2026",
+   "period_end": "September 30, 2026",
+   "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+   "text": "[TSLA 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] We currently expect our capital expenditures to be in excess of $20 billion in 2026, driven by our SI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated SI-enabled assets and our retail, service and charging footprint. We believe this strategy will position our Company for further growth as we make investments in a capital efficient manner."
+  },
+  {
+   "id": "c009471",
+   "ticker": "TSLA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2026",
+   "period_end": "June 30, 2026",
+   "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+   "text": "[TSLA 10-Q | Q2 FY2026 | period ended June 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] We currently expect our capital expenditures to be in excess of $25 billion in 2026, driven by our AI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated AI-enabled assets and our retail, service and charging footprint. We believe this strategy will position our Company for further growth as we make investments in a capital efficient manner."
+  },
+  {
+   "id": "c009908",
+   "ticker": "TSLA",
+   "form": "10-Q",
+   "fiscal_period": "Q3 FY2026",
+   "period_end": "September 30, 2026",
+   "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+   "text": "[TSLA 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] As discussed in and subject to the considerations referenced in Part I, Item 2, Management's Discussion and Analysis of Financial Condition and Results of Operations—Management Opportunities, Challenges and Uncertainties and 2026 Outlook—Cash Flow and Capital Expenditure Trends in this Quarterly Report on Form 10-Q, we currently expect our capital expenditures to be in excess of $20 billion in 2026, driven by our SI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated SI-enabled assets and our retail, service and charging footprint. Changes in, among other things, global market conditions, trade and fiscal policies, and strategic timing and direction, may necessitate adjustments to our project timelines, potentially impacting our capital expenditure expectations."
+  },
+  {
+   "id": "c009489",
+   "ticker": "TSLA",
+   "form": "10-Q",
+   "fiscal_period": "Q2 FY2026",
+   "period_end": "June 30, 2026",
+   "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+   "text": "[TSLA 10-Q | Q2 FY2026 | period ended June 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] As discussed in and subject to the considerations referenced in Part I, Item 2, Management's Discussion and Analysis of Financial Condition and Results of Operations—Management Opportunities, Challenges and Uncertainties and 2026 Outlook—Cash Flow and Capital Expenditure Trends in this Quarterly Report on Form 10-Q, we currently expect our capital expenditures to be in excess of $25 billion in 2026 driven by our AI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated AI-enabled assets and our retail, service and charging footprint. Changes in trade policy may necessitate adjustments to our project timelines, potentially impacting our capital expenditure expectations. As of June 30, 2026, we and our subsidiaries had outstanding $9.08 billion in aggregate principal amount of indebtedness, of which $1.35 billion is current. For details regarding our indebtedness, refer to Note 8, Debt, to the consolidated financial statements included elsewhere in this Quarterly Report on Form 10-Q. Sources and Conditions of Liquidity"
+  },
+  {
+   "id": "c009905",
+   "ticker": "TSLA",
+   "form": "10-Q",
+   "fiscal_period": "Q3 FY2026",
+   "period_end": "September 30, 2026",
+   "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+   "text": "[TSLA 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] In addition, because a large portion of our future expenditures will be to fund our growth, we expect that if needed we will be able to adjust our capital and operating expenditures by operating segment. For example, if our near-term manufacturing operations decrease in scale or ramp more slowly than expected, including due to global economic, tax, trade or business conditions, we may choose to correspondingly slow the pace of our capital expenditures. We continually evaluate our cash needs and the evolving nature of our business and may decide it is best to raise additional capital or seek alternative financing sources to fund the rapid growth of our business, including through drawdowns on existing or new debt facilities or financing funds. For example, in September 2026, we entered into three credit agreements providing aggregate commitments of $30 billion, which afford us additional flexibility to support our planned investments. Conversely, we may also from time to time determine that it is in our best interests to voluntarily repay certain indebtedness early."
+  }
+ ],
+ "citations_valid": [
+  "c009471",
+  "c009489",
+  "c009889",
+  "c009908"
+ ],
+ "citations_invalid": [],
+ "refused": false,
+ "claims": [
+  {
+   "claim": "Tesla, Inc. expects its capital expenditures to be in excess of $20 billion in 2026, per its Q3 FY2026 10-Q for the period ended September 30, 2026.",
+   "evidence": [
+    {
+     "id": "c009889",
+     "ticker": "TSLA",
+     "form": "10-Q",
+     "fiscal_period": "Q3 FY2026",
+     "period_end": "September 30, 2026",
+     "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+     "text": "[TSLA 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] We currently expect our capital expenditures to be in excess of $20 billion in 2026, driven by our SI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated SI-enabled assets and our retail, service and charging footprint. We believe this strategy will position our Company for further growth as we make investments in a capital efficient manner."
+    },
+    {
+     "id": "c009908",
+     "ticker": "TSLA",
+     "form": "10-Q",
+     "fiscal_period": "Q3 FY2026",
+     "period_end": "September 30, 2026",
+     "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+     "text": "[TSLA 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] As discussed in and subject to the considerations referenced in Part I, Item 2, Management's Discussion and Analysis of Financial Condition and Results of Operations—Management Opportunities, Challenges and Uncertainties and 2026 Outlook—Cash Flow and Capital Expenditure Trends in this Quarterly Report on Form 10-Q, we currently expect our capital expenditures to be in excess of $20 billion in 2026, driven by our SI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated SI-enabled assets and our retail, service and charging footprint. Changes in, among other things, global market conditions, trade and fiscal policies, and strategic timing and direction, may necessitate adjustments to our project timelines, potentially impacting our capital expenditure expectations."
+    },
+    {
+     "id": "c009471",
+     "ticker": "TSLA",
+     "form": "10-Q",
+     "fiscal_period": "Q2 FY2026",
+     "period_end": "June 30, 2026",
+     "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+     "text": "[TSLA 10-Q | Q2 FY2026 | period ended June 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] We currently expect our capital expenditures to be in excess of $25 billion in 2026, driven by our AI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated AI-enabled assets and our retail, service and charging footprint. We believe this strategy will position our Company for further growth as we make investments in a capital efficient manner."
+    },
+    {
+     "id": "c009875",
+     "ticker": "TSLA",
+     "form": "10-Q",
+     "fiscal_period": "Q3 FY2026",
+     "period_end": "September 30, 2026",
+     "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+     "text": "[TSLA 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] We ended the third quarter of 2026 with $45.45 billion in cash and cash equivalents and short-term investments, representing an increase of $1.39 billion from the end of 2025. Our cash flows provided by operating activities were $14.90 billion during the nine months ended September 30, 2026, compared to $10.93 billion during the same period ended September 30, 2025, representing an increase of $3.96 billion. Capital expenditures amounted to $13.01 billion during the nine months ended September 30, 2026, compared to $6.13 billion during the same period ended September 30, 2025, representing an increase of $6.88 billion. Overall growth has allowed our business to generally fund itself. As we make critical high-value investments in our SI initiatives and expand manufacturing capabilities, including for our semiconductor, Optimus and solar operations, we intend to manage the business such that we maintain a strong balance sheet and sufficient liquidity, which may include additional funding. Management Opportunities, Challenges and Uncertainties and 2026 Outlook Automotive and SI Enabled Products—Production"
+    }
+   ],
+   "verdict": {
+    "verdict": "contradicted",
+    "score": 0.0,
+    "claim_type": "numeric",
+    "decided_by": "xbrl",
+    "model": "xbrl-arithmetic",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "quote_found": true,
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures differ from the computed values. LLM judge said: grounded."
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla expects capital expenditures to be in excess of $20 billion in 2026 per the Q3 FY2026 10-Q for the period ended September 30, 2026. Evidence c009889 states: 'We currently expect our capital expenditures to be in excess of $20 billion in 2026...'. This perfectly matches the claim in value, subject, period, and source.",
+    "evidence_id": "c009889",
+    "evidence_quote": "We currently expect our capital expenditures to be in excess of $20 billion in 2026, driven by our SI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated SI-enabled assets and our retail, service and charging footprint.",
+    "verdict": "grounded",
+    "score": 1.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 239,
+     "prompt_tokens": 1622,
+     "total_tokens": 1861
+    },
+    "cached": false
+   },
+   "numeric_check": {
+    "status": "mismatch",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "capex",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "level",
+     "period": "current_quarter",
+     "value": 20,
+     "from_value": null,
+     "value_text": "20",
+     "from_value_text": "",
+     "unit": "usd_billions",
+     "qualifier": "more_than",
+     "direction": "none",
+     "unverifiable_qualifiers": ""
+    },
+    "trace": [
+     "capex quarter to 2026-09-30 = 272-day 13,014,000,000 - 180-day to 2026-06-30 8,282,000,000 = 4,732,000,000 (PaymentsToAcquirePropertyPlantAndEquipment)",
+     "DIFFER computed 4.732 >= claimed 20?"
+    ],
+    "computed": 4.732,
+    "reason": ""
+   }
+  },
+  {
+   "claim": "Tesla, Inc.'s expectation of capital expenditures in excess of $20 billion in 2026 is a reduction from the Q2 FY2026 expectation of in excess of $25 billion for 2026.",
+   "evidence": [
+    {
+     "id": "c009889",
+     "ticker": "TSLA",
+     "form": "10-Q",
+     "fiscal_period": "Q3 FY2026",
+     "period_end": "September 30, 2026",
+     "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+     "text": "[TSLA 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] We currently expect our capital expenditures to be in excess of $20 billion in 2026, driven by our SI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated SI-enabled assets and our retail, service and charging footprint. We believe this strategy will position our Company for further growth as we make investments in a capital efficient manner."
+    },
+    {
+     "id": "c009471",
+     "ticker": "TSLA",
+     "form": "10-Q",
+     "fiscal_period": "Q2 FY2026",
+     "period_end": "June 30, 2026",
+     "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+     "text": "[TSLA 10-Q | Q2 FY2026 | period ended June 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] We currently expect our capital expenditures to be in excess of $25 billion in 2026, driven by our AI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated AI-enabled assets and our retail, service and charging footprint. We believe this strategy will position our Company for further growth as we make investments in a capital efficient manner."
+    },
+    {
+     "id": "c009908",
+     "ticker": "TSLA",
+     "form": "10-Q",
+     "fiscal_period": "Q3 FY2026",
+     "period_end": "September 30, 2026",
+     "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+     "text": "[TSLA 10-Q | Q3 FY2026 | period ended September 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] As discussed in and subject to the considerations referenced in Part I, Item 2, Management's Discussion and Analysis of Financial Condition and Results of Operations—Management Opportunities, Challenges and Uncertainties and 2026 Outlook—Cash Flow and Capital Expenditure Trends in this Quarterly Report on Form 10-Q, we currently expect our capital expenditures to be in excess of $20 billion in 2026, driven by our SI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated SI-enabled assets and our retail, service and charging footprint. Changes in, among other things, global market conditions, trade and fiscal policies, and strategic timing and direction, may necessitate adjustments to our project timelines, potentially impacting our capital expenditure expectations."
+    },
+    {
+     "id": "c009489",
+     "ticker": "TSLA",
+     "form": "10-Q",
+     "fiscal_period": "Q2 FY2026",
+     "period_end": "June 30, 2026",
+     "section": "Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+     "text": "[TSLA 10-Q | Q2 FY2026 | period ended June 30, 2026 | Part I, Item 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS] As discussed in and subject to the considerations referenced in Part I, Item 2, Management's Discussion and Analysis of Financial Condition and Results of Operations—Management Opportunities, Challenges and Uncertainties and 2026 Outlook—Cash Flow and Capital Expenditure Trends in this Quarterly Report on Form 10-Q, we currently expect our capital expenditures to be in excess of $25 billion in 2026 driven by our AI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated AI-enabled assets and our retail, service and charging footprint. Changes in trade policy may necessitate adjustments to our project timelines, potentially impacting our capital expenditure expectations. As of June 30, 2026, we and our subsidiaries had outstanding $9.08 billion in aggregate principal amount of indebtedness, of which $1.35 billion is current. For details regarding our indebtedness, refer to Note 8, Debt, to the consolidated financial statements included elsewhere in this Quarterly Report on Form 10-Q. Sources and Conditions of Liquidity"
+    }
+   ],
+   "verdict": {
+    "verdict": "contradicted",
+    "score": 0.0,
+    "claim_type": "numeric",
+    "decided_by": "xbrl",
+    "model": "xbrl-arithmetic",
+    "evidence_id": null,
+    "evidence_quote": "",
+    "quote_found": true,
+    "reasoning": "Deterministic check against XBRL facts in the filings: the claimed figures differ from the computed values. LLM judge said: grounded."
+   },
+   "judge_verdict": {
+    "claim_type": "numeric",
+    "reasoning": "The claim states that Tesla's expectation of capital expenditures in excess of $20 billion in 2026 (from Q3 FY2026, evidence c009889: \"We currently expect our capital expenditures to be in excess of $20 billion in 2026\") is a reduction from the Q2 FY2026 expectation of in excess of $25 billion for 2026 (from Q2 FY2026, evidence c009471: \"We currently expect our capital expenditures to be in excess of $25 billion in 2026\"). Both parts of the claim are directly supported by the respective evidence excerpts.",
+    "evidence_id": "c009889",
+    "evidence_quote": "We currently expect our capital expenditures to be in excess of $20 billion in 2026, driven by our SI initiatives, including investments in compute infrastructure and data centers, the expansion and ramp of our manufacturing and R&D production lines and facilities, and growth in our fleet of company-operated SI-enabled assets and our retail, service and charging footprint.",
+    "verdict": "grounded",
+    "score": 1.0,
+    "quote_found": true,
+    "model": "gemini/gemini-3.5-flash-lite",
+    "usage": {
+     "completion_tokens": 288,
+     "prompt_tokens": 1595,
+     "total_tokens": 1883
+    },
+    "cached": false
+   },
+   "numeric_check": {
+    "status": "mismatch",
+    "spec": {
+     "has_number": true,
+     "number_is_metric_value": true,
+     "metric": "capex",
+     "segment": "",
+     "adjustments": "",
+     "basis_explicit": false,
+     "basis": "from_to_sequential",
+     "period": "current_quarter",
+     "value": 20,
+     "from_value": 25,
+     "value_text": "20",
+     "from_value_text": "25",
+     "unit": "usd_billions",
+     "qualifier": "more_than",
+     "direction": "down",
+     "unverifiable_qualifiers": "",
+     "basis_guard": "no basis words in claim; treated as not stated"
+    },
+    "trace": [
+     "spec guard: no basis words in claim; treated as not stated",
+     "basis not stated; numbers match neither a sequential nor a yoy comparison",
+     "capex quarter to 2026-09-30 = 272-day 13,014,000,000 - 180-day to 2026-06-30 8,282,000,000 = 4,732,000,000 (PaymentsToAcquirePropertyPlantAndEquipment)",
+     "capex quarter to 2026-06-30 = 180-day 8,282,000,000 - 89-day to 2026-03-31 2,493,000,000 = 5,789,000,000 (PaymentsToAcquirePropertyPlantAndEquipment)",
+     "DIFFER computed 4.732 >= claimed 20?",
+     "DIFFER |5.789 - 25| <= 0.5?",
+     "-- yoy reading --",
+     "capex quarter to 2026-09-30 = 272-day 13,014,000,000 - 180-day to 2026-06-30 8,282,000,000 = 4,732,000,000 (PaymentsToAcquirePropertyPlantAndEquipment)",
+     "capex quarter to 2025-09-30 = 272-day 6,134,000,000 - 180-day to 2025-06-30 3,886,000,000 = 2,248,000,000 (PaymentsToAcquirePropertyPlantAndEquipment)",
+     "DIFFER computed 4.732 >= claimed 20?",
+     "DIFFER |2.248 - 25| <= 0.5?"
+    ],
+    "computed": 4.732,
+    "reason": ""
+   }
+  }
+ ],
+ "groundedness": 0.0,
+ "flagged": [
+  "Tesla, Inc. expects its capital expenditures to be in excess of $20 billion in 2026, per its Q3 FY2026 10-Q for the period ended September 30, 2026.",
+  "Tesla, Inc.'s expectation of capital expenditures in excess of $20 billion in 2026 is a reduction from the Q2 FY2026 expectation of in excess of $25 billion for 2026."
+ ]
+}
